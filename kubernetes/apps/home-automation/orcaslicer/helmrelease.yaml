@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: registry.vzkn.eu/containers/orcaslicer-web
-              tag: 2.4.2-a4df8ee
+              tag: 2.5.3@sha256:ab7fb50871f6e74e4ebee7350ad65bb06bcf2aa3ae5ccdc65d5c73fa52367540
             env:
               TZ: Europe/Warsaw
               # Selkies sidebar uploads/downloads land in the shared models dir

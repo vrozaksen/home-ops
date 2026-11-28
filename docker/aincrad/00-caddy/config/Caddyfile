@@ -21,6 +21,7 @@
 # reachable LAN-wide) are addressed by container name over the shared `aincrad`
 # network — code-server, syncthing UI, tdarr UI, garage-webui. Those are
 # doco-cd-managed and will not move back to plugin management.
+# Silo too: its web port 8080 would clash with Navidrome on the host.
 
 (tls_wildcard) {
 	tls /certs/wildcard.crt /certs/wildcard.key
@@ -57,7 +58,9 @@ music.vzkn.eu {
 silo.vzkn.eu {
 	import tls_wildcard
 	import security_headers
-	reverse_proxy 10.10.0.11:8080
+	# By container name: Silo's web port 8080 is not published on the host
+	# (host :8080 is Navidrome; Silo only publishes 8097 for the JF-compat API).
+	reverse_proxy silo:8080
 }
 
 # === garage S3 ===========================================================

@@ -108,7 +108,7 @@ spec:
         registry: ghcr.io
         repository: aquasecurity/trivy
         # renovate: datasource=docker depName=ghcr.io/aquasecurity/trivy
-        tag: 0.76.2
+        tag: 0.77.0
 
       # Standalone: ClientServer would require trivy.serverURL once the built-in server is off.
       mode: Standalone

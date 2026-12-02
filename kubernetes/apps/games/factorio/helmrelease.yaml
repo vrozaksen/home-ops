@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: registry.vzkn.eu/containers/factorio
-              tag: 2.0.77@sha256:e702d3cd1f6c5f97fb51ea3a0b8b098918255cde3088ff23db65ac872c521e42
+              tag: 2.1.26@sha256:23b9fbb903e865a165953fcc21aa10b1a592071eb9c666ecba4bef10d60da79b
             env:
               GENERATE_NEW_SAVE: false
               LOAD_LATEST_SAVE: true

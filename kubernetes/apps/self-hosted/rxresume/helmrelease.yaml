@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/reactive-resume/reactive-resume
-              tag: v6.1.1@sha256:6390bd3dfa2e1acd41dceef3e4be6724f4564346bfc9d0cd54316552cca9545d
+              tag: v6.1.2@sha256:ffc7537f113a2283de72d5d8f5f6a108b918d68bf647a27b620ebcd55a0167ba
             env:
               NODE_ENV: "production"
               # Refuse startup if post-migration schema check finds missing tables

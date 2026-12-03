@@ -20,7 +20,7 @@ spec:
             image:
               # renovate: datasource=docker depName=docker.io/stalwartlabs/stalwart
               repository: docker.io/stalwartlabs/stalwart
-              tag: v1.1.1@sha256:5ebdf474b237161742fe4309396af4ae8797c938e8e6eb7e2d4837332c4f9851
+              tag: v1.2.3@sha256:73444fbe4c57f17dd63eb0b602c3377d46089fc6887730e8eede34d7108d3191
             env:
               TZ: Europe/Warsaw
               STALWART_PUBLIC_URL: https://stalwart.vzkn.eu

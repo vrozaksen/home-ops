@@ -6,7 +6,7 @@ metadata:
   name: litellm
 spec:
   applyMode: file
-  image: ghcr.io/berriai/litellm-non_root:1.108.11@sha256:abfc965b8c832677f4614844333709a9b651a13473316b9e9d08ff8b5d4078d8
+  image: ghcr.io/berriai/litellm-non_root:1.108.25@sha256:2a74d9e03f1b836529daf4ca9f056fabaa4a96352b692403e7385f32efef67d2
   replicas: 1
   volumes:
     - name: migrations

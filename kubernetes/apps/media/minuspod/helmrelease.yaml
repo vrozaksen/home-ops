@@ -19,7 +19,7 @@ spec:
             image:
               # renovate: datasource=docker depName=docker.io/ttlequals0/minuspod
               repository: docker.io/ttlequals0/minuspod
-              tag: 2.100.26-cpu@sha256:544ba8c3b3c22cc3f59e29d7d4941b2e09d0a04cdc1a282c55cee58e02a03cd3
+              tag: 2.104.6-cpu@sha256:57faaad951510bddce81e1948844a6a87edf02b4b4a1a6c241ed35ec00e19471
             env:
               TZ: Europe/Warsaw
               BASE_URL: https://minuspod.vzkn.eu

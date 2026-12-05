@@ -25,7 +25,7 @@ spec:
           migrate:
             image: &image
               repository: docker.io/inventree/inventree
-              tag: 1.6.4@sha256:eb947570e80ce057e99fac51ee349885cbeab7afbd2e6857775f6bb50d83f646
+              tag: 1.7.5@sha256:c5d91525cec6c91d11057068993601fb8769ca7bdebe999f06ba7e93af4bec5a
             args:
               - invoke
               - update

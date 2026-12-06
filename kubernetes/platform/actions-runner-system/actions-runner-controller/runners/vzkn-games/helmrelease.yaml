@@ -15,7 +15,7 @@ spec:
     # Label for `runs-on:` in vzkn-games workflows
     runnerScaleSetName: vzkn-games
     minRunners: 0
-    maxRunners: 2
+    maxRunners: 8
     controllerServiceAccount:
       name: actions-runner-controller
       namespace: actions-runner-system

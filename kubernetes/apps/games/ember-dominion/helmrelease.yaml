@@ -1,0 +1,144 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ember-dominion
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  values:
+    defaultPodOptions:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      ember-dominion:
+        # Single instance: in-process event loop and in-memory rate limits
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/vzkn-games/ember-dominion-server
+              # TODO: pin main@sha256:<digest> once the first image exists
+              tag: main
+              pullPolicy: Always
+            env:
+              RUST_LOG: info
+              BIND_ADDR: 0.0.0.0:8080
+              DATA_DIR: /app/data
+              PUBLIC_URL: https://ember.vzkn.eu
+              GAME_SPEED: "10"
+              TRUST_PROXY: "1"
+              SMTP_URL: smtp://smtp-relay.network.svc.cluster.local:25
+              MAIL_FROM: Ember Dominion <noreply@vzkn.eu>
+              SENTRY_ENVIRONMENT: homelab
+              # Primary, not pooler: the server uses LISTEN/NOTIFY
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-ember-dominion-app
+                    key: uri
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/version
+                    port: &port 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    service:
+      app:
+        controller: ember-dominion
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            group: games
+            url: https://ember.vzkn.eu/api/v1/version
+        hostnames:
+          - ember.vzkn.eu
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+      admin:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
+          - ember.vzkn.eu
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - matches:
+              - path: {type: PathPrefix, value: /admin}
+              - path: {type: PathPrefix, value: /api/v1/admin}
+            backendRefs:
+              - identifier: app
+                port: *port
+    persistence:
+      fcm:
+        type: secret
+        name: "{{ .Release.Name }}-fcm"
+        globalMounts:
+          - path: /secrets/fcm.json
+            subPath: fcm.json
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

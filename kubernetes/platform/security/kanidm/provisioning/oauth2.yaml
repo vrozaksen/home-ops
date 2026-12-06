@@ -518,6 +518,13 @@ data:
   oauth2.json: |-
     {
       "groups": {}, "persons": {}, "systems": { "oauth2": {
+        "ember-dominion": {
+          "present": true, "displayName": "Ember Dominion GM",
+          "originUrl": "https://ember.vzkn.eu/admin/oauth2/callback",
+          "originLanding": "https://ember.vzkn.eu/admin/",
+          "scopeMaps": { "admins": ["openid", "email", "profile", "groups"] },
+          "allowInsecureClientDisablePkce": true
+        },
         "romm": {
           "present": true, "displayName": "RomM",
           "originUrl": "https://romm.vzkn.eu/api/oauth/openid",

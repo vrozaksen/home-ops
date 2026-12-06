@@ -523,7 +523,8 @@ data:
           "originUrl": "https://ember.vzkn.eu/admin/oauth2/callback",
           "originLanding": "https://ember.vzkn.eu/admin/",
           "scopeMaps": { "admins": ["openid", "email", "profile", "groups"] },
-          "allowInsecureClientDisablePkce": true
+          "allowInsecureClientDisablePkce": true,
+          "k8s": {}
         },
         "romm": {
           "present": true, "displayName": "RomM",

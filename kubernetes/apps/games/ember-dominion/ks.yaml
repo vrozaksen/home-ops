@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app ember-dominion
+spec:
+  components:
+    - ../../../components/cnpg/initdb
+  dependsOn:
+    - name: kanidm
+      namespace: security
+    - name: plugin-barman-cloud
+      namespace: database
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')
+      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+  interval: 1h
+  path: ./kubernetes/apps/games/ember-dominion
+  postBuild:
+    substitute:
+      APP: *app
+      NS: &ns games
+      CNPG_SIZE: 5Gi
+      CNPG_DATABASE: ember
+      CNPG_USER: ember
+      # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
+      CNPG_VERSION: 19.0-system-trixie
+  prune: true
+  sourceRef:
+    kind: OCIRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: *ns
+  wait: false

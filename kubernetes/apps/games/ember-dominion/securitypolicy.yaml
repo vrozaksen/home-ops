@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: ember-dominion-admin
+spec:
+  oidc:
+    provider:
+      issuer: https://idm.vzkn.eu/oauth2/openid/ember-dominion
+    clientID: ember-dominion
+    clientSecret:
+      name: kanidm-ember-dominion-oidc
+    redirectURL: https://ember.vzkn.eu/admin/oauth2/callback
+    logoutPath: /admin/logout
+    cookieDomain: ember.vzkn.eu
+    denyRedirect:
+      headers:
+        - name: Sec-Fetch-Mode
+          type: RegularExpression
+          value: "^(cors|no-cors|same-origin|websocket)$"
+    scopes:
+      - "openid"
+      - "email"
+      - "profile"
+      - "groups"
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ember-dominion-admin

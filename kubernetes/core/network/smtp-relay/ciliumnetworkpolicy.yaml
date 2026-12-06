@@ -38,6 +38,9 @@ spec:
         - matchLabels:
             io.kubernetes.pod.namespace: ai
             app.kubernetes.io/name: multica
+        - matchLabels:
+            io.kubernetes.pod.namespace: games
+            app.kubernetes.io/name: ember-dominion
       toPorts:
         - ports:
             - protocol: TCP

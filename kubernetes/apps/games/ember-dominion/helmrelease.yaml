@@ -33,9 +33,7 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              # TODO: pin main@sha256:<digest> once the first image exists
-              tag: main
-              pullPolicy: Always
+              tag: sha-3ba8bebd97c7
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080

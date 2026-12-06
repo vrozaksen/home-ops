@@ -108,7 +108,7 @@ spec:
           app:
             image:
               repository: ghcr.io/multica-ai/multica-web
-              tag: v0.7.1@sha256:a474b3874e2de19b9019a2b07ec07c22247ecc61f0f39fb6cf4d814504aaf316
+              tag: v0.14.1@sha256:4f4f9372990b6d5a86fc77d8010f8dd7fef0370e9526b78ba56e9171dea15737
             env:
               HOSTNAME: 0.0.0.0
               PORT: &webPort 3000

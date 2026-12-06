@@ -12,6 +12,8 @@ spec:
   values:
     defaultPodOptions:
       enableServiceLinks: false
+      imagePullSecrets:
+        - name: ember-dominion-ghcr
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

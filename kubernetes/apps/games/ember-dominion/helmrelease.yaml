@@ -33,17 +33,17 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: sha-570c5c9f52ae
+              tag: sha-8468ab3c6ac1
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
               DATA_DIR: /app/data
-              PUBLIC_URL: https://ember.vzkn.eu
+              PUBLIC_URL: https://emberdominion.eu
               GAME_SPEED: "10"
               TRUST_PROXY: "1"
-              SMTP_URL: smtp://smtp-relay.network.svc.cluster.local:25
-              MAIL_FROM: Ember Dominion <noreply@vzkn.eu>
               SENTRY_ENVIRONMENT: homelab
+              # Public browser DSN (served in /admin/config.js), project ember-dominion-admin
+              ADMIN_SENTRY_DSN: https://622ae66e224792b0c59468eac8217ab6@o4512151811063808.ingest.de.sentry.io/4512554542825552
               # Primary, not pooler: the server uses LISTEN/NOTIFY
               DATABASE_URL:
                 valueFrom:

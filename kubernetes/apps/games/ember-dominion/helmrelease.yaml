@@ -109,7 +109,7 @@ spec:
         hostnames:
           - ember.vzkn.eu
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-external
             namespace: network
         rules:
           - backendRefs:
@@ -121,7 +121,7 @@ spec:
         hostnames:
           - ember.vzkn.eu
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-external
             namespace: network
         rules:
           - matches:

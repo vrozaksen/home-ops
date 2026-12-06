@@ -82,7 +82,7 @@ spec:
       port: 80
       allowedRoutes:
         namespaces:
-          # network for the HTTPS redirect, omnichassis for cert-manager HTTP-01 solvers
+          # network for the HTTPS redirect, omnichassis and games for cert-manager HTTP-01 solvers
           from: Selector
           selector:
             matchExpressions:
@@ -91,6 +91,7 @@ spec:
                 values:
                   - network
                   - omnichassis
+                  - games
     - name: https
       protocol: HTTPS
       port: 443
@@ -101,6 +102,28 @@ spec:
         certificateRefs:
           - kind: Secret
             name: vzkn-eu-tls
+    # Separate listeners so a missing emberdominion.eu certificate cannot affect vzkn.eu.
+    - name: https-ember
+      protocol: HTTPS
+      port: 443
+      hostname: emberdominion.eu
+      allowedRoutes: &emberRoutes
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: games
+      tls: &emberTls
+        certificateRefs:
+          - kind: Secret
+            name: emberdominion-eu-tls
+            namespace: games
+    - name: https-ember-www
+      protocol: HTTPS
+      port: 443
+      hostname: www.emberdominion.eu
+      allowedRoutes: *emberRoutes
+      tls: *emberTls
     # Separate listeners so a missing omnichassis certificate cannot affect vzkn.eu.
     - name: https-omnichassis
       protocol: HTTPS

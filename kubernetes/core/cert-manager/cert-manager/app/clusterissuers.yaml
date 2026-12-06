@@ -40,3 +40,4 @@ spec:
         selector:
           dnsZones:
             - omnichassis.dev
+            - emberdominion.eu

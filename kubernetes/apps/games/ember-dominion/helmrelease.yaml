@@ -108,6 +108,7 @@ spec:
             url: https://ember.vzkn.eu/api/v1/version
         hostnames:
           - ember.vzkn.eu
+          - emberdominion.eu
         parentRefs:
           - name: envoy-external
             namespace: network
@@ -115,6 +116,38 @@ spec:
           - backendRefs:
               - identifier: app
                 port: *port
+      # GM panel lives on ember.vzkn.eu only (Kanidm callback is there)
+      admin-redirect:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
+          - emberdominion.eu
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+        rules:
+          - matches:
+              - path: {type: PathPrefix, value: /admin}
+              - path: {type: PathPrefix, value: /api/v1/admin}
+            filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  hostname: ember.vzkn.eu
+                  statusCode: 302
+      www:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
+          - www.emberdominion.eu
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+        rules:
+          - filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  hostname: emberdominion.eu
+                  statusCode: 301
       admin:
         annotations:
           gatus.home-operations.com/enabled: "false"

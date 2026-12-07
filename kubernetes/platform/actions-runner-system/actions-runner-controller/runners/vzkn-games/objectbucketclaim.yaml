@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/objectbucket.io/objectbucketclaim_v1alpha1.json
+# sccache for the vzkn-games CI runners (Rust builds of ember-dominion). Only a
+# cache: losing it makes builds slower, nothing else. maxSize caps its growth.
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: sccache-bucket
+spec:
+  bucketName: vzkn-games-sccache
+  storageClassName: ceph-bucket
+  additionalConfig:
+    maxSize: 50G

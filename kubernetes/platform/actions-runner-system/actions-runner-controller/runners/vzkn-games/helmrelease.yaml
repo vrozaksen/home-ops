@@ -52,6 +52,28 @@ spec:
             env:
               - name: RUNNER_TOOL_CACHE
                 value: /tmp/runner-tool-cache
+              # sccache on Ceph RGW in the cluster (bucket from objectbucketclaim.yaml)
+              - name: SCCACHE_BUCKET
+                valueFrom:
+                  configMapKeyRef:
+                    name: sccache-bucket
+                    key: BUCKET_NAME
+              - name: SCCACHE_ENDPOINT
+                value: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc:80
+              - name: SCCACHE_REGION
+                value: us-east-1
+              - name: SCCACHE_S3_USE_SSL
+                value: "false"
+              - name: AWS_ACCESS_KEY_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: sccache-bucket
+                    key: AWS_ACCESS_KEY_ID
+              - name: AWS_SECRET_ACCESS_KEY
+                valueFrom:
+                  secretKeyRef:
+                    name: sccache-bucket
+                    key: AWS_SECRET_ACCESS_KEY
             resources:
               requests:
                 cpu: 500m

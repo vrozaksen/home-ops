@@ -24,11 +24,18 @@ spec:
           type: RuntimeDefault
     controllers:
       ember-dominion:
-        # Single instance: in-process event loop and in-memory rate limits
+        # One replica; during a rollout the new pod starts before the old one
+        # stops. Background workers run only on the pod holding the Postgres
+        # advisory lock (leader), so two pods at once are safe.
         replicas: 1
-        strategy: Recreate
+        strategy: RollingUpdate
+        rollingUpdate:
+          surge: 1
+          unavailable: 0
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          terminationGracePeriodSeconds: 45
         containers:
           app:
             image:
@@ -40,6 +47,8 @@ spec:
               DATA_DIR: /app/data
               PUBLIC_URL: https://emberdominion.eu
               GAME_SPEED: "10"
+              # Seconds between SIGTERM (health 503) and closing WebSockets
+              SHUTDOWN_DRAIN_SECONDS: "5"
               TRUST_PROXY: "1"
               SENTRY_ENVIRONMENT: homelab
               # Public browser DSN (served in /admin/config.js), project ember-dominion-admin
@@ -71,9 +80,9 @@ spec:
                   httpGet:
                     path: /health
                     port: *port
-                  periodSeconds: 10
-                  timeoutSeconds: 5
-                  failureThreshold: 3
+                  periodSeconds: 5
+                  timeoutSeconds: 3
+                  failureThreshold: 2
               startup:
                 enabled: true
                 custom: true

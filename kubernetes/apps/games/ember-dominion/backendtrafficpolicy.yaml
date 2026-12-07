@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
+# The gateway-wide policy (core/network/envoy-gateway) turns on Envoy's
+# compressor, which drops Accept-Encoding before the request reaches the game
+# server and compresses only text types: the Godot web build (application/wasm,
+# 44 MB) then went out uncompressed. Without a compressor on these routes the
+# server sends its own pre-gzipped files (index.side.wasm 44 MB -> 10.5 MB).
+# A route policy replaces the gateway one, so retry/keepalive/timeout are
+# repeated here.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: ember-dominion
+spec:
+  retry:
+    numRetries: 2
+    retryOn:
+      triggers:
+        - reset
+  tcpKeepalive: {}
+  timeout:
+    http:
+      requestTimeout: 0s
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ember-dominion-app

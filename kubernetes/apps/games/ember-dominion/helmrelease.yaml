@@ -33,7 +33,7 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: sha-e1aeba709d6c
+              tag: sha-ae8c8b629345
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080

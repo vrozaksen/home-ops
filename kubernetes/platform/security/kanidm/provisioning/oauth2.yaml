@@ -449,7 +449,7 @@ data:
           "k8s": { "imageUrl": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/spoolman.svg" }
         },
         "printguard": {
-          "present": true, "displayName": "PrintGuard",
+          "present": false, "displayName": "PrintGuard",
           "originUrl": "https://printguard.vzkn.eu/oauth2/callback",
           "originLanding": "https://printguard.vzkn.eu/",
           "scopeMaps": { "admins": ["openid", "email", "profile", "groups"] },

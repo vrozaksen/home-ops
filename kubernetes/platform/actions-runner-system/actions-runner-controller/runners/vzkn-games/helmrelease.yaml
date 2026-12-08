@@ -80,6 +80,19 @@ spec:
                 memory: 1Gi
               limits:
                 memory: 8Gi
+            volumeMounts:
+              # mTLS client cert for buildkitd (../../../buildkit; ember-dominion
+              # image.yml points the buildx remote driver at these files)
+              - mountPath: /etc/buildkit-tls
+                name: buildkit-tls
+                readOnly: true
         volumes:
           - name: pgdata
             emptyDir: {}
+          - name: buildkit-tls
+            secret:
+              secretName: buildkit-client-tls
+              # No fsGroup on this pod: the runner (uid 1001) reads them as "other".
+              defaultMode: 0444
+              # Runner pods still start before buildkit has issued the cert.
+              optional: true

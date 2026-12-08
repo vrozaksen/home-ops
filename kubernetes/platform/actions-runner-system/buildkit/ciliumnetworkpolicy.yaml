@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cilium.io/ciliumnetworkpolicy_v2.json
+# Ingress-only: any ingress rule flips the pod to deny-by-default, so only the
+# vzkn-games runner pods (and the kubelet probe) reach buildkitd. mTLS
+# (certificate.yaml) is the second gate. Egress stays governed by
+# allow-cluster-egress: builds pull base images, crates, npm packages and the
+# Godot templates, and push to ghcr.io.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: buildkit
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: buildkit
+  ingress:
+    - # Ephemeral runner pods of the vzkn-games scale set (ARC labels).
+      fromEndpoints:
+        - matchLabels:
+            actions.github.com/scale-set-name: vzkn-games
+            app.kubernetes.io/component: runner
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "1234"
+    - # Kubelet tcpSocket liveness probe.
+      fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "1234"

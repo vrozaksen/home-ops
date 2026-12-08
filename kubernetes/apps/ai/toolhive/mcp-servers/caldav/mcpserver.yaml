@@ -6,7 +6,7 @@ metadata:
   name: caldav
 spec:
   # renovate: datasource=docker depName=ghcr.io/ni-c/caldav-mcp
-  image: ghcr.io/ni-c/caldav-mcp:0.2.0@sha256:1589a3102de8e1c8b8cfd2c3dccb65dbf02236e199072ed73cc1cf2aa733bba7
+  image: ghcr.io/ni-c/caldav-mcp:0.2.2@sha256:b3e52c5687d82808edb5f3e16393a29cd07287f057b3df5651b7e54f3106766c
   transport: stdio
   proxyPort: 8080
   groupRef:

@@ -1,0 +1,158 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# Remote buildkitd for the vzkn-games ARC runners: the runner pods have the
+# docker CLI and buildx but no daemon, so ember-dominion's image.yml builds
+# here (buildx remote driver) instead of on GitHub-hosted runners. Same
+# rootless setup as development/forgejo/buildkit, minus binfmt (amd64 only,
+# so no privileged init container) and minus registry credentials (buildx
+# forwards the job's own `docker login` through the build session).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app buildkit
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  values:
+    controllers:
+      buildkit:
+        type: deployment
+        # The cache volume is RWO and must never have two buildkitds on it.
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            app.kubernetes.io/name: *app
+          annotations:
+            container.apparmor.security.beta.kubernetes.io/app: unconfined
+          securityContext:
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            # Rootless buildkit creates user/mount namespaces for each RUN step.
+            seccompProfile:
+              type: Unconfined
+        containers:
+          app:
+            image:
+              # renovate: datasource=docker depName=moby/buildkit
+              repository: moby/buildkit
+              tag: v0.34.2-rootless@sha256:c8252268760e1baba80780d63d738ef9f260fb7c7c0973c78494cb9ddd99eda1
+            args:
+              - --config=/etc/buildkit/buildkitd.toml
+              - --addr=tcp://0.0.0.0:1234
+              - --addr=unix:///run/user/1000/buildkit/buildkitd.sock
+              - --oci-worker-no-process-sandbox
+              # fuse-overlayfs, not native: rootless overlayfs is refused by the
+              # Talos kernel and native full-copies the rootfs on every RUN.
+              # /dev/fuse comes from generic-device-plugin (squat.ai/fuse below).
+              - --oci-worker-snapshotter=fuse-overlayfs
+              # mTLS: a non-empty CA makes buildkitd require a client cert.
+              - --tlscert=/certs/tls.crt
+              - --tlskey=/certs/tls.key
+              - --tlscacert=/certs/ca.crt
+            ports:
+              - name: grpc
+                containerPort: 1234
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 1234
+                  initialDelaySeconds: 30
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - buildctl
+                      - --addr=unix:///run/user/1000/buildkit/buildkitd.sock
+                      - debug
+                      - workers
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+            # Builds the ember-dominion server image: a Rust release build
+            # (aws-lc-sys), a Godot web export and an npm build. On the 4 vCPU /
+            # 16 GB hosted runner that took 8-9 min. Idle it is ~150Mi; no CPU
+            # limit, it may use the node while building.
+            resources:
+              requests:
+                cpu: 200m
+                memory: 2Gi
+                squat.ai/fuse: 1
+              limits:
+                memory: 12Gi
+                # Extended resources must match requests; this is what makes
+                # the kubelet add /dev/fuse to the device allowlist.
+                squat.ai/fuse: 1
+            securityContext:
+              # newuidmap/newgidmap are setuid helpers.
+              allowPrivilegeEscalation: true
+              capabilities:
+                drop:
+                  - "ALL"
+                add:
+                  - "SETUID"
+                  - "SETGID"
+    persistence:
+      # Only a cache, rebuildable: local-hostpath (node-local, no Ceph
+      # replication of build churn). GC limits are in buildkitd.toml.
+      cache:
+        type: persistentVolumeClaim
+        storageClass: local-hostpath
+        accessMode: ReadWriteOnce
+        size: 50Gi
+        advancedMounts:
+          buildkit:
+            app:
+              - path: /home/user/.local/share/buildkit
+      config:
+        type: configMap
+        name: buildkit-configmap
+        advancedMounts:
+          buildkit:
+            app:
+              - path: /etc/buildkit/buildkitd.toml
+                subPath: buildkitd.toml
+                readOnly: true
+      run:
+        type: emptyDir
+        advancedMounts:
+          buildkit:
+            app:
+              - path: /run/user/1000
+      tls:
+        type: secret
+        name: buildkit-server-tls
+        defaultMode: 0400
+        advancedMounts:
+          buildkit:
+            app:
+              - path: /certs/tls.crt
+                subPath: tls.crt
+                readOnly: true
+              - path: /certs/tls.key
+                subPath: tls.key
+                readOnly: true
+              - path: /certs/ca.crt
+                subPath: ca.crt
+                readOnly: true
+    service:
+      app:
+        controller: buildkit
+        ports:
+          grpc:
+            port: 1234
+            targetPort: grpc
+            protocol: TCP

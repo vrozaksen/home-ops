@@ -8,3 +8,4 @@ components:
 resources:
   - ./namespace.yaml
   - ./actions-runner-controller/ks.yaml
+  - ./buildkit/ks.yaml

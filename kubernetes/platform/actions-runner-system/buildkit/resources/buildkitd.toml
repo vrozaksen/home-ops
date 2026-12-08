@@ -1,0 +1,17 @@
+# buildkitd for the vzkn-games runners (ember-dominion server image). The
+# state dir is a 50Gi PVC; GC keeps the cache well under it.
+[worker.oci]
+  gc = true
+  # Never reclaimed: base images, the Godot install layer, npm ci.
+  reservedSpace = "10GB"
+  # Above this GC prunes oldest-first.
+  maxUsedSpace = "35GB"
+  # And keeps at least this much of the volume free.
+  minFreeSpace = "8GB"
+
+[worker.containerd]
+  enabled = false
+
+[history]
+  maxAge = 604800  # 7 days
+  maxEntries = 50

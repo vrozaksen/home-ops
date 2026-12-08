@@ -98,6 +98,10 @@ spec:
     spec:
       containers:
         - name: vmcp
+          # Operator default asks 100m; vmcp averages ~4m, peaks ~5m (7 d)
+          resources:
+            requests:
+              cpu: 10m
           args:
             - serve
             - --config=/etc/vmcp-config/config.yaml
@@ -157,6 +161,7 @@ spec:
         - name: vmcp
           resources:
             requests:
+              cpu: 10m  # ~4m average, ~5m peak (7 d)
               memory: 256Mi
             limits:
               memory: 2Gi

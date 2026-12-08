@@ -52,7 +52,7 @@ spec:
                   periodSeconds: 10
             resources:
               requests:
-                cpu: 100m
+                cpu: 10m  # ~2m average, 2m peak (7 d)
                 memory: 512Mi
               limits:
                 memory: 2Gi

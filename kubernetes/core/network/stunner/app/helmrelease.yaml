@@ -13,6 +13,13 @@ spec:
     standardCrds:
       enabled: false
     stunnerGatewayOperator:
+      # Chart default asks 250m; the manager averages ~1m, peaks ~10m (7 d)
+      deployment:
+        container:
+          manager:
+            resources:
+              requests:
+                cpu: 10m
       dataplane:
         spec:
           enableMetricsEndpoint: true

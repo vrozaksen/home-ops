@@ -14,8 +14,9 @@ spec:
     githubConfigSecret: vzkn-games-runner-secret
     # Label for `runs-on:` in vzkn-games workflows
     runnerScaleSetName: vzkn-games
-    minRunners: 0
-    maxRunners: 8
+    # 2 warm pods: short jobs (changes, PR title) start without a pod cold start
+    minRunners: 2
+    maxRunners: 12
     controllerServiceAccount:
       name: actions-runner-controller
       namespace: actions-runner-system
@@ -26,6 +27,14 @@ spec:
           - name: postgres
             image: docker.io/library/postgres:19.0
             restartPolicy: Always
+            # Throwaway test database: durability buys nothing, writes are the bottleneck
+            args:
+              - "-c"
+              - "fsync=off"
+              - "-c"
+              - "synchronous_commit=off"
+              - "-c"
+              - "full_page_writes=off"
             env:
               - name: POSTGRES_PASSWORD
                 value: postgres
@@ -40,7 +49,8 @@ spec:
                 cpu: 50m
                 memory: 128Mi
               limits:
-                memory: 1Gi
+                # includes the tmpfs data dir (pgdata, medium: Memory)
+                memory: 2Gi
             volumeMounts:
               - mountPath: /var/lib/postgresql
                 name: pgdata
@@ -88,7 +98,9 @@ spec:
                 readOnly: true
         volumes:
           - name: pgdata
-            emptyDir: {}
+            emptyDir:
+              medium: Memory
+              sizeLimit: 1536Mi
           - name: buildkit-tls
             secret:
               secretName: buildkit-client-tls

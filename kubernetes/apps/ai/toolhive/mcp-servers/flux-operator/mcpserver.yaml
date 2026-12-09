@@ -12,7 +12,7 @@ spec:
   mcpPort: 8000
   resources:
     requests:
-      cpu: 100m
+      cpu: 10m
       memory: 128Mi
     limits:
       cpu: 500m

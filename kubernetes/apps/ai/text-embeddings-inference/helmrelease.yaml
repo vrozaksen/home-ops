@@ -75,7 +75,7 @@ spec:
             resources:
               requests:
                 # Workers sit at ~95% CPU requested; 1 core never schedules.
-                cpu: 100m
+                cpu: 40m
                 memory: 1Gi
               limits:
                 cpu: "4"

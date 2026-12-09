@@ -160,7 +160,7 @@ spec:
         retentionSize: 50GB
         resources:
           requests:
-            cpu: 430m
+            cpu: 280m
             memory: 4Gi
           limits:
             memory: 8Gi

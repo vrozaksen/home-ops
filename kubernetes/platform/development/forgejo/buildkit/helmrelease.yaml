@@ -114,7 +114,7 @@ spec:
                   timeoutSeconds: 5
             resources:
               requests:
-                cpu: 200m
+                cpu: 10m
                 memory: 1Gi
                 squat.ai/fuse: 1
               limits:

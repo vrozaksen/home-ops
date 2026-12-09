@@ -103,7 +103,7 @@ spec:
       replicas: 1
       revisionHistoryLimit: 3
       resources:
-        requests: {cpu: 50m, memory: 256Mi}
+        requests: {cpu: 10m, memory: 256Mi}
         limits: {memory: 512Mi}
       # OIDC: managed by terraform/harbor (harbor_config_auth) → Kanidm idm.vzkn.eu
       xsrfKey: ""
@@ -116,7 +116,7 @@ spec:
         - stdout
       loggerSweeperDuration: 14  # days; safe default if you ever switch jobLoggers → file
       resources:
-        requests: {cpu: 50m, memory: 256Mi}
+        requests: {cpu: 10m, memory: 256Mi}
         limits: {memory: 512Mi}
 
     registry:
@@ -124,7 +124,7 @@ spec:
       revisionHistoryLimit: 3
       registry:
         resources:
-          requests: {cpu: 50m, memory: 256Mi}
+          requests: {cpu: 10m, memory: 256Mi}
           limits: {memory: 512Mi}
         extraEnvVars:
           - name: REGISTRY_STORAGE_S3_ACCESSKEY
@@ -169,7 +169,7 @@ spec:
       securityCheck: vuln
       timeout: 5m0s
       resources:
-        requests: {cpu: 100m, memory: 512Mi}
+        requests: {cpu: 10m, memory: 512Mi}
         limits: {cpu: 1, memory: 1Gi}
 
     exporter:

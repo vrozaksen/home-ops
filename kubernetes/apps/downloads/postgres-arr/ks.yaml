@@ -26,6 +26,8 @@ spec:
       APP: arr
       NS: &ns downloads
       CNPG_SIZE: 5Gi
+      # Shared by 6 *arr apps: 30d p95 ~65m per instance, above the component default
+      CNPG_REQUESTS_CPU: 80m
   prune: true
   sourceRef:
     kind: OCIRepository

@@ -55,13 +55,15 @@ spec:
               type: RuntimeDefault
           containers:
             - name: convert
-              image: ghcr.io/astral-sh/uv:python3.14-alpine
+              # glibc, not alpine: onnxruntime (markitdown>=0.1 via magika) has no musl wheels,
+              # so uv silently fell back to markitdown 0.0.2, which imports the removed distutils
+              image: ghcr.io/astral-sh/uv:python3.14-trixie-slim
               command:
                 - "uv"
                 - "run"
                 - "--no-project"
                 - "--with"
-                - "markitdown[pdf,docx,pptx,xlsx]"
+                - "markitdown[pdf,docx,pptx,xlsx]>=0.1"
                 - "python"
                 - "/etc/refs-text/convert.py"
               env:

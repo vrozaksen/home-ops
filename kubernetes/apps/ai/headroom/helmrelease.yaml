@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/headroomlabs-ai/headroom
-              tag: 0.44.0-slim-nonroot@sha256:d7fbf2765e84db50b33f55830268535357bce6407309d4622f4c93e81135053d
+              tag: 0.46.0-slim-nonroot@sha256:249327be1ff4253b8081918aab8ecd1945ddded0f65421d208f0edb56ada487b
             env:
               HEADROOM_COMPRESS_ALLOW_REMOTE: "1"
               HEADROOM_HOST: 0.0.0.0

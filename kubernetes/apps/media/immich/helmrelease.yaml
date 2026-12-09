@@ -96,7 +96,7 @@ spec:
               claims:
                 - name: gpu
               requests:
-                cpu: 100m
+                cpu: 10m
                 memory: 768Mi
               limits:
                 memory: 4Gi
@@ -138,7 +138,7 @@ spec:
             securityContext: *securityContext
             resources:
               requests:
-                cpu: 100m
+                cpu: 10m
                 memory: 512Mi
               limits:
                 memory: 6Gi

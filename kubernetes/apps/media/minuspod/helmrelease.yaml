@@ -82,7 +82,7 @@ spec:
                   - "SETUID"
             resources:
               requests:
-                cpu: 50m
+                cpu: 10m
                 memory: 1536Mi
               limits:
                 memory: 3Gi

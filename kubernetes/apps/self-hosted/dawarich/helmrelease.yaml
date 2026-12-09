@@ -138,7 +138,7 @@ spec:
               - "0.0.0.0"
             resources:
               requests:
-                cpu: 150m
+                cpu: 10m
                 memory: 512Mi
               limits:
                 memory: 4Gi

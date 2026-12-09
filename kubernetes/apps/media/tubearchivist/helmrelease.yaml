@@ -71,7 +71,7 @@ spec:
                   failureThreshold: 60
             resources:
               requests:
-                cpu: 100m
+                cpu: 20m
                 memory: 512Mi
               limits:
                 memory: 2Gi
@@ -124,7 +124,7 @@ spec:
               capabilities: {drop: ["ALL"]}
             resources:
               requests:
-                cpu: 100m
+                cpu: 10m
                 memory: 1280Mi
               limits:
                 memory: 1792Mi

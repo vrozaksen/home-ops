@@ -4,6 +4,8 @@ kind: SysctlConfig
 params:
   fs.inotify.max_user_watches: "1048576"  # Watchdog
   fs.inotify.max_user_instances: "8192"  # Watchdog
+  kernel.keys.maxbytes: "2000000"  # rootless BuildKit / runner pods share uid 1000
+  kernel.keys.maxkeys: "20000"  # rootless BuildKit / runner pods share uid 1000
   net.core.default_qdisc: "fq"  # 10Gb/s
   net.core.rmem_max: "67108864"  # 10Gb/s | Cloudflared / QUIC
   net.core.wmem_max: "67108864"  # 10Gb/s | Cloudflared / QUIC

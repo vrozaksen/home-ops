@@ -5,7 +5,7 @@ kind: MCPServer
 metadata:
   name: flux
 spec:
-  image: ghcr.io/controlplaneio-fluxcd/flux-operator-mcp:v0.62.1@sha256:0b4181bc9ada80eedf3e9df3355153abc9c3e6d8b913bddebe0b12908309bff6
+  image: ghcr.io/controlplaneio-fluxcd/flux-operator-mcp:v0.65.0@sha256:8e9ffd605058311e89f9e72f88c9f88f7bb2d858535913299a6940ab89f74008
   transport: streamable-http
   proxyMode: streamable-http
   proxyPort: 8080

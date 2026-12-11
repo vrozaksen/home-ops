@@ -20,4 +20,6 @@ spec:
           - source-controller
           - kustomize-controller
           - notification-controller
+          - image-reflector-controller
+          - image-automation-controller
 

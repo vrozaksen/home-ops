@@ -34,6 +34,8 @@ spec:
         - kustomize-controller
         - helm-controller
         - notification-controller
+        - image-reflector-controller
+        - image-automation-controller
       # Signed artifact from .github/workflows/flux-publish.yaml (HOPS-65).
       # Rollback: revert to GitRepository; it survives via the prune patch below.
       sync:
@@ -200,4 +202,4 @@ spec:
                         effect: NoSchedule
             target:
               kind: Deployment
-              name: (kustomize-controller|helm-controller|source-controller|notification-controller)
+              name: (kustomize-controller|helm-controller|source-controller|notification-controller|image-reflector-controller|image-automation-controller)

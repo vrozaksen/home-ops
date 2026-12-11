@@ -8,3 +8,4 @@ resources:
   - ./helmrelease.yaml
   - ./securitypolicy.yaml
   - ./backendtrafficpolicy.yaml
+  - ./imageautomation.yaml

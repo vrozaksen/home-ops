@@ -1,0 +1,74 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/image.toolkit.fluxcd.io/imagerepository_v1.json
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: ember-dominion
+spec:
+  image: ghcr.io/vzkn-games/ember-dominion-server
+  interval: 1m
+  secretRef:
+    name: ember-dominion-ghcr
+  exclusionList:
+    - ^main$
+    - ^sha-
+    - ^v
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/image.toolkit.fluxcd.io/imagepolicy_v1.json
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: ember-dominion
+spec:
+  imageRepositoryRef:
+    name: ember-dominion
+  filterTags:
+    pattern: ^0\.1\.\d+$
+  policy:
+    semver:
+      range: ">=0.1.0"
+  # A rebuild after a new APK pushes the same 0.1.N with a new digest.
+  digestReflectionPolicy: Always
+  interval: 1m
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/source.toolkit.fluxcd.io/gitrepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: home-ops-images
+spec:
+  interval: 30m
+  url: https://github.com/vrozaksen/home-ops
+  ref:
+    branch: main
+  secretRef:
+    name: ember-dominion-git
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/image.toolkit.fluxcd.io/imageupdateautomation_v1.json
+# Pause: flux -n games suspend image update ember-dominion
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: ember-dominion
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: home-ops-images
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: flux-image-automation
+        email: flux@vzkn.eu
+      messageTemplate: |
+        chore(ember-dominion): bump image
+
+        {{ .Changed.Summary }}
+    push:
+      branch: main
+  update:
+    path: ./kubernetes/apps/games/ember-dominion
+    strategy: Setters

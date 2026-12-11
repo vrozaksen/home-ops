@@ -47,6 +47,11 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["quay.io/ceph/ceph"],
       "allowedVersions": "/^v\\d+\\.2\\.\\d+$/"
+    },
+    {
+      "description": "Flux image automation bumps ember-dominion (kubernetes/apps/games/ember-dominion/imageautomation.yaml); Renovate would race it with PRs",
+      "matchPackageNames": ["ghcr.io/vzkn-games/ember-dominion-server"],
+      "enabled": false
     }
   ]
 }

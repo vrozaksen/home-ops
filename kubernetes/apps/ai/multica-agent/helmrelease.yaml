@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: registry.vzkn.eu/containers/multica-agent
-              tag: 0.6.5@sha256:7c5f30add0983b09a4717be84ad5e9bc28096acc64e39d19c1d7da927d4966f3
+              tag: 0.6.5@sha256:b37b07131df4d826cde04fd9ccb3cc2fda2b7ac5a44e221c49c504d35eecd7f7
             command:
               - "/usr/bin/tini"
               - "--"

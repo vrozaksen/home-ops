@@ -20,7 +20,7 @@ spec:
             image:
               # renovate: datasource=docker depName=mirror.gcr.io/freikin/dawarich
               repository: mirror.gcr.io/freikin/dawarich
-              tag: 1.17.0@sha256:207dc86f8baa8fcf5b585f31186bf81b55added9c102a96f308d640e964ea60f
+              tag: 1.25.0@sha256:fdab10079b4cb8f2eacbcf1f929e0b5070d7a2ee9f8e03c1e1465fcc4be2dd85
             env:
               RAILS_ENV: production
               SELF_HOSTED: "true"

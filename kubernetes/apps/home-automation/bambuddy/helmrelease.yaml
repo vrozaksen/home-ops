@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: ghcr.io/maziggy/bambuddy
-              tag: 1.3.2
+              tag: 1.4.1b1-arm64
             env:
               PORT: &httpPort 8000
               HA_URL: https://hass.vzkn.eu
@@ -54,7 +54,7 @@ spec:
           bambu-studio:
             image:
               repository: ghcr.io/maziggy/bambu-studio-api
-              tag: bambuddy-1.3.2@sha256:c28c16d9e11e5d7c326e05f4fb30838e2d918e6a3c301feedbb321b56bcbf647
+              tag: bambuddy-1.4.0@sha256:1517d63d75fd1e6f98494dad129d5cda091193c99323eca79f9f8f8d1fe7ffc0
             env:
               NODE_ENV: production
               PORT: &bambuPort 3001
@@ -84,7 +84,7 @@ spec:
           slicer:
             image:
               repository: ghcr.io/maziggy/orca-slicer-api
-              tag: bambuddy-1.3.2@sha256:e42c1522e7f00a24400346a3342483ada265528808168c3fdc11473c9b212515
+              tag: bambuddy-1.4.0@sha256:c83a55265c39140075f79c196f5f7f6ec6ff22509b9201a66a7397cb4db0e82f
             env:
               NODE_ENV: production
               PORT: &slicerPort 3003

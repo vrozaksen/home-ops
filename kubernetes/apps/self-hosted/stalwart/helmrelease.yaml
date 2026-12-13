@@ -85,7 +85,7 @@ spec:
             image: &cli
               # renovate: datasource=docker depName=docker.io/stalwartlabs/cli
               repository: docker.io/stalwartlabs/cli
-              tag: 2.0.0@sha256:8588aa3ea88ed740f83292ab37760869541df3da39cd1c8e6494fb43ece888c9
+              tag: 2.0.1@sha256:4380a49b2bcd46094b8e2aa022d9ed94dc36b9dee004d74e9fb94d0668d7360b
             args:
               - "apply"
               - "--file"

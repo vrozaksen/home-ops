@@ -6,7 +6,8 @@ metadata:
   name: ${APP}-dragonfly
 spec:
   image: ghcr.io/dragonflydb/dragonfly:v2.0.2
-  replicas: 2
+  # A cache, rebuilt on loss; a replica only doubled pods and API churn.
+  replicas: ${DRAGONFLY_REPLICAS:=1}
   env:
     - name: MAX_MEMORY
       valueFrom:

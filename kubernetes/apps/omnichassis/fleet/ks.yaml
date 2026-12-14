@@ -27,6 +27,7 @@ spec:
   postBuild:
     substitute:
       APP: fleet
+      CNPG_REPLICAS: "2"  # 1 sync standby; not worth 3 copies
       NS: &ns omnichassis
       CNPG_SIZE: 10Gi
   prune: true

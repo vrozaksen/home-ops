@@ -25,6 +25,7 @@ spec:
   postBuild:
     substitute:
       APP: engineering
+      CNPG_REPLICAS: "2"  # 1 sync standby; not worth 3 copies
       NS: &ns omnichassis
       CNPG_SIZE: 5Gi
   prune: true

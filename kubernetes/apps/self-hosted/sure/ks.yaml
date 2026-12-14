@@ -38,6 +38,7 @@ spec:
   postBuild:
     substitute:
       APP: sure
+      CNPG_REPLICAS: "2"  # 1 sync standby; not worth 3 copies
       NS: &ns self-hosted
       CNPG_SIZE: 5Gi
       KOPIUR_CAPACITY: 5Gi

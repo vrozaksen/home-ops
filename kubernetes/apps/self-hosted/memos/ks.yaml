@@ -26,6 +26,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      CNPG_REPLICAS: "2"  # 1 sync standby; not worth 3 copies
       NS: &ns self-hosted
       CNPG_SIZE: 10Gi
   prune: true

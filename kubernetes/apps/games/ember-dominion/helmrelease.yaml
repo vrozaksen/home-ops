@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -39,8 +40,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 0.1.584 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:90e36432624dd3a630358949a0723014df991cfcb13f48bc9b444609d45d33f7 # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 0.1.584  # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:90e36432624dd3a630358949a0723014df991cfcb13f48bc9b444609d45d33f7  # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -114,9 +115,8 @@ spec:
         annotations:
           gatus.home-operations.com/endpoint: |-
             group: games
-            url: https://ember.vzkn.eu/api/v1/version
+            url: https://emberdominion.eu/api/v1/version
         hostnames:
-          - ember.vzkn.eu
           - emberdominion.eu
         parentRefs:
           - name: envoy-external
@@ -152,6 +152,29 @@ spec:
           - name: envoy-external
             namespace: network
         rules:
+          - filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  hostname: emberdominion.eu
+                  statusCode: 301
+      # Old host: browsers go to emberdominion.eu; older client builds still call
+      # the API and websocket here, and passkeys are bound to this domain.
+      legacy:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
+          - ember.vzkn.eu
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+        rules:
+          - matches:
+              - path: {type: PathPrefix, value: /api}
+              - path: {type: PathPrefix, value: /health}
+              - path: {type: PathPrefix, value: /.well-known}
+            backendRefs:
+              - identifier: app
+                port: *port
           - filters:
               - type: RequestRedirect
                 requestRedirect:

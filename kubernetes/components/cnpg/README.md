@@ -177,7 +177,7 @@ CNPG_SYNC_DURABILITY: preferred   # 'preferred' = self-healing (recommended)
 ### PgBouncer Pooler
 ```yaml
 CNPG_POOLER_MODE: session              # session, transaction, statement
-CNPG_POOLER_INSTANCES: '2'             # Number of pooler pods
+CNPG_POOLER_INSTANCES: '1'             # Number of pooler pods
 ```
 
 ### Advanced

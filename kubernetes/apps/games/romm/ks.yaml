@@ -30,6 +30,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      CNPG_REPLICAS: "2"  # 1 sync standby; not worth 3 copies
       NS: games
       CNPG_SIZE: 2Gi
       KOPIUR_CAPACITY: 20Gi

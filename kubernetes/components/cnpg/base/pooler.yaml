@@ -7,7 +7,7 @@ metadata:
 spec:
   cluster:
     name: postgres-${APP}
-  instances: ${CNPG_POOLER_INSTANCES:=2}
+  instances: ${CNPG_POOLER_INSTANCES:=1}
   type: rw
   pgbouncer:
     # POOL_MODE options:

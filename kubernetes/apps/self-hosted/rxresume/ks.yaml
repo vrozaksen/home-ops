@@ -33,6 +33,7 @@ spec:
   postBuild:
     substitute:
       APP: rxresume
+      CNPG_REPLICAS: "2"  # 1 sync standby; not worth 3 copies
       NS: &ns self-hosted
   prune: true
   sourceRef:

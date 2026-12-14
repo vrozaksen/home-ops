@@ -127,6 +127,13 @@ spec:
           limits:
             memory: 10Gi
       healthCheck:
+        # Default 10m failover replaced mon u on a memory-starved skuld (2026-12-14);
+        # the monmap change hit a 20.2.4 Elector assert that crashed all other mons.
+        # 4 of 5 mons keep quorum, so wait out transient CP pressure instead.
+        daemonHealth:
+          mon:
+            interval: 45s
+            timeout: 30m
         livenessProbe:
           mon:
             probe:

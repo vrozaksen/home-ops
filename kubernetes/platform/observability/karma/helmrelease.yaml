@@ -15,10 +15,9 @@ spec:
   values:
     controllers:
       karma:
-        replicas: 2
+        # A dashboard; a short gap on node drain is fine (no PDB, it would block drains at 1).
+        replicas: 1
         strategy: RollingUpdate
-        podDisruptionBudget:
-          minAvailable: 1
         annotations:
           configmap.reloader.stakater.com/reload: "{{ .Release.Name }}-configmap"
         containers:

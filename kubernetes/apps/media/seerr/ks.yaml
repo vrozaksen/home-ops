@@ -30,6 +30,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      CNPG_REPLICAS: "2"  # 1 sync standby; not worth 3 copies
       NS: &ns media
       CNPG_SIZE: 5Gi
       KOPIUR_CAPACITY: 5Gi

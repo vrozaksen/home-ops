@@ -157,7 +157,8 @@ spec:
         scrapeConfigSelectorNilUsesHelmValues: false
         serviceMonitorSelectorNilUsesHelmValues: false
         retention: 14d
-        retentionSize: 50GB
+        # Headroom on the 50Gi PVC for WAL and compaction; 50GB filled the volume.
+        retentionSize: 42GB
         resources:
           requests:
             cpu: 280m

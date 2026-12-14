@@ -26,3 +26,47 @@ subjects:
   - kind: ServiceAccount
     name: multica-ragnarok
     namespace: ai
+---
+# Read-only extras outside `view`: volumes and tofu-controller Terraform objects.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: multica-ragnarok-read
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - "persistentvolumes"
+    verbs:
+      - "get"
+      - "list"
+      - "watch"
+  - apiGroups:
+      - "storage.k8s.io"
+    resources:
+      - "storageclasses"
+    verbs:
+      - "get"
+      - "list"
+      - "watch"
+  - apiGroups:
+      - "infra.contrib.fluxcd.io"
+    resources:
+      - "terraforms"
+    verbs:
+      - "get"
+      - "list"
+      - "watch"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: multica-ragnarok-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: multica-ragnarok-read
+subjects:
+  - kind: ServiceAccount
+    name: multica-ragnarok
+    namespace: ai

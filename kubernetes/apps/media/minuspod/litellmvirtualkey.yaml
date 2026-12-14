@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
-# MinusPod — ad-segment detection + Whisper. DeepSeek + Groq only.
+# MinusPod — ad-segment detection + Whisper. Groq only.
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMVirtualKey
 metadata:
@@ -12,5 +12,4 @@ spec:
   secretName: litellm-key-minuspod
   secretKey: api-key
   models:
-    - deepseek/*
     - groq/*

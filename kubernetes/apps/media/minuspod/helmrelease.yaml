@@ -28,7 +28,7 @@ spec:
               # one budget/spend view. Model choice in the UI can override these.
               LLM_PROVIDER: openai
               OPENAI_BASE_URL: http://litellm.ai.svc.cluster.local:4000/v1
-              OPENAI_MODEL: deepseek/deepseek-chat
+              OPENAI_MODEL: groq/llama-3.3-70b-versatile
               OPENAI_API_KEY:
                 valueFrom:
                   secretKeyRef:

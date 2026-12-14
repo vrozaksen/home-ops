@@ -14,6 +14,8 @@ services:
       TOWONEL_INVITE_TOKEN: ${TOWONEL_INVITE_TOKEN}
       TOWONEL_AGENT_HEALTH_LISTEN_ADDR: 0.0.0.0:9090
       TOWONEL_AGENT_RELAY_URL: "https://relay.towonel.vzkn.eu/,https://euc1-1.relay.n0.iroh-canary.iroh.link/"
+      # A new hostname also needs `towonel invite add-hostnames` on the aincrad
+      # invite (bifrost hub) + agent restart; else it falls to the cluster wildcard.
       TOWONEL_AGENT_SERVICES: >-
         [
           {"hostname":"emby.vzkn.eu","origin":"caddy:443","proxy_protocol":"v2"},

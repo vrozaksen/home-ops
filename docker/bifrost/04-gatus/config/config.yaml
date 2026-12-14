@@ -26,6 +26,37 @@ endpoints:
     alerts:
       - type: pushover
 
+  # Aincrad hosts via the public path (caddy-l4 → hub → aincrad agent). If the
+  # exact claim is lost they fall to the cluster *.vzkn.eu wildcard → envoy 404.
+  - name: emby
+    group: aincrad
+    url: https://emby.vzkn.eu/emby/System/Info/Public
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].ServerName == pat(Emby*)"
+    alerts:
+      - type: pushover
+
+  - name: music
+    group: aincrad
+    url: https://music.vzkn.eu/ping
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+    alerts:
+      - type: pushover
+
+  - name: silo
+    group: aincrad
+    url: https://silo.vzkn.eu/api/v1/health
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].server_name == Silo"
+    alerts:
+      - type: pushover
+
 external-endpoints:
   - name: heartbeat
     group: home

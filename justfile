@@ -32,6 +32,11 @@ mod stunner 'kubernetes/core/network/stunner/justfile'
 default:
     just --list
 
+[doc('Regenerate docs/CODEMAP.md')]
+[group('Docs')]
+codemap:
+    python3 -I tools/codemap.py
+
 [doc('Push kubeconfig and talosconfig to Infisical')]
 [group('Infisical')]
 push-config:

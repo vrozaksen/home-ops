@@ -67,8 +67,9 @@ spec:
       json_output: true
       json_include_output_property: true
       log_level: info
-      # Drop the noisiest tiers at the source.
-      priority: notice
+      # Nobody reads notices (~37k per 14 d); warnings stay in the pod logs for
+      # post-mortems, only critical pages (sidekick minimumpriority below).
+      priority: warning
       buffered_outputs: true
       syscall_event_drops:
         actions:
@@ -152,9 +153,9 @@ spec:
           hostport: http://alertmanager-operated.observability.svc.cluster.local:9093
           # Alertmanager removed the v1 API in 0.27 — v2 is required.
           endpoint: /api/v2/alerts
-          # notice maps to info, which the route blackholes — sending it only
-          # fills Alertmanager. Notice-level findings stay in the pod logs.
-          minimumpriority: warning
+          # Only critical reaches Alertmanager (Pushover). Warnings stay in the
+          # pod logs / VictoriaLogs; nobody acted on them (2026-12-14).
+          minimumpriority: critical
           extralabels: "category:security,component:falco"
           # No expireafter: sidekick 2.32.0 stamps both startsAt and endsAt at
           # event time + that value, so every alert landed an hour in the

@@ -3,6 +3,10 @@
     "vzkn": {
       "type": "http",
       "url": "https://mcp.vzkn.eu/mcp"
+    },
+    "siderolabs-docs": {
+      "type": "http",
+      "url": "https://docs.siderolabs.com/mcp"
     }
   }
 }

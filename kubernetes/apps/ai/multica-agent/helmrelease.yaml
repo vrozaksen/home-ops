@@ -34,9 +34,8 @@ spec:
                 # emptyDir /tmp is 2777 without the sticky bit (fsGroup); Claude refuses
                 # to put its sockets there, so runs get a private TMPDIR.
                 mkdir -p -m 700 /tmp/node && export TMPDIR=/tmp/node
-                mkdir -p ~/.config/memini ~/.config/mcp-agents
+                mkdir -p ~/.config/memini
                 install -m600 /etc/agent-secrets/memini-token ~/.config/memini/token
-                install -m600 /etc/agent-secrets/mcp-agents-api-key ~/.config/mcp-agents/api-key
                 # DK2 HIL box: `ssh dk2-hil`; the Include must precede any Host block.
                 mkdir -p -m 700 ~/.ssh
                 install -m600 /etc/dk2-hil/dk2-hil-ssh-key ~/.ssh/dk2-hil

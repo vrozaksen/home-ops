@@ -3,10 +3,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  # The rest (context7, flux, forgejo, kubectl, siderolabs-docs, talos) sits in
+  # .archive/ai/toolhive-mcp: zero calls in 30 days, ~20k tokens of tool schemas.
   - ./caldav/ks.yaml
-  - ./context7/ks.yaml
-  - ./flux-operator/ks.yaml
-  - ./forgejo/ks.yaml
-  - ./kubectl/ks.yaml
-  - ./siderolabs-docs/ks.yaml
-  - ./talos/ks.yaml

@@ -178,11 +178,6 @@
     //
     // ── Our registry.vzkn.eu/containers/* images (built in ~/git/containers) ─
     //
-    {
-      description: "Source for talos-mcp",
-      matchPackageNames: ["/containers/talos-mcp/"],
-      sourceUrl: "https://github.com/eleboucher/talos-mcp",
-    },
     //
     // ── Link-only: upstream can't be matched, so no notes are fetchable ─────
     //
@@ -221,12 +216,6 @@
       description: "Changelog link for headlamp-plugin-flux",
       matchPackageNames: ["/headlamp-plugin-flux/"],
       changelogUrl: "https://github.com/headlamp-k8s/plugins/releases",
-    },
-    {
-      // stacklok/dockyard publishes no tags; upstream tags @upstash/context7-mcp@X
-      description: "Changelog link for context7",
-      matchPackageNames: ["/npx/context7/"],
-      changelogUrl: "https://github.com/upstash/context7/releases",
     },
     {
       // Repo has published no releases since 2020

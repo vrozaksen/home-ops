@@ -55,15 +55,6 @@ spec:
       conflictResolution: prefix
       conflictResolutionConfig:
         prefixFormat: "{workload}_"
-      # Optimizer dropped: re-embedded all tools on every session (~2 min on CPU TEI).
-      tools:
-        - workload: forgejo-mcp
-          toolConfigRef:
-            name: forgejo-tools
-        - workload: kubectl
-          toolConfigRef:
-            name: kubectl-tools-readonly
-    # Embedding-based optimizer
     operational:
       failureHandling:
         healthCheckInterval: 30s
@@ -91,7 +82,7 @@ spec:
           - >-
             permit(principal, action == Action::"call_tool", resource)
             when { principal has claim_scope && principal.claim_scope like "*mcp_web*" &&
-              (resource in Backend::"caldav" || resource in Backend::"context7" || resource in Backend::"siderolabs-docs") };
+              resource in Backend::"caldav" };
   outgoingAuth:
     source: discovered
   podTemplateSpec:
@@ -111,65 +102,3 @@ spec:
           env:
             - name: INSECURE_DISABLE_URL_VALIDATION
               value: "true"
----
-# yaml-language-server: $schema=https://schemas.vzkn.eu/toolhive.stacklok.dev/virtualmcpserver_v1beta1.json
-# Internal gateway — for agents (Hermes, Multica): in-cluster directly, LAN via
-# mcp-agents.vzkn.eu with an API key (httproute-agents.yaml). Read-only kubectl.
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: VirtualMCPServer
-metadata:
-  name: mcp-gateway-internal
-spec:
-  groupRef:
-    name: mcp-tools
-  telemetryConfigRef:
-    name: prometheus
-  config:
-    aggregation:
-      conflictResolution: prefix
-      conflictResolutionConfig:
-        prefixFormat: "{workload}_"
-      # Optimizer dropped: re-embedded all tools on every session (~2 min on CPU TEI).
-      tools:
-        - workload: forgejo-mcp
-          toolConfigRef:
-            name: forgejo-tools
-        - workload: kubectl
-          toolConfigRef:
-            name: kubectl-tools-readonly
-        - workload: flux
-          toolConfigRef:
-            name: flux-tools-readonly
-    operational:
-      failureHandling:
-        healthCheckInterval: 30s
-        unhealthyThreshold: 3
-        statusReportingInterval: 5m
-  incomingAuth:
-    type: anonymous
-    # The owner's calendar stays off the agents' gateway.
-    authzConfig:
-      type: inline
-      inline:
-        policies:
-          - permit(principal, action, resource) unless { resource in Backend::"caldav" };
-  outgoingAuth:
-    source: discovered
-  podTemplateSpec:
-    spec:
-      containers:
-        - name: vmcp
-          resources:
-            requests:
-              cpu: 10m  # ~4m average, ~5m peak (7 d)
-              memory: 256Mi
-            limits:
-              memory: 2Gi
-  sessionStorage:
-    address: vmcp-dragonfly.ai.svc.cluster.local:6379
-    db: 0
-    keyPrefix: "toolhive:vmcp:"
-    passwordRef:
-      key: redis-password
-      name: vmcp-auth-server-secret
-    provider: redis

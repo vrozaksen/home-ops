@@ -7,4 +7,5 @@ resources:
   - ./helmrelease.yaml
   - ./infisicalsecret-dk2.yaml
   - ./infisicalsecret.yaml
+  - ./ragnarok-view.yaml
   - ./refs-text.yaml

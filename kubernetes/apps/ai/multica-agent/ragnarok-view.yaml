@@ -1,0 +1,28 @@
+---
+# Read-only cluster access for the Multica agents on ragnarok.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: multica-ragnarok
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: multica-ragnarok-token
+  annotations:
+    kubernetes.io/service-account.name: multica-ragnarok
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: multica-ragnarok-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: multica-ragnarok
+    namespace: ai

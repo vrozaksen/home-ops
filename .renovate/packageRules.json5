@@ -9,14 +9,6 @@
       "matchPackagePatterns": [".*"]
     },
     {
-      "description": "Bambuddy uses 4-segment versions (0.2.4.2) — needs loose versioning; skip beta tags",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/maziggy/bambuddy"],
-      "versioning": "loose",
-      "ignoreUnstable": true,
-      "allowedVersions": "!/b\\d+$/"
-    },
-    {
       "description": "Mautrix bridges: pin to v0.YYMM.X scheme (CalVer alias tags vYY.MM.X order INCORRECTLY under semver and would cause downgrades, e.g. v26.02.2 < v0.2605.0 by date but > by semver)",
       "matchDatasources": ["docker"],
       "matchPackageNames": [

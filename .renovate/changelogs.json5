@@ -113,11 +113,6 @@
       sourceUrl: "https://github.com/envoyproxy/envoy",
     },
     {
-      description: "Source for Bambuddy",
-      matchPackageNames: ["/maziggy/bambuddy/"],
-      sourceUrl: "https://github.com/maziggy/bambuddy",
-    },
-    {
       description: "Source for MinusPod",
       matchPackageNames: ["/ttlequals0/minuspod/"],
       sourceUrl: "https://github.com/ttlequals0/MinusPod",
@@ -273,12 +268,6 @@
       description: "Changelog link for Tdarr",
       matchPackageNames: ["/haveagitgat/tdarr/"],
       changelogUrl: "https://github.com/HaveAGitGat/Tdarr/releases",
-    },
-    {
-      // Sidecar tags are "bambuddy-X.Y.Z.W" and the repos carry no releases
-      description: "Changelog link for Bambuddy slicer sidecars",
-      matchPackageNames: ["/maziggy/orca-slicer-api/", "/maziggy/bambu-studio-api/"],
-      changelogUrl: "https://github.com/maziggy/bambuddy/releases",
     },
   ],
 }

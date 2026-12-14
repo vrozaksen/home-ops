@@ -18,14 +18,6 @@ spec:
         - ports:
             - port: "8000"
               protocol: TCP
-    # bambuddy filament inventory sync (same namespace)
-    - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: bambuddy
-      toPorts:
-        - ports:
-            - port: "8000"
-              protocol: TCP
     # printcost quote calculator reads spool prices (proxy allows GET only)
     - fromEndpoints:
         - matchLabels:

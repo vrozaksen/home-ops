@@ -12,16 +12,6 @@
       "minimumGroupSize": 2
     },
     {
-      "description": ["Bambuddy Group"],
-      "groupName": "bambuddy",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/maziggy/bambuddy/", "/maziggy/orca-slicer-api/", "/maziggy/bambu-studio-api/"],
-      "group": {
-        "commitMessageTopic": "{{{groupName}}} group"
-      },
-      "minimumGroupSize": 2
-    },
-    {
       // Same CLI pinned in .mise.toml and image-pull.yaml; keep them in lockstep.
       "description": ["Flate Group (mise + workflow pin)"],
       "groupName": "flate",

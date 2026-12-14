@@ -422,13 +422,6 @@ data:
   oauth2.json: |-
     {
       "groups": {}, "persons": {}, "systems": { "oauth2": {
-        "bambuddy": {
-          "present": true, "displayName": "Bambuddy",
-          "originUrl": "https://bambuddy.vzkn.eu/api/v1/auth/oidc/callback",
-          "originLanding": "https://bambuddy.vzkn.eu/",
-          "scopeMaps": { "users": ["openid", "email", "profile", "groups"] },
-          "k8s": { "imageUrl": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/bambu-lab.svg" }
-        },
         "fluidd": {
           "present": true, "displayName": "Fluidd (QIDI Q2)",
           "originUrl": "https://q2.vzkn.eu/oauth2/callback",

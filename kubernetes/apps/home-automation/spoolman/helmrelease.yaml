@@ -59,7 +59,7 @@ spec:
       app:
         controller: spoolman
         # A second Service makes app-template suffix names; keep the one
-        # ServiceMonitor and bambuddy's Spoolman URL point at
+        # ServiceMonitor and clients point at
         forceRename: spoolman
         ports:
           http:

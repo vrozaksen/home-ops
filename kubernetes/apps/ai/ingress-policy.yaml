@@ -19,7 +19,8 @@ spec:
         - host
         - remote-node
         - kube-apiserver
-    # envoy-internal HTTPRoutes: litellm :4000, mcp-gateway :4483, multica-api :8080, memini :8081.
+    # envoy-internal HTTPRoutes: litellm :4000, mcp-gateway :4483, headroom :8787, multica-api :8080,
+    # memini :8081.
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: network
@@ -30,6 +31,8 @@ spec:
             - port: "4000"
               protocol: TCP
             - port: "4483"
+              protocol: TCP
+            - port: "8787"
               protocol: TCP
             - port: "8080"
               protocol: TCP

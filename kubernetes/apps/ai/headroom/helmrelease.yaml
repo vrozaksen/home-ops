@@ -89,6 +89,20 @@ spec:
         ports:
           http:
             port: *port
+    route:
+      app:
+        annotations:
+          # behind Kanidm OIDC: a probe would only ever see the IdP redirect
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
+          - headroom.vzkn.eu
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
     persistence:
       data:
         type: emptyDir

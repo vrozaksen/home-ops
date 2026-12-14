@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+# Headroom has no auth of its own: the dashboard (/dashboard) and the proxy API sit
+# behind Kanidm (admins). LiteLLM's guardrail keeps using the in-cluster Service.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: headroom
+spec:
+  oidc:
+    provider:
+      issuer: https://idm.vzkn.eu/oauth2/openid/headroom
+    clientID: headroom
+    clientSecret:
+      name: kanidm-headroom-oidc  # secret written by kanidm-provision, key client-secret
+    redirectURL: https://headroom.vzkn.eu/oauth2/callback
+    logoutPath: /oauth2/logout
+    cookieDomain: headroom.vzkn.eu
+    # The dashboard polls: background requests get 401 instead of a 302, or every
+    # redirect stacks a nonce cookie until HTTP/2 headers overflow.
+    denyRedirect:
+      headers:
+        - name: Sec-Fetch-Mode
+          type: RegularExpression
+          value: "^(cors|no-cors|same-origin|websocket)$"
+    scopes:
+      - "openid"
+      - "email"
+      - "profile"
+  # app-template names the route `headroom` with one route and `headroom-app` with
+  # several; cover both so the gate never fails open
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: headroom
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: headroom-app

@@ -6,4 +6,5 @@ resources:
   - ./dashboard
   - ./helmrelease.yaml
   - ./infisicalsecret.yaml
+  - ./securitypolicy.yaml
   - ./servicemonitor.yaml

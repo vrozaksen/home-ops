@@ -142,6 +142,13 @@ data:
           "allowInsecureClientDisablePkce": true,
           "k8s": { "imageUrl": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/comfyui.svg" }
         },
+        "headroom": {
+          "present": true, "displayName": "Headroom",
+          "originUrl": "https://headroom.vzkn.eu/oauth2/callback",
+          "originLanding": "https://headroom.vzkn.eu/dashboard",
+          "scopeMaps": { "admins": ["openid", "email", "profile"] },
+          "allowInsecureClientDisablePkce": true
+        },
         "open-webui": {
           "present": true, "displayName": "Open WebUI",
           "originUrl": "https://chat.vzkn.eu/oauth/oidc/login/callback",

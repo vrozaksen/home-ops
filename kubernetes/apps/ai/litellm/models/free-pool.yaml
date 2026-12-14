@@ -2,16 +2,16 @@
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
 # FREE tier — public data ONLY (free tiers log prompts, may train on them).
 # NEVER a fallback for other pools — private traffic must not reach here.
-# Groq: fast, 14400 req/min free tier.
+# Groq: fast free tier (llama-3.3-70b was retired, gpt-oss-120b replaces it).
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: free-groq-llama33
+  name: free-groq-gpt-oss
 spec:
   modelName: free-pool
   proxyRef: litellm
   params:
-    model: groq/llama-3.3-70b-versatile
+    model: groq/openai/gpt-oss-120b
     apiKey: os.environ/GROQ_API_KEY
     additional:
       order: 1

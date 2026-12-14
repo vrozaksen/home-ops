@@ -11,6 +11,7 @@ resources:
   - ./models/code-pool.yaml
   - ./models/embed.yaml
   - ./models/free-pool.yaml
+  - ./models/groq.yaml
   - ./models/local-pool.yaml
   - ./prometheusrule.yaml
   - ./servicemonitor.yaml

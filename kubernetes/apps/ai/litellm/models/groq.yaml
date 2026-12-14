@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
+# Paid Groq models called by name (groq/<model>) from the MinusPod and Silo virtual keys.
+# LiteLLM only routes names it has a deployment for, so each one needs an entry here.
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: groq-gpt-oss-120b
+spec:
+  modelName: groq/openai/gpt-oss-120b
+  proxyRef: litellm
+  params:
+    model: groq/openai/gpt-oss-120b
+    apiKey: os.environ/GROQ_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 131072
+    maxOutputTokens: 32768
+    supportsFunctionCalling: true
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
+# Speech-to-text for MinusPod and Silo.
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: groq-whisper-turbo
+spec:
+  modelName: groq/whisper-large-v3-turbo
+  proxyRef: litellm
+  params:
+    model: groq/whisper-large-v3-turbo
+    apiKey: os.environ/GROQ_API_KEY
+  info:
+    mode: audio_transcription

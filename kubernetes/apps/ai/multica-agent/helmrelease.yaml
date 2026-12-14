@@ -78,18 +78,6 @@ spec:
               GIT_CONFIG_VALUE_4: "!/etc/github-app-bin/forgejo-cred"
               MEMINI_HOME: personal/vrozaksen
               HUBBLE_SERVER: hubble-relay.kube-system.svc.cluster.local:80
-              INVENTREE_URL: https://inventree.vzkn.eu
-              INVENTREE_API_TOKEN:
-                valueFrom:
-                  secretKeyRef:
-                    name: multica-agent-inventree
-                    key: INVENTREE_API_TOKEN
-              # Vzkn.eu agents use this one (InvenTree user vzkn-agent) for homelab inventory.
-              INVENTREE_API_TOKEN_VZKN:
-                valueFrom:
-                  secretKeyRef:
-                    name: multica-agent-secret
-                    key: inventree-token-vzkn
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true

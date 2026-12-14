@@ -6,6 +6,5 @@ resources:
   - ./git-credentials.yaml
   - ./helmrelease.yaml
   - ./infisicalsecret-dk2.yaml
-  - ./infisicalsecret-inventree.yaml
   - ./infisicalsecret.yaml
   - ./refs-text.yaml

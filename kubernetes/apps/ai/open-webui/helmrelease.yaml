@@ -160,7 +160,7 @@ spec:
         hostnames:
           - chat.vzkn.eu
         # Internet-facing: auth is Kanidm OIDC in the app (no local login form,
-        # signup only via OAuth, roles from Kanidm groups), like inventree/romm.
+        # signup only via OAuth, roles from Kanidm groups), like romm.
         parentRefs:
           - name: envoy-external
             namespace: network

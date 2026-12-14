@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/gateway.envoyproxy.io/httproutefilter_v1alpha1.json
+# Headroom answers {"error":"unauthorized"} without its proxy token. Envoy adds it
+# only after the OIDC gate (securitypolicy.yaml) let the request through.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: headroom-token
+spec:
+  credentialInjection:
+    header: X-Headroom-Proxy-Token
+    overwrite: true
+    credential:
+      valueRef:
+        name: headroom-dashboard

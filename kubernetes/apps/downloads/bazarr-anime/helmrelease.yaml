@@ -38,7 +38,27 @@ spec:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
             probes:
-              liveness: &probes
+              # /api/system/ping never touches Postgres, so a dead pooled DB
+              # connection (seen 2026-12-14: "SSL connection has been closed
+              # unexpectedly", every DB-backed endpoint hung until a restart)
+              # kept passing. Liveness hits a DB-backed endpoint instead.
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - sh
+                      - -c
+                      - >-
+                        curl -sf -m 15 -o /dev/null
+                        -H "X-API-KEY: $(grep -m1 'apikey:' /config/config/config.yaml | awk '{print $2}')"
+                        http://localhost:6767/api/badges
+                  initialDelaySeconds: 0
+                  periodSeconds: 60
+                  timeoutSeconds: 20
+                  failureThreshold: 5
+              readiness:
                 enabled: true
                 custom: true
                 spec:
@@ -49,7 +69,6 @@ spec:
                   periodSeconds: 10
                   timeoutSeconds: 1
                   failureThreshold: 3
-              readiness: *probes
               startup:
                 enabled: true
                 custom: true

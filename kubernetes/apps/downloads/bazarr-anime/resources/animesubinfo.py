@@ -250,6 +250,11 @@ class AnimesubinfoProvider(Provider):
             title: The title to search for
             title_type: Type of title - 'org' (original), 'en' (English), 'pl' (Polish alternative)
         """
+        # home-ops patch: animesub's search returns nothing when the query
+        # contains "!" ("BTOOOM! ep01", "Full Metal Panic! ep01" -> 0 hits,
+        # "BTOOOM ep01" -> hits), and Sonarr titles often carry it. Drop "!"
+        # and "?" before searching; result titles still keep them for matching.
+        title = re.sub(r'\s+', ' ', re.sub(r'[!?]', ' ', title)).strip()
         params = {
             'szukane': title,
             'pTitle': title_type,

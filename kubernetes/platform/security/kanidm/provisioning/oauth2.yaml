@@ -147,7 +147,8 @@ data:
           "originUrl": "https://headroom.vzkn.eu/oauth2/callback",
           "originLanding": "https://headroom.vzkn.eu/dashboard",
           "scopeMaps": { "admins": ["openid", "email", "profile"] },
-          "allowInsecureClientDisablePkce": true
+          "allowInsecureClientDisablePkce": true,
+          "k8s": { "imageUrl": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/litellm.svg" }
         },
         "open-webui": {
           "present": true, "displayName": "Open WebUI",

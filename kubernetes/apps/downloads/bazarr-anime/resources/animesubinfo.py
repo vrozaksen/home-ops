@@ -24,6 +24,14 @@ logger = logging.getLogger(__name__)
 _ROMAN = {'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6, 'VII': 7, 'VIII': 8}
 
 
+def _clean_query(title):
+    """home-ops patch: animesub's search returns nothing when the query contains
+    "!" ("BTOOOM! ep01", "Full Metal Panic! ep01" -> 0 hits, "BTOOOM ep01" -> hits),
+    and Sonarr titles often carry it. Every search request, including the
+    download-token refresh, must go through this; result titles keep the "!"."""
+    return re.sub(r'\s+', ' ', re.sub(r'[!?]', ' ', title)).strip()
+
+
 def _title_season(title):
     if not title:
         return None
@@ -250,11 +258,7 @@ class AnimesubinfoProvider(Provider):
             title: The title to search for
             title_type: Type of title - 'org' (original), 'en' (English), 'pl' (Polish alternative)
         """
-        # home-ops patch: animesub's search returns nothing when the query
-        # contains "!" ("BTOOOM! ep01", "Full Metal Panic! ep01" -> 0 hits,
-        # "BTOOOM ep01" -> hits), and Sonarr titles often carry it. Drop "!"
-        # and "?" before searching; result titles still keep them for matching.
-        title = re.sub(r'\s+', ' ', re.sub(r'[!?]', ' ', title)).strip()
+        title = _clean_query(title)
         params = {
             'szukane': title,
             'pTitle': title_type,
@@ -568,7 +572,7 @@ class AnimesubinfoProvider(Provider):
                 continue
             try:
                 response = self.session.get(self.search_url,
-                                            params={'szukane': title, 'pTitle': 'org'},
+                                            params={'szukane': _clean_query(title), 'pTitle': 'org'},
                                             timeout=10)
                 response.raise_for_status()
             except Exception as e:

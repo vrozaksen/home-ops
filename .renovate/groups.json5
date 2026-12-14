@@ -128,19 +128,6 @@
       "minimumGroupSize": 2
     },
     {
-      // The OIDC image tag is the Sentry application version; the chart runs
-      // version-keyed DB migrations and Kafka consumer topologies.
-      // Exact "sentry" avoids sweeping in sentry-kubernetes/-mcp/-forgejo.
-      "description": ["Sentry Group (chart + self-built OIDC image)"],
-      "groupName": "sentry",
-      "matchDatasources": ["docker", "helm"],
-      "matchPackageNames": ["sentry", "/containers/sentry-oidc/"],
-      "group": {
-        "commitMessageTopic": "{{{groupName}}} group"
-      },
-      "minimumGroupSize": 2
-    },
-    {
       "description": ["Talos Group"],
       "groupName": "talos",
       "matchDatasources": ["docker"],

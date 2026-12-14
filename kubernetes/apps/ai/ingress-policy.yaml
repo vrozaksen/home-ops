@@ -71,10 +71,8 @@ spec:
               protocol: TCP
             - port: "9999"
               protocol: TCP
-    # LLM API consumers in other namespaces: media/minuspod, self-hosted/sure -> litellm.ai.svc:4000.
+    # LLM API consumers in other namespaces: self-hosted/* -> litellm.ai.svc:4000.
     - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: media
         - matchLabels:
             io.kubernetes.pod.namespace: self-hosted
       toPorts:

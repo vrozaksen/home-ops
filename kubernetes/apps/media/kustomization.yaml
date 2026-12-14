@@ -8,6 +8,5 @@ components:
 resources:
   - ./namespace.yaml
   - ./immich/ks.yaml
-  - ./minuspod/ks.yaml
   - ./seerr/ks.yaml
   - ./tubearchivist/ks.yaml

@@ -50,16 +50,6 @@
       sourceUrl: "https://github.com/coder/code-server",
     },
     {
-      description: "Source for kubernetes-mcp-server",
-      matchPackageNames: ["/kubernetes-mcp-server/"],
-      sourceUrl: "https://github.com/containers/kubernetes-mcp-server",
-    },
-    {
-      description: "Source for Authentik",
-      matchPackageNames: ["/goauthentik/"],
-      sourceUrl: "https://github.com/goauthentik/authentik",
-    },
-    {
       description: "Source for Anubis",
       matchPackageNames: ["/techarohq/anubis/"],
       sourceUrl: "https://github.com/TecharoHQ/anubis",
@@ -111,11 +101,6 @@
       description: "Source for Envoy proxy",
       matchPackageNames: ["/envoyproxy/envoy$/"],
       sourceUrl: "https://github.com/envoyproxy/envoy",
-    },
-    {
-      description: "Source for MinusPod",
-      matchPackageNames: ["/ttlequals0/minuspod/"],
-      sourceUrl: "https://github.com/ttlequals0/MinusPod",
     },
     {
       description: "Source for github-exporter",
@@ -194,29 +179,9 @@
     // ── Our registry.vzkn.eu/containers/* images (built in ~/git/containers) ─
     //
     {
-      description: "Source for flux-operator-mcp",
-      matchPackageNames: ["/containers/flux-operator-mcp/"],
-      sourceUrl: "https://github.com/controlplaneio-fluxcd/flux-operator",
-    },
-    {
-      description: "Source for sentry-mcp",
-      matchPackageNames: ["/containers/sentry-mcp/"],
-      sourceUrl: "https://github.com/getsentry/sentry-mcp",
-    },
-    {
-      description: "Source for mcp-nixos",
-      matchPackageNames: ["/containers/mcp-nixos/"],
-      sourceUrl: "https://github.com/utensils/mcp-nixos",
-    },
-    {
       description: "Source for talos-mcp",
       matchPackageNames: ["/containers/talos-mcp/"],
       sourceUrl: "https://github.com/eleboucher/talos-mcp",
-    },
-    {
-      description: "Source for agentmemory",
-      matchPackageNames: ["/containers/agentmemory/"],
-      sourceUrl: "https://github.com/rohitg00/agentmemory",
     },
     //
     // ── Link-only: upstream can't be matched, so no notes are fetchable ─────

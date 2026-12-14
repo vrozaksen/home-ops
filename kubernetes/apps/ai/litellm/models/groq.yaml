@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
-# Paid Groq models called by name (groq/<model>) from the MinusPod and Silo virtual keys.
+# Paid Groq models called by name (groq/<model>) from the Silo virtual key.
 # LiteLLM only routes names it has a deployment for, so each one needs an entry here.
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -19,7 +19,7 @@ spec:
     supportsFunctionCalling: true
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
-# Speech-to-text for MinusPod and Silo.
+# Speech-to-text for Silo.
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:

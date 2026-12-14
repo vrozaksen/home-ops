@@ -2,12 +2,6 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
     {
-      description: "Pin ClickHouse to 24.8.x LTS for Sentry 28.x compatibility",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["clickhouse/clickhouse-server"],
-      allowedVersions: "/^24\\.8\\..*/",
-    },
-    {
       description: "Override Helmfile Dependency Name",
       matchDatasources: ["docker"],
       matchManagers: ["helmfile"],
@@ -24,12 +18,6 @@
       matchDatasources: ["terraform-provider"],
       matchPackageNames: ["schwitzd/garage"],
       registryUrls: ["https://github.com/Schwitzd/terraform-provider-garage"],
-    },
-    {
-      description: "Sentry Helm Chart registry",
-      matchDatasources: ["helm"],
-      matchPackageNames: ["sentry"],
-      registryUrls: ["https://sentry-kubernetes.github.io/charts"],
     },
   ],
 }

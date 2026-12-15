@@ -24,13 +24,12 @@ spec:
       - "email"
       - "profile"
       - "groups"
-    # GM sign-in (ED-193): verified e-mail claim -> x-ed-sso-email
-    forwardIDToken:
-      header: x-ed-id-token
+    # GM sign-in (ED-193): the JWT provider reads the ID token from this cookie
+    # (a header forwarded by OIDC is added after the JWT filter runs)
+    cookieNames:
+      idToken: ed-id-token
+    disableTokenEncryption: true
   jwt:
-    # The OIDC filter answers unauthenticated requests itself (login redirect,
-    # callback); only those carry no ID token, so a missing one is not an error.
-    optional: true
     providers:
       - name: kanidm
         issuer: https://idm.vzkn.eu/oauth2/openid/ember-dominion
@@ -39,8 +38,8 @@ spec:
         remoteJWKS:
           uri: https://idm.vzkn.eu/oauth2/openid/ember-dominion/public_key.jwk
         extractFrom:
-          headers:
-            - name: x-ed-id-token
+          cookies:
+            - ed-id-token
         claimToHeaders:
           - claim: email
             header: x-ed-sso-email

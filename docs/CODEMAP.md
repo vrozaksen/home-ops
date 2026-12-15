@@ -125,7 +125,7 @@ Gate: `oidc`/`jwt`/`api-key`/`authz` = Envoy SecurityPolicy, `kanidm` = app's ow
 | apps/downloads | sonarr | `kubernetes/apps/downloads/sonarr` | sonarr.vzkn.eu (int) | - | kopiur, zeroscaler | kopiur, postgres-arr, prometheus-adapter, rook-ceph-cluster |
 | apps/downloads | sonarr-anime | `kubernetes/apps/downloads/sonarr-anime` | sonarr-anime.vzkn.eu (int) | - | kopiur, zeroscaler | kopiur, postgres-arr, prometheus-adapter, rook-ceph-cluster |
 | apps/downloads | webhook | `kubernetes/apps/downloads/webhook` | webhook.vzkn.eu (int) | - | - | infisical-operator |
-| apps/games | ember-dominion | `kubernetes/apps/games/ember-dominion` | ember.vzkn.eu (ext), emberdominion.eu (ext), www.emberdominion.eu (ext) | kanidm, oidc | cnpg/initdb | kanidm, plugin-barman-cloud |
+| apps/games | ember-dominion | `kubernetes/apps/games/ember-dominion` | ember.vzkn.eu (ext), emberdominion.eu (ext), www.emberdominion.eu (ext) | jwt, kanidm, oidc | cnpg/initdb | kanidm, plugin-barman-cloud |
 | apps/games | factorio | `kubernetes/apps/games/factorio` | factorio-files.vzkn.eu (int) | - | kopiur | infisical-operator, kopiur, rook-ceph-cluster |
 | apps/games | romm | `kubernetes/apps/games/romm` | romm.vzkn.eu (ext) | kanidm | cnpg/restore, dragonfly, kopiur | dragonfly-operator, kanidm, plugin-barman-cloud |
 | apps/games | terraria | `kubernetes/apps/games/terraria` | - | - | kopiur | infisical-operator, kopiur, rook-ceph-cluster |
@@ -262,7 +262,8 @@ Infisical project `vzkn-eu-v2-zn`, env `prod`. Missing key renders `<no value>`.
 | ember-dominion-fcm | games | `/ember-dominion` | FCM_CREDENTIALS | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
 | ember-dominion-ghcr | games | `/ember-dominion` | GHCR_TOKEN | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
 | ember-dominion-git | games | `/ember-dominion` | HOMEOPS_GIT_TOKEN | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
-| ember-dominion-secret | games | `/ember-dominion` | ANDROID_CERT_SHA256, DISCORD_FEEDBACK_WEBHOOK_URL, GOOGLE_CLIENT_IDS, MAIL_FROM, SENTRY_DSN, SMTP_URL, VAPID_PRIVATE_KEY, WORLD_SEED | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
+| ember-dominion-secret | games | `/ember-dominion` | ADMIN_SSO_SECRET, ANDROID_CERT_SHA256, DISCORD_FEEDBACK_WEBHOOK_URL, GOOGLE_CLIENT_IDS, MAIL_FROM, SENTRY_DSN, SMTP_URL, VAPID_PRIVATE_KEY, WORLD_SEED | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
+| ember-dominion-sso | games | `/ember-dominion` | ADMIN_SSO_SECRET | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
 | factorio-config | games | `/kubernetes/games/factorio` | SERVER_ADMINLIST, SERVER_SETTINGS | `kubernetes/apps/games/factorio/infisicalsecret.yaml` |
 | factorio-secret | games | `/kubernetes/games/factorio` | TOKEN, USERNAME | `kubernetes/apps/games/factorio/infisicalsecret.yaml` |
 | flux-oci-receiver-token | flux-system | `/kubernetes/flux-system/flux-instance` | FLUX_OCI_RECEIVER_TOKEN | `kubernetes/core/flux-system/flux-instance/app/infisicalsecret-oci.yaml` |

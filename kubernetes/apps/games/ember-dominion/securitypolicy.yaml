@@ -24,9 +24,7 @@ spec:
       - "email"
       - "profile"
       - "groups"
-    # GM sign-in without a second login (ED-193): the ID token goes upstream in
-    # its own header, the JWT provider below verifies it and writes the e-mail
-    # claim into x-ed-sso-email (replacing any client-sent value).
+    # GM sign-in (ED-193): verified e-mail claim -> x-ed-sso-email
     forwardIDToken:
       header: x-ed-id-token
   jwt:

@@ -1,4 +1,3 @@
----
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -40,8 +39,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 0.1.620  # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:bce947c450bf84530b8ea10af7bb231a2273652d72c5a81d9f2a2b6d101ce666  # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 0.1.622 # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:e614ed4e35aeb6cf89c78a6f5dbd8e3f68129201b5199f1e59035e6b212c1dd6 # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080

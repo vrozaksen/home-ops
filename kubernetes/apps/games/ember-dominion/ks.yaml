@@ -28,6 +28,10 @@ spec:
       CNPG_USER: ember
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
       CNPG_VERSION: 19.0-system-trixie
+    substituteFrom:
+      - kind: Secret
+        name: ember-dominion-sso
+        optional: true
   prune: true
   sourceRef:
     kind: OCIRepository

@@ -28,6 +28,9 @@ spec:
     forwardIDToken:
       header: x-ed-id-token
   jwt:
+    # The OIDC filter answers unauthenticated requests itself (login redirect,
+    # callback); only those carry no ID token, so a missing one is not an error.
+    optional: true
     providers:
       - name: kanidm
         issuer: https://idm.vzkn.eu/oauth2/openid/ember-dominion

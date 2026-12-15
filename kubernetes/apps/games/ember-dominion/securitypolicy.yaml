@@ -24,6 +24,25 @@ spec:
       - "email"
       - "profile"
       - "groups"
+    # GM sign-in without a second login (ED-193): the ID token goes upstream in
+    # its own header, the JWT provider below verifies it and writes the e-mail
+    # claim into x-ed-sso-email (replacing any client-sent value).
+    forwardIDToken:
+      header: x-ed-id-token
+  jwt:
+    providers:
+      - name: kanidm
+        issuer: https://idm.vzkn.eu/oauth2/openid/ember-dominion
+        audiences:
+          - ember-dominion
+        remoteJWKS:
+          uri: https://idm.vzkn.eu/oauth2/openid/ember-dominion/public_key.jwk
+        extractFrom:
+          headers:
+            - name: x-ed-id-token
+        claimToHeaders:
+          - claim: email
+            header: x-ed-sso-email
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute

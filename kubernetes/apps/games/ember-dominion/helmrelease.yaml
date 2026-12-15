@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -39,8 +40,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 0.1.620 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:bce947c450bf84530b8ea10af7bb231a2273652d72c5a81d9f2a2b6d101ce666 # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 0.1.620  # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:bce947c450bf84530b8ea10af7bb231a2273652d72c5a81d9f2a2b6d101ce666  # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -53,6 +54,9 @@ spec:
               SENTRY_ENVIRONMENT: homelab
               # Public browser DSN (served in /admin/config.js), project ember-dominion-admin
               ADMIN_SENTRY_DSN: https://622ae66e224792b0c59468eac8217ab6@o4512151811063808.ingest.de.sentry.io/4512554542825552
+              # GM sign-in through the Kanidm gate (ED-193): the gate writes the
+              # verified e-mail here; ADMIN_SSO_SECRET comes from the secret
+              ADMIN_SSO_EMAIL_HEADER: x-ed-sso-email
               # Primary, not pooler: the server uses LISTEN/NOTIFY
               DATABASE_URL:
                 valueFrom:
@@ -191,6 +195,15 @@ spec:
           - matches:
               - path: {type: PathPrefix, value: /admin}
               - path: {type: PathPrefix, value: /api/v1/admin}
+            # Proof for the server that the request came through the gate
+            # (x-ed-sso-secret = ADMIN_SSO_SECRET, substituted by Flux from the
+            # ember-dominion-sso secret; a placeholder until it exists)
+            filters:
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                  set:
+                    - name: x-ed-sso-secret
+                      value: "${ADMIN_SSO_SECRET:=gate-not-configured}"
             backendRefs:
               - identifier: app
                 port: *port

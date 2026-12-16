@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -39,8 +40,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 2026.12.689 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:d1349f607ccf1b56ef619cf033c3a3e46e81f404c1ec461cdea698363471b496 # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.689  # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:d1349f607ccf1b56ef619cf033c3a3e46e81f404c1ec461cdea698363471b496  # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -49,7 +50,7 @@ spec:
               # Seconds between SIGTERM (health 503) and closing WebSockets
               SHUTDOWN_DRAIN_SECONDS: "5"
               TRUST_PROXY: "1"
-              SENTRY_ENVIRONMENT: homelab
+              SENTRY_ENVIRONMENT: production
               # Public browser DSN (served in /admin/config.js), project ember-dominion-admin
               ADMIN_SENTRY_DSN: https://622ae66e224792b0c59468eac8217ab6@o4512151811063808.ingest.de.sentry.io/4512554542825552
               ADMIN_SSO_EMAIL_HEADER: x-ed-sso-email

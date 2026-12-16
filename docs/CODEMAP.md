@@ -265,7 +265,7 @@ Infisical project `vzkn-eu-v2-zn`, env `prod`. Missing key renders `<no value>`.
 | ember-dominion-fcm | games | `/ember-dominion` | FCM_CREDENTIALS | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
 | ember-dominion-ghcr | games | `/ember-dominion` | GHCR_TOKEN | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
 | ember-dominion-git | games | `/ember-dominion` | HOMEOPS_GIT_TOKEN | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
-| ember-dominion-secret | games | `/ember-dominion` | ADMIN_SSO_SECRET, ANDROID_CERT_SHA256, DISCORD_FEEDBACK_WEBHOOK_URL, GOOGLE_CLIENT_IDS, MAIL_FROM, SENTRY_DSN, SMTP_URL, VAPID_PRIVATE_KEY, WORLD_SEED | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
+| ember-dominion-secret | games | `/ember-dominion` | ADMIN_SSO_SECRET, ANDROID_CERT_SHA256, DISCORD_FEEDBACK_WEBHOOK_URL, GOOGLE_CLIENT_IDS, INDEXNOW_KEY, MAIL_FROM, PLAY_GAMES_CLIENT_ID, PLAY_GAMES_CLIENT_SECRET, SENTRY_DSN, SMTP_URL, VAPID_PRIVATE_KEY, WORLD_SEED | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
 | ember-dominion-sso | games | `/ember-dominion` | ADMIN_SSO_SECRET | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
 | factorio-config | games | `/kubernetes/games/factorio` | SERVER_ADMINLIST, SERVER_SETTINGS | `kubernetes/apps/games/factorio/infisicalsecret.yaml` |
 | factorio-secret | games | `/kubernetes/games/factorio` | TOKEN, USERNAME | `kubernetes/apps/games/factorio/infisicalsecret.yaml` |

@@ -23,7 +23,7 @@ spec:
   imageRepositoryRef:
     name: ember-dominion
   filterTags:
-    pattern: ^0\.1\.\d+$
+    pattern: ^0\.\d+\.\d+$
   policy:
     semver:
       range: ">=0.1.0"

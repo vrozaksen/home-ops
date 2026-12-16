@@ -6,7 +6,7 @@ metadata:
   name: &app mlflow
 spec:
   components:
-    - ../../../components/cnpg/initdb
+    - ../../../components/cnpg/restore
   # litellm brings kanidm, plugin-barman-cloud, infisical-operator (virtual key CRD + gateway target)
   dependsOn:
     - name: litellm

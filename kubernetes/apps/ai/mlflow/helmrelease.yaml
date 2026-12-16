@@ -28,7 +28,8 @@ spec:
             args:
               - --host=0.0.0.0
               - --port=5000
-              - --workers=2
+              # Single user; two -full workers plus the job executor OOMed at 2Gi.
+              - --workers=1
               # Clients upload through the server (mlflow-artifacts:/); only the server holds S3 keys.
               - --serve-artifacts
               - --artifacts-destination=s3://mlflow/artifacts
@@ -96,9 +97,9 @@ spec:
             resources:
               requests:
                 cpu: 20m
-                memory: 512Mi
+                memory: 1Gi
               limits:
-                memory: 2Gi
+                memory: 4Gi
       # Mirrors the LiteLLM virtual key into AI Gateway (connection + endpoints); idempotent,
       # hourly so a rotated key or a wiped DB heals itself.
       gateway-sync:

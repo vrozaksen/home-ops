@@ -6,9 +6,10 @@ terraform {
       source = "infisical/infisical"
     }
 
+    # Fork: upstream schwitzd 1.2.x rejects Garage v2.5 admin responses (unknown field resyncQueueLen).
     garage = {
-      source  = "schwitzd/garage"
-      version = "1.2.1"
+      source  = "geripgeri/garage"
+      version = "1.2.3"
     }
   }
 }

@@ -2,6 +2,7 @@ locals {
   buckets = [
     "cnpg",
     "kopiur",
+    "mlflow",
     "multica",
     "rxresume",
     "tfstate-mikrotik-terraform"

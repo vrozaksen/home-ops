@@ -99,7 +99,8 @@ Gate: `oidc`/`jwt`/`api-key`/`authz` = Envoy SecurityPolicy, `kanidm` = app's ow
 | apps/ai | litellm-operator | `kubernetes/apps/ai/litellm-operator` | - | - | - | - |
 | apps/ai | mcp-caldav | `kubernetes/apps/ai/toolhive/mcp-servers/caldav` | - | - | - | stalwart, toolhive-config |
 | apps/ai | memini | `kubernetes/apps/ai/memini` | memini.vzkn.eu (int) | - | kopiur | infisical-operator, kopiur, rook-ceph-cluster, text-embeddings-inference |
-| apps/ai | multica | `kubernetes/apps/ai/multica` | multica-api.vzkn.eu (int), multica-plugins.vzkn.eu (ext), multica.vzkn.eu (ext) | kanidm | cnpg/initdb, dragonfly | dragonfly-operator, infisical-operator, plugin-barman-cloud, rook-ceph-cluster |
+| apps/ai | mlflow | `kubernetes/apps/ai/mlflow` | mlflow-api.vzkn.eu (int), mlflow.vzkn.eu (int) | basicAuth, kanidm, oidc | cnpg/initdb | litellm |
+| apps/ai | multica | `kubernetes/apps/ai/multica` | multica-api.vzkn.eu (int), multica-plugins.vzkn.eu (ext), multica.vzkn.eu (ext) | kanidm | cnpg/restore, dragonfly | dragonfly-operator, infisical-operator, plugin-barman-cloud, rook-ceph-cluster |
 | apps/ai | multica-agent | `kubernetes/apps/ai/multica-agent` | - | - | kopiur | kopiur, multica |
 | apps/ai | open-webui | `kubernetes/apps/ai/open-webui` | chat.vzkn.eu (ext) | kanidm | kopiur | kanidm, litellm |
 | apps/ai | text-embeddings-inference | `kubernetes/apps/ai/text-embeddings-inference` | - | - | - | - |
@@ -202,6 +203,8 @@ Gate: `oidc`/`jwt`/`api-key`/`authz` = Envoy SecurityPolicy, `kanidm` = app's ow
 | memini.vzkn.eu | int | memini (ai) |
 | memos.vzkn.eu | int | memos (self-hosted) |
 | metube.vzkn.eu | int | metube (downloads) |
+| mlflow-api.vzkn.eu | int | mlflow (ai) |
+| mlflow.vzkn.eu | int | mlflow (ai) |
 | multica-api.vzkn.eu | int | multica (ai) |
 | multica-plugins.vzkn.eu | ext | multica (ai) |
 | multica.vzkn.eu | ext | multica (ai) |
@@ -294,6 +297,9 @@ Infisical project `vzkn-eu-v2-zn`, env `prod`. Missing key renders `<no value>`.
 | mikrotik-cert-sync-secret | network | `/kubernetes/network/mikrotik-cert-sync` | MIKROTIK_SSH_PRIVATE_KEY | `kubernetes/core/network/mikrotik-cert-sync/infisicalsecret.yaml` |
 | mikrotik-dns | network | `/kubernetes/network/mikrotik-dns` | MIKROTIK_BASEURL, MIKROTIK_PASSWORD, MIKROTIK_USERNAME | `kubernetes/core/network/mikrotik-dns/infisicalsecret.yaml` |
 | mikrotik-exporter-secret | observability | `/kubernetes/observability/mikrotik-exporter` | MIKROTIK_PASSWORD, MIKROTIK_USERNAME | `kubernetes/platform/observability/exporters/mikrotik-exporter/infisicalsecret.yaml` |
+| mlflow-api-htpasswd | ai | `/kubernetes/ai` | MLFLOW_API_HTPASSWD | `kubernetes/apps/ai/mlflow/infisicalsecret.yaml` |
+| mlflow-s3-secret | ai | `/terraform/garage/buckets` | MLFLOW_ACCESS_KEY_ID, MLFLOW_SECRET_ACCESS_KEY | `kubernetes/apps/ai/mlflow/infisicalsecret.yaml` |
+| mlflow-secret | ai | `/kubernetes/ai` | MLFLOW_CRYPTO_KEK_PASSPHRASE | `kubernetes/apps/ai/mlflow/infisicalsecret.yaml` |
 | multica-agent-dk2 | ai | `/omnichassis` | DK2_HIL_SSH_KEY, OMNI_TESTER_MASTER_KEY | `kubernetes/apps/ai/multica-agent/infisicalsecret-dk2.yaml` |
 | multica-agent-secret | ai | `/kubernetes/ai/multica-agent` | FORGEJO_BOT_TOKEN, GITHUB_APP_PRIVATE_KEY, MEMINI_API_KEY, MULTICA_TOKEN | `kubernetes/apps/ai/multica-agent/infisicalsecret.yaml` |
 | multica-s3-secret | ai | `/terraform/garage/buckets` | MULTICA_ACCESS_KEY_ID, MULTICA_SECRET_ACCESS_KEY | `kubernetes/apps/ai/multica/infisicalsecret.yaml` |
@@ -380,6 +386,7 @@ OAuth2 clients (`k8s` = provisioner writes the client Secret into the namespace)
 | manyfold | home-automation | yes | yes | makers, users |
 | mcp-gateway | ai | yes | yes | mcp_web, users |
 | memos | self-hosted | yes | yes | users |
+| mlflow | ai | yes | yes | admins |
 | multica | ai | yes | yes | admins |
 | open-webui | ai | yes | yes | users |
 | orcaslicer | home-automation | yes | yes | users |
@@ -413,13 +420,13 @@ Groups: admins, engineering-engineer, engineering-owner, engineering-viewer, ff,
 | research | openai/qwen3.8-27b (1), anthropic/claude-haiku-4-5 (2) |
 | writer | openai/qwen3.8-27b (1), anthropic/claude-haiku-4-5 (2) |
 
-Virtual keys: memini-llm → assistant, claude-haiku; open-webui → assistant, claude-haiku, claude-sonnet, code-pool, embed, local-pool, research, writer; rxresume → writer; silo → embed, groq/*; sure → local-pool.
+Virtual keys: memini-llm → assistant, claude-haiku; mlflow → assistant, claude-haiku, embed; open-webui → assistant, claude-haiku, claude-sonnet, code-pool, embed, local-pool, research, writer; rxresume → writer; silo → embed, groq/*; sure → local-pool.
 
 ## 6. Network policies (ingress allow-lists; egress open via `allow-cluster-egress` unless opted out)
 
 | ns | policy | selects | ingress from → ports | egress | file |
 |---|---|---|---|---|---|
-| ai | default-deny-ingress | all | same-ns; entity:host, entity:kube-apiserver, entity:remote-node; ns:network[envoy-internal] :4000,4483,8080,8081,8787; ns:network[envoy-external] :3000,8080; ns:observability[prometheus] :4000,4483,8787,9090,9187,9999; ns:self-hosted :4000; ns:database :8000 | - | `kubernetes/apps/ai/ingress-policy.yaml` |
+| ai | default-deny-ingress | all | same-ns; entity:host, entity:kube-apiserver, entity:remote-node; ns:network[envoy-internal] :4000,4483,5000,8080,8081,8787; ns:network[envoy-external] :3000,8080; ns:observability[prometheus] :4000,4483,8787,9090,9187,9999; ns:self-hosted :4000; ns:database :8000 | - | `kubernetes/apps/ai/ingress-policy.yaml` |
 | ai | mcp-gateway-external | app.kubernetes.io/instance=mcp-gateway | ns:network[envoy-external] :4483 | - | `kubernetes/apps/ai/toolhive/config/ciliumnetworkpolicy.yaml` |
 | ai | vmcp-dragonfly-access | dragonfly | selector :6379; ns:database, selector :9999 | - | `kubernetes/apps/ai/toolhive/config/dragonfly.yaml` |
 | home-automation | manyfold | manyfold | ns:network[envoy-external] :3214 | - | `kubernetes/apps/home-automation/manyfold/ciliumnetworkpolicy.yaml` |

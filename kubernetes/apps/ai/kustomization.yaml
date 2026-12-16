@@ -13,6 +13,7 @@ resources:
   - ./litellm-operator/ks.yaml
   - ./litellm/ks.yaml
   - ./memini/ks.yaml
+  - ./mlflow/ks.yaml
   - ./text-embeddings-inference/ks.yaml
   - ./toolhive/ks.yaml
   - ./toolhive/mcp-servers

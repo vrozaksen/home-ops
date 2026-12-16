@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
+# MLflow AI Gateway -> LiteLLM: LLM judges, scorers and guardrails. Synced into the
+# gateway connection "litellm" by the gateway-sync CronJob (helmrelease.yaml).
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: mlflow
+spec:
+  proxyRef: litellm
+  proxyNamespace: ai
+  keyAlias: mlflow
+  secretName: litellm-key-mlflow
+  secretKey: api-key
+  models:
+    - assistant
+    - claude-haiku
+    - embed
+  # Eval runs fan out over whole datasets; cap spend so a runaway judge loop stays cheap.
+  maxBudget: "5"
+  budgetDuration: 30d
+  rpmLimit: 60

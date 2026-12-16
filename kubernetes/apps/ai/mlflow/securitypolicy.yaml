@@ -1,0 +1,51 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: mlflow
+spec:
+  oidc:
+    provider:
+      issuer: https://idm.vzkn.eu/oauth2/openid/mlflow
+    clientID: mlflow
+    clientSecret:
+      name: kanidm-mlflow-oidc  # secret written by kanidm-provision, key client-secret
+    redirectURL: https://mlflow.vzkn.eu/oauth2/callback
+    logoutPath: /oauth2/logout
+    cookieDomain: mlflow.vzkn.eu
+    # The SPA polls the REST API: fetch/XHR gets 401, not a 302, or every redirect
+    # stacks a nonce cookie until HTTP/2 headers overflow.
+    denyRedirect:
+      headers:
+        - name: Sec-Fetch-Mode
+          type: RegularExpression
+          value: "^(cors|no-cors|same-origin|websocket)$"
+    scopes:
+      - "openid"
+      - "email"
+      - "profile"
+  # app-template names the route `mlflow` with one route and `mlflow-app` with
+  # several; cover both so a rollback never leaves the UI ungated
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: mlflow
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: mlflow-app
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+# mlflow-api.vzkn.eu: MLFLOW_TRACKING_USERNAME/PASSWORD from the client become Basic auth.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: mlflow-api
+spec:
+  basicAuth:
+    users:
+      name: mlflow-api-htpasswd
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: mlflow-api

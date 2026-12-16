@@ -1,0 +1,223 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mlflow
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  values:
+    controllers:
+      mlflow:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # Huey job queue (GenAI eval, scorers) keeps its state on local /tmp: one writer only.
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              # -full = mlflow[extras,azure,db,gateway,genai,auth]: psycopg2, boto3, AI Gateway, GenAI eval
+              repository: ghcr.io/mlflow/mlflow
+              tag: v3.18.1-full@sha256:ed4e82fb823d9c3c9c99ceeb94c4d5cfcca2d07e968d4b5e29919ee7a8132faf
+            command:
+              - "mlflow"
+              - "server"
+            args:
+              - --host=0.0.0.0
+              - --port=5000
+              - --workers=2
+              # Clients upload through the server (mlflow-artifacts:/); only the server holds S3 keys.
+              - --serve-artifacts
+              - --artifacts-destination=s3://mlflow/artifacts
+              # /health and /version bypass the Host check, so kubelet probes still work.
+              - --allowed-hosts=mlflow.vzkn.eu,mlflow-api.vzkn.eu,mlflow.ai.svc.cluster.local:*,mlflow.ai.svc:*,mlflow.ai:*,mlflow:*
+              - --cors-allowed-origins=https://mlflow.vzkn.eu
+            env:
+              # DB_* sort before MLFLOW_* so $(...) expands (app-template renders env sorted).
+              DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-mlflow-app
+                    key: password
+              DB_USER:
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-mlflow-app
+                    key: username
+              MLFLOW_BACKEND_STORE_URI: postgresql://$(DB_USER):$(DB_PASSWORD)@pooler-mlflow-rw.ai.svc.cluster.local:5432/mlflow
+              # Garage S3
+              MLFLOW_S3_ENDPOINT_URL: https://api.s3.vzkn.eu
+              AWS_DEFAULT_REGION: eu-central-1
+              # AI Gateway may target in-cluster LiteLLM over plain http. Safe only because every
+              # client that can create connections is the owner (Kanidm admins or basicAuth agents).
+              MLFLOW_GATEWAY_API_BASE_ALLOW_PRIVATE_IPS: "true"
+              MLFLOW_GATEWAY_API_BASE_ALLOWED_SCHEMES: http,https
+              # No phone-home
+              MLFLOW_DISABLE_TELEMETRY: "true"
+              DO_NOT_TRACK: "true"
+              HOME: /tmp
+              TMPDIR: /tmp
+            envFrom:
+              - secretRef:
+                  name: mlflow-secret
+              - secretRef:
+                  name: mlflow-s3-secret
+            probes:
+              # First boot runs the alembic migrations before the server listens.
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /health, port: 5000}
+                  periodSeconds: 10
+                  failureThreshold: 60
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /health, port: 5000}
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 6
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /health, port: 5000}
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 20m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+      # Mirrors the LiteLLM virtual key into AI Gateway (connection + endpoints); idempotent,
+      # hourly so a rotated key or a wiped DB heals itself.
+      gateway-sync:
+        type: cronjob
+        cronjob:
+          schedule: "17 * * * *"
+          backoffLimit: 2
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 1
+          ttlSecondsAfterFinished: 86400
+        pod:
+          restartPolicy: Never
+        containers:
+          app:
+            image:
+              repository: ghcr.io/mlflow/mlflow
+              tag: v3.18.1-full@sha256:ed4e82fb823d9c3c9c99ceeb94c4d5cfcca2d07e968d4b5e29919ee7a8132faf
+            command:
+              - "python3"
+              - "/scripts/gateway_sync.py"
+            env:
+              MLFLOW_URL: http://mlflow.ai.svc.cluster.local:5000
+              LITELLM_API_BASE: http://litellm.ai.svc.cluster.local:4000/v1
+              LITELLM_MODELS: assistant,claude-haiku,embed
+              LITELLM_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: litellm-key-mlflow
+                    key: api-key
+              HOME: /tmp
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    service:
+      app:
+        controller: mlflow
+        ports:
+          http:
+            port: 5000
+    route:
+      # Browser UI, Envoy OIDC gate (securitypolicy.yaml). Gatus asserts the gate: 302 to idm, never 200.
+      app:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            group: ai
+            url: https://mlflow.vzkn.eu/
+            client:
+              ignore-redirect: true
+            conditions: ["[STATUS] == 302"]
+        hostnames:
+          - mlflow.vzkn.eu
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 5000
+      # Machine clients (ragnarok agents, vzkn-games CI): Envoy basicAuth, LAN only.
+      api:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            group: ai
+            url: https://mlflow-api.vzkn.eu/api/2.0/mlflow/experiments/search?max_results=1
+            conditions: ["[STATUS] == 401"]
+        hostnames:
+          - mlflow-api.vzkn.eu
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 5000
+      # Unauthenticated /health only, so Gatus sees the backend itself.
+      health:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            group: ai
+            url: https://mlflow-api.vzkn.eu/health
+        hostnames:
+          - mlflow-api.vzkn.eu
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - matches:
+              - path: {type: Exact, value: /health}
+            backendRefs:
+              - identifier: app
+                port: 5000
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      scripts:
+        type: configMap
+        name: mlflow-gateway-sync
+        advancedMounts:
+          gateway-sync:
+            app:
+              - path: /scripts
+                readOnly: true

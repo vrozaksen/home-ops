@@ -31,7 +31,7 @@ spec:
       pullPolicy: IfNotPresent
       # No semver upstream, so the digest is the real pin. Must be recent
       # enough to know --config, which the chart passes.
-      tag: latest@sha256:d057111a08c73fb0dee609fbc24666e58d9786732f96d74e05674c989e30c441
+      tag: latest@sha256:a6bbfb74a0baed55959626dd92534a33eec6d5c78407c711f1b0e7c1c0d1355c
     controller:
       type: daemonset
     # Privileged on purpose: it confines the privilege here so consumers get

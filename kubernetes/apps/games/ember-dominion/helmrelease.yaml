@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -39,8 +40,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 2026.12.720 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:20c68707bcb4cf8f0b2834ffdd01c72e3f607dddcc15dd65f30eecf440959284 # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.720  # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:20c68707bcb4cf8f0b2834ffdd01c72e3f607dddcc15dd65f30eecf440959284  # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -50,6 +51,11 @@ spec:
               SHUTDOWN_DRAIN_SECONDS: "5"
               TRUST_PROXY: "1"
               SENTRY_ENVIRONMENT: production
+              # GM panel hub (gm_hub.rs): Sentry API reads with SENTRY_API_TOKEN (secret)
+              SENTRY_API_URL: https://de.sentry.io
+              SENTRY_ORG: vzkn
+              SENTRY_PROJECTS: ember-dominion-server,ember-dominion-client,ember-dominion-admin
+              SENTRY_CLIENT_PROJECT: ember-dominion-client
               # Public browser DSN (served in /admin/config.js), project ember-dominion-admin
               ADMIN_SENTRY_DSN: https://622ae66e224792b0c59468eac8217ab6@o4512151811063808.ingest.de.sentry.io/4512554542825552
               ADMIN_SSO_EMAIL_HEADER: x-ed-sso-email

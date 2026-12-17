@@ -81,6 +81,15 @@ spec:
         - ports:
             - port: "4000"
               protocol: TCP
+    # Ember Dominion server (reports agent) -> litellm.ai.svc:4000.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: games
+            app.kubernetes.io/name: ember-dominion
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP
     # CNPG operator polling the instance manager status endpoint on the Postgres pods.
     - fromEndpoints:
         - matchLabels:

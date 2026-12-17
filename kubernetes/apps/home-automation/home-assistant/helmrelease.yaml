@@ -45,7 +45,7 @@ spec:
           codeserver:
             image: &codeserverImage
               repository: ghcr.io/coder/code-server
-              tag: 4.145.2@sha256:09565f9e07f5624554e295e8bab0e2fec4a7c533eb3cff459ed6596a4d3d7c1c
+              tag: 4.151.0@sha256:b38b1610d4571f3d63ef45ee6382ec5737fc333224f3e2e5a10e53bcead028ea
             args:
               - "--auth"
               - "none"

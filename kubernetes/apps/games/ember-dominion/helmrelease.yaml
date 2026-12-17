@@ -56,6 +56,15 @@ spec:
               SENTRY_ORG: vzkn
               SENTRY_PROJECTS: ember-dominion-server,ember-dominion-client,ember-dominion-admin
               SENTRY_CLIENT_PROJECT: ember-dominion-client
+              # Reports agent (report_agent.rs): LiteLLM in the cluster, key from the
+              # LiteLLMVirtualKey (litellmvirtualkey.yaml)
+              REPORT_AGENT_URL: http://litellm.ai.svc.cluster.local:4000/v1
+              REPORT_AGENT_MODEL: claude-haiku
+              REPORT_AGENT_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: litellm-key-ember-dominion
+                    key: api-key
               # Public browser DSN (served in /admin/config.js), project ember-dominion-admin
               ADMIN_SENTRY_DSN: https://622ae66e224792b0c59468eac8217ab6@o4512151811063808.ingest.de.sentry.io/4512554542825552
               ADMIN_SSO_EMAIL_HEADER: x-ed-sso-email

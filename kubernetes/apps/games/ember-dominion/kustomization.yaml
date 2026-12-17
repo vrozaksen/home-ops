@@ -9,3 +9,4 @@ resources:
   - ./securitypolicy.yaml
   - ./backendtrafficpolicy.yaml
   - ./imageautomation.yaml
+  - ./litellmvirtualkey.yaml

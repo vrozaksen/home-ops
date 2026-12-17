@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -39,8 +40,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 2026.12.744 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:63d89842f49fcca44ae793b835446f310295b8f8efe9a565a0c5c87b1fe2208a # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.744  # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:63d89842f49fcca44ae793b835446f310295b8f8efe9a565a0c5c87b1fe2208a  # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -55,6 +56,8 @@ spec:
               SENTRY_ORG: vzkn
               SENTRY_PROJECTS: ember-dominion-server,ember-dominion-client,ember-dominion-admin
               SENTRY_CLIENT_PROJECT: ember-dominion-client
+              # GM: Multica tasks for player reports (token in the secret)
+              MULTICA_WORKSPACE_ID: a86b805f-09ba-48c3-996c-146480be854f
               # Reports agent (report_agent.rs): LiteLLM in the cluster, key from the
               # LiteLLMVirtualKey (litellmvirtualkey.yaml)
               REPORT_AGENT_URL: http://litellm.ai.svc.cluster.local:4000/v1

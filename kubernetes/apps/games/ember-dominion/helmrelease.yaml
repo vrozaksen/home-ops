@@ -217,6 +217,29 @@ spec:
             backendRefs:
               - identifier: app
                 port: *port
+      # ED-364: the weekly balance agent reads aggregate GM numbers with
+      # GM_AGENT_READ_TOKEN (checked by the server). Exact GET matches win over
+      # the gated /api/v1/admin prefix; no x-ed-sso-secret here, so SSO headers
+      # are not trusted. /admin/feedback (player text) stays behind Kanidm.
+      admin-agent:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
+          - ember.vzkn.eu
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+        rules:
+          - matches:
+              - path: {type: Exact, value: /api/v1/admin/anomalies}
+                method: GET
+              - path: {type: Exact, value: /api/v1/admin/analytics/lost}
+                method: GET
+              - path: {type: Exact, value: /api/v1/admin/balance/live}
+                method: GET
+            backendRefs:
+              - identifier: app
+                port: *port
     persistence:
       fcm:
         type: secret

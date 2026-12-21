@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/huggingface/text-embeddings-inference
-              tag: cpu-1.7.0
+              tag: cpu-1.10.1@sha256:65757d88b73e0a897d63716e4069116e90789b3dd7524dab420133f175e3718f
             args:
               # bge-m3 (568M) took 3-6s per request on contended CPU and timed out memini.
               # e5 expects a "query: " prefix; applied to both sides for symmetric search.

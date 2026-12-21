@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/beardedio/terraria
-              tag: vanilla-1.4.5.6@sha256:a8a47dda92c1c847b2516d811bedbbe9b16d7a21ddb9bce9ed495ba82e29436e
+              tag: vanilla-1.4.6.2@sha256:97e19685835925cf7413be245939e4f43b502168cdd73169a7ac66d65cf434af
             # Entrypoint hard-codes `-config /config/serverconfig.txt`; extra args
             # are appended after it, so `-pass` overrides the (absent) config password.
             args:

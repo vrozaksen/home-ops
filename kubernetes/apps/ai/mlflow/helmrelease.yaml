@@ -21,7 +21,7 @@ spec:
             image:
               # -full = mlflow[extras,azure,db,gateway,genai,auth]: psycopg2, boto3, AI Gateway, GenAI eval
               repository: ghcr.io/mlflow/mlflow
-              tag: v3.18.2-full@sha256:8a1fa99ceb6270c6b967073de710ca2c6fa8a91849cd5053cfabd149071e4cd7
+              tag: v3.19.0-full@sha256:12f5b73739987707dd1aad93c2d8b7d6cac0a12afd3562d183ecfc38ac4b216b
             command:
               - "mlflow"
               - "server"
@@ -117,7 +117,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mlflow/mlflow
-              tag: v3.18.2-full@sha256:8a1fa99ceb6270c6b967073de710ca2c6fa8a91849cd5053cfabd149071e4cd7
+              tag: v3.19.0-full@sha256:12f5b73739987707dd1aad93c2d8b7d6cac0a12afd3562d183ecfc38ac4b216b
             command:
               - "python3"
               - "/scripts/gateway_sync.py"

@@ -54,12 +54,23 @@ spec:
               fallthrough in-addr.arpa ip6.arpa
           # No autopath: since chart 1.49.0 its answers carry the search-expanded name
           # (x.<ns>.svc.cluster.local), so Cilium toFQDNs matchName never matches.
+          # DHCP search domains (srv.h.vzkn.eu) reach pods since Talos 1.14, so ndots:5
+          # sends x.svc.cluster.local.<domain> to the router; answer NXDOMAIN locally.
+          # A SERVFAIL there aborts musl (Alpine) lookups with EAI_AGAIN.
+          - name: template
+            parameters: ANY ANY
+            configBlock: |-
+              match "(?i)\.cluster\.local\.([a-z0-9-]+\.)+$"
+              rcode NXDOMAIN
+              fallthrough
           - name: forward
             parameters: . /etc/resolv.conf
+          # servfail 0: a cached upstream timeout was served to clients for hours via serve_stale
           - name: cache
             configBlock: |-
               prefetch 20
               serve_stale
+              servfail 0
           - name: loop
           - name: reload
           - name: loadbalance

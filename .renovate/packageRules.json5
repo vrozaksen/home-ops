@@ -5,8 +5,7 @@
       "description": ["Process terraform files"],
       "matchManagers": ["terraform"],
       "matchDatasources": ["terraform-provider"],
-      "versioning": "terraform",
-      "matchPackagePatterns": [".*"]
+      "versioning": "hashicorp"
     },
     {
       "description": "Mautrix bridges: pin to v0.YYMM.X scheme (CalVer alias tags vYY.MM.X order INCORRECTLY under semver and would cause downgrades, e.g. v26.02.2 < v0.2605.0 by date but > by semver)",
@@ -25,6 +24,29 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["mirror.gcr.io/envoyproxy/envoy"],
       "extractVersion": "^distroless-(?<version>.+)$"
+    },
+    {
+      // docker versioning rejects a letter prefix as invalid -> digest-only updates,
+      // and immutable tags (lidarr nightly-version-*) got no updates at all.
+      "description": "Prefixed image tags: regex versioning so Renovate opens version PRs",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/linuxserver/lidarr"],
+      "versioning": "regex:^(?<compatibility>nightly-version)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/beardedio/terraria"],
+      "versioning": "regex:^(?<compatibility>vanilla)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/huggingface/text-embeddings-inference"],
+      "versioning": "regex:^(?<compatibility>cpu)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["tonistiigi/binfmt"],
+      "versioning": "regex:^(?<compatibility>qemu)-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
     {
       // siderolabs pushes the git tag before publishing the release, and mise

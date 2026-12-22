@@ -35,6 +35,17 @@ spec:
               matchLabels:
                 actions.github.com/scale-set-name: vzkn-games
                 app.kubernetes.io/component: runner
+        # Prefer workers without buildkitd: it takes ~2 cores for the image builds, so a
+        # node with it and two runners sat at 100% CPU while another was at 38% (22.12)
+        affinity:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                podAffinityTerm:
+                  topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: buildkit
         initContainers:
           # Native sidecar: sqlx::test needs Postgres on localhost; dies with the ephemeral runner pod
           - name: postgres

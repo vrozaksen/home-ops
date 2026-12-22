@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -39,8 +40,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 2026.12.904 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:28a9b08bebc99be510acf0e536b675d789fb515dc4571aac80c0d38c47cac402 # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.904  # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:28a9b08bebc99be510acf0e536b675d789fb515dc4571aac80c0d38c47cac402  # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -65,6 +66,12 @@ spec:
               # mlflow-api.vzkn.eu; URI and password come from the secret (off without
               # MLFLOW_LIVE_PASSWORD in Infisical /ember-dominion)
               MLFLOW_LIVE_USERNAME: ember-agents
+              # Web payments through Xsolla (ED-282, ED-518): ids are not secret; the API key
+              # and the webhook secret come from the secret (shop off without them).
+              # Sandbox only accepts test orders; switch to "false" at go-live.
+              XSOLLA_PROJECT_ID: "327098"
+              XSOLLA_MERCHANT_ID: "957584"
+              XSOLLA_SANDBOX: "true"
               REPORT_AGENT_KEY:
                 valueFrom:
                   secretKeyRef:

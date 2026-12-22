@@ -7,21 +7,20 @@ server:
   method: GET # https://github.com/searxng/searxng/pull/3619
   public_instance: false
 
-redis:
-  url: redis://searxng-dragonfly:6379/0
+valkey:
+  url: valkey://searxng-dragonfly:6379/0
 
 outgoing:
-  request_timeout: 1.5 # Global timeout for faster response
-  max_request_timeout: 3.0 # Maximum timeout for slower engines
+  # engines answer in ~1.7s from here; 1-1.5s timeouts dropped most of them
+  request_timeout: 3.0
+  max_request_timeout: 6.0
   pool_connections: 100
-  pool_maxsize: 20 # More keep-alive connections
-  keepalive_expiry: 5.0
   enable_http2: true
-  retries: 1
 
 search:
   safe_search: 0 # No filtering
-  autocomplete: brave # Primary autocomplete from Brave
+  # not brave: per-keystroke autocomplete burnt Brave's rate limit (429) for searches
+  autocomplete: google
   favicon_resolver: duckduckgo # Get favicons from DuckDuckGo
   default_lang: "all" # Auto-detect from browser
   ban_time_on_fail: 5 # Quick recovery from engine failures
@@ -44,54 +43,29 @@ search:
     - html
     - json
 
+# Upstream defaults for the rest; only deviations listed here.
 engines:
-  # Brave - primary search engine with highest priority
   - name: brave
-    timeout: 1.0
-    weight: 2 # Double weight for Brave results
-
-  # Qwant with short timeout - skip if slow
-  - name: qwant
-    disabled: false
-    timeout: 1.5
-    retries: 0
-
-  # Google with minimal timeout
+    weight: 2
   - name: google
     disabled: false
-    timeout: 1.0
-    retries: 0
-
-  # Wolframalpha - shorter timeout
-  - name: wolframalpha
+  - name: bing
     disabled: false
-    timeout: 1.5
-    retries: 0
-
-  # Other fast engines
-  - name: duckduckgo
-    timeout: 1.0
-  - name: startpage
-    timeout: 1.5
-  - name: wikipedia
-    timeout: 1.0
-  - name: wikidata
-    timeout: 1.0
 
 general:
   instance_name: Vzkn Search
+  # required by Wikimedia UA policy; wikipedia/wikidata refuse to load without it
+  contact_url: https://vzkn.eu
 
 ui:
   default_locale: ""
   query_in_title: true
-  infinite_scroll: true
   center_alignment: false
   cache_url: https://web.archive.org/web/
   default_theme: simple
   theme_args:
     simple_style: auto
   results_on_new_tab: true
-  static_use_hash: true
   url_formatting: pretty
 
 categories_as_tabs:
@@ -108,6 +82,8 @@ plugins:
   searx.plugins.calculator.SXNGPlugin:
     active: true
   searx.plugins.hash_plugin.SXNGPlugin:
+    active: true
+  searx.plugins.infinite_scroll.SXNGPlugin:
     active: true
   searx.plugins.hostnames.SXNGPlugin:
     active: true

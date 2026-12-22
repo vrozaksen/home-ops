@@ -34,6 +34,16 @@
       "versioning": "regex:^(?<compatibility>nightly-version)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
     },
     {
+      // tags are <date>-<commit>; docker versioning read the commit hash as a
+      // compatibility suffix that never repeats, so no PR opened from 2025.5.17 on.
+      // Builds land daily: batch them weekly.
+      "description": "SearXNG CalVer tags with commit suffix",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/searxng/searxng"],
+      "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$",
+      "schedule": ["* 0-5 * * 1"]
+    },
+    {
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/beardedio/terraria"],
       "versioning": "regex:^(?<compatibility>vanilla)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"

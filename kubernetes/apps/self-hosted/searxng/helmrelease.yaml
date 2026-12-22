@@ -18,11 +18,12 @@ spec:
           main:
             image:
               repository: ghcr.io/searxng/searxng
-              tag: 2025.5.17-86373e7@sha256:2f45ccc0b330faa47d8706de883c6e583b38806e32b51172d93c381ce1d92f0b
+              tag: 2026.12.22-3293be4ab@sha256:127768789e7e84ea56423af4c2d8c0033907cfa9f77a94a2e7e2789c062e3b89
             env:
+              # image default is "::"; bind v4 explicitly for the v4 pod network
+              GRANIAN_HOST: 0.0.0.0
               SEARXNG_BASE_URL: https://search.vzkn.eu
               SEARXNG_PORT: &port 8080
-              SEARXNG_REDIS_URL: redis://searxng-dragonfly:6379
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -32,7 +33,7 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    path: /stats
+                    path: /healthz
                     port: *port
                   initialDelaySeconds: 0
                   periodSeconds: 10
@@ -42,20 +43,22 @@ spec:
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
-              capabilities:
-                drop:
-                  - ALL
-                add:
-                  - CHOWN
-                  - SETGID
-                  - SETUID
-                  - DAC_OVERRIDE
+              capabilities: {drop: ["ALL"]}
             resources:
               requests:
                 cpu: 10m
                 memory: 512Mi
               limits:
                 memory: 1792Mi
+    defaultPodOptions:
+      # granian image no longer drops privileges itself; run as the image's searxng user
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 977
+        runAsGroup: 977
+        fsGroup: 977
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
     service:
       app:
         ports:
@@ -64,8 +67,12 @@ spec:
     route:
       app:
         annotations:
+          # a real query: HTTP 200 with zero results is how engine rot shows up
           gatus.home-operations.com/endpoint: |-
             group: self-hosted
+            url: https://search.vzkn.eu/search?q=kubernetes&format=json
+            interval: 15m
+            conditions: ["[STATUS] == 200", "len([BODY].results) > 0"]
         hostnames:
           - search.vzkn.eu
         parentRefs:
@@ -79,6 +86,9 @@ spec:
           - path: /etc/searxng/settings.yml
             subPath: settings.yml
             readOnly: true
+          - path: /etc/searxng/favicons.toml
+            subPath: favicons.toml
+            readOnly: true
           - path: /etc/searxng/limiter.toml
             subPath: limiter.toml
             readOnly: true
@@ -87,3 +97,7 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp
+            subPath: tmp
+          # engine token/sqlite cache (__SEARXNG_DATA_PATH)
+          - path: /var/cache/searxng
+            subPath: cache

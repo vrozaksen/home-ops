@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
+# Ember Dominion CI (vzkn-games runners): release notes translation. The key is
+# copied to the GitHub Actions secret TRANSLATE_LLM_KEY; nothing in-cluster reads it.
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: ember-dominion-translate
+spec:
+  proxyRef: litellm
+  keyAlias: ember-dominion-translate
+  secretName: litellm-key-ember-dominion-translate
+  secretKey: api-key
+  models:
+    - claude-haiku
+  maxBudget: "2"
+  budgetDuration: 30d

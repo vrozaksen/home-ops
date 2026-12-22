@@ -1,0 +1,6 @@
+# https://docs.searxng.org/admin/searx.favicons.html
+[favicons]
+cfg_schema = 1
+
+[favicons.cache]
+db_url = "/var/cache/searxng/faviconcache.db"

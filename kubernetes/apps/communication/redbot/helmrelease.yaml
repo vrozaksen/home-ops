@@ -29,6 +29,15 @@ spec:
               PREFIX4: ","
               PUID: &uid 1000
               PGID: &gid 100
+              # gamebridge cog (vzkn-games/discord-cogs), installed at runtime with
+              # Red's Downloader into /data; the image stays as it is.
+              GAMEBRIDGE_LINKS_FILE: /config/gamebridge/links.json
+              GAMEBRIDGE_API_HOST: 0.0.0.0
+              GAMEBRIDGE_API_PORT: &api 8731
+              # git (Downloader) reads the private repo with a read-only token from the env.
+              GIT_CONFIG_COUNT: "1"
+              GIT_CONFIG_KEY_0: credential.https://github.com.helper
+              GIT_CONFIG_VALUE_0: '!f() { test "$$1" = get && echo username=x-access-token && echo "password=$${COGS_GITHUB_TOKEN}"; }; f'
             envFrom:
               - secretRef:
                   name: redbot-secret
@@ -56,6 +65,11 @@ spec:
         runAsGroup: *gid
         fsGroup: *gid
         fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *api
     persistence:
       data:
         existingClaim: "{{ .Release.Name }}"
@@ -63,3 +77,11 @@ spec:
           redbot:
             app:
               - path: /data
+      gamebridge:
+        type: secret
+        name: redbot-gamebridge
+        advancedMounts:
+          redbot:
+            app:
+              - path: /config/gamebridge
+                readOnly: true

@@ -64,7 +64,7 @@ spec:
               # One Max subscription behind every run (shared with ragnarok).
               MULTICA_DAEMON_MAX_CONCURRENT_TASKS: "5"
               PATH: /etc/github-app-bin:/home/node/.local/share/mise/shims:/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-              GIT_CONFIG_COUNT: "5"
+              GIT_CONFIG_COUNT: "6"
               GIT_CONFIG_KEY_0: credential.https://github.com.helper
               GIT_CONFIG_VALUE_0: "!node /etc/github-app-bin/gh-app-token.mjs"
               GIT_CONFIG_KEY_1: user.name
@@ -75,6 +75,9 @@ spec:
               GIT_CONFIG_VALUE_3: "!/etc/github-app-bin/forgejo-cred"
               GIT_CONFIG_KEY_4: credential.https://git.vzkn.eu.helper
               GIT_CONFIG_VALUE_4: "!/etc/github-app-bin/forgejo-cred"
+              # Send the repo path to the helper, so it picks the installation (vrozaksen or vzkn-games).
+              GIT_CONFIG_KEY_5: credential.https://github.com.useHttpPath
+              GIT_CONFIG_VALUE_5: "true"
               MEMINI_HOME: personal/vrozaksen
               HUBBLE_SERVER: hubble-relay.kube-system.svc.cluster.local:80
             securityContext:

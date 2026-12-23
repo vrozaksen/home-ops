@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
-# Ember Dominion reports agent (report_agent.rs, VG-194): verdicts on player
+# Ember Dominion reports agent (report_agent.rs): verdicts on player
 # bug reports in the GM panel. Haiku only, not the local pool (the owner's GPU).
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMVirtualKey

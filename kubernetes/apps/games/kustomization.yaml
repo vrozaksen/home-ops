@@ -11,3 +11,4 @@ resources:
   - ./factorio/ks.yaml
   - ./romm/ks.yaml
   - ./terraria/ks.yaml
+  - ./vzkn-console/ks.yaml

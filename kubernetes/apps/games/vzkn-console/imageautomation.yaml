@@ -1,0 +1,56 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/image.toolkit.fluxcd.io/imagerepository_v1.json
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: vzkn-console
+spec:
+  image: ghcr.io/vzkn-games/console
+  interval: 1m
+  secretRef:
+    name: ember-dominion-ghcr
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/image.toolkit.fluxcd.io/imagepolicy_v1.json
+# CI pushes a moving "main" tag: follow its digest.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: vzkn-console
+spec:
+  imageRepositoryRef:
+    name: vzkn-console
+  filterTags:
+    pattern: ^main$
+  policy:
+    alphabetical: {}
+  digestReflectionPolicy: Always
+  interval: 1m
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/image.toolkit.fluxcd.io/imageupdateautomation_v1.json
+# Pause: flux -n games suspend image update vzkn-console
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: vzkn-console
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: home-ops-images
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: flux-image-automation
+        email: flux@vzkn.eu
+      messageTemplate: |
+        chore(vzkn-console): bump image
+
+        {{ .Changed.Summary }}
+    push:
+      branch: main
+  update:
+    path: ./kubernetes/apps/games/vzkn-console
+    strategy: Setters

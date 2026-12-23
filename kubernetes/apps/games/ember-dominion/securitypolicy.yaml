@@ -24,7 +24,7 @@ spec:
       - "email"
       - "profile"
       - "groups"
-    # GM sign-in (ED-193): the JWT provider reads the ID token from this cookie
+    # GM sign-in: the JWT provider reads the ID token from this cookie
     # (a header forwarded by OIDC is added after the JWT filter runs)
     cookieNames:
       idToken: ed-id-token

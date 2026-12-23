@@ -23,6 +23,11 @@ spec:
               repository: registry.vzkn.eu/containers/red-discordbot
               tag: 3.5.26@sha256:ba4e92a6be459c868f850b421509786170512c19a5922959f71d03252f74c9a3
             env:
+              # The entrypoint installs Red into the /data venv and only upgrades it when
+              # REDBOT_VERSION differs from /data/.redbotversion; unset, it stays on
+              # "latest" from the first start forever. Keep it in step with the image tag.
+              # renovate: datasource=pypi depName=Red-DiscordBot
+              REDBOT_VERSION: 3.5.26
               PREFIX: "."
               PREFIX2: "/"
               PREFIX3: "!"

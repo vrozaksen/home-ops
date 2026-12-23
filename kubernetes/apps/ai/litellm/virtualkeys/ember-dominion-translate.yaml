@@ -13,5 +13,5 @@ spec:
   secretKey: api-key
   models:
     - claude-haiku
-  maxBudget: "2"
+  maxBudget: "10"
   budgetDuration: 30d

@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -39,8 +40,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 2026.12.1044 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:1a5d52bf943892b95c3dd125d5aed4bc4c472037eec4bc97386173894c555875 # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.1044  # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:1a5d52bf943892b95c3dd125d5aed4bc4c472037eec4bc97386173894c555875  # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -61,11 +62,11 @@ spec:
               # LiteLLMVirtualKey (litellmvirtualkey.yaml)
               REPORT_AGENT_URL: http://litellm.ai.svc.cluster.local:4000/v1
               REPORT_AGENT_MODEL: claude-haiku
-              # Daily live snapshot to MLflow (live_snapshot.rs, ED-449): Basic auth user of
+              # Daily live snapshot to MLflow (live_snapshot.rs, VG-449): Basic auth user of
               # mlflow-api.vzkn.eu; URI and password come from the secret (off without
               # MLFLOW_LIVE_PASSWORD in Infisical /ember-dominion)
               MLFLOW_LIVE_USERNAME: ember-agents
-              # Web payments through Xsolla (ED-282, ED-518): ids are not secret; the API key
+              # Web payments through Xsolla (VG-282, VG-518): ids are not secret; the API key
               # and the webhook secret come from the secret (shop off without them).
               # Sandbox only accepts test orders; switch to "false" at go-live.
               XSOLLA_PROJECT_ID: "327098"
@@ -227,10 +228,10 @@ spec:
             backendRefs:
               - identifier: app
                 port: *port
-      # ED-364: the weekly balance agent reads aggregate GM numbers with
+      # VG-364: the weekly balance agent reads aggregate GM numbers with
       # GM_AGENT_READ_TOKEN (checked by the server). Exact GET matches win over
       # the gated /api/v1/admin prefix; no x-ed-sso-secret here, so SSO headers
-      # are not trusted. /admin/feedback added for triage agents (owner OK 20.12, ED-378).
+      # are not trusted. /admin/feedback added for triage agents (owner OK 20.12, VG-378).
       admin-agent:
         annotations:
           gatus.home-operations.com/enabled: "false"

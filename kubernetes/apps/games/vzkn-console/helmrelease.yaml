@@ -31,7 +31,7 @@ spec:
             image:
               repository: ghcr.io/vzkn-games/console
               tag: main # {"$imagepolicy": "games:vzkn-console:tag"}
-              digest: "sha256:95a4af312e725b3acefa62d068c3fb2f3d1ef889588370a811704a63505a3463" # {"$imagepolicy": "games:vzkn-console:digest"}
+              digest: "sha256:910c80594bf6b5b0539fecd2815a8c685c3c913d22c118ec3710d96462cd3346" # {"$imagepolicy": "games:vzkn-console:digest"}
             probes:
               liveness: &probe
                 enabled: true

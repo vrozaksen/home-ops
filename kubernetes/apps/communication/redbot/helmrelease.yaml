@@ -34,10 +34,12 @@ spec:
               GAMEBRIDGE_LINKS_FILE: /config/gamebridge/links.json
               GAMEBRIDGE_API_HOST: 0.0.0.0
               GAMEBRIDGE_API_PORT: &api 8731
-              # git (Downloader) reads the private repo with a read-only token from the env.
+              # git (Downloader) reads the private repo with a read-only token. Red runs
+              # git with `-c credential.helper=`, so a URL rewrite instead of a helper;
+              # $(COGS_GITHUB_TOKEN) is expanded by Kubernetes from redbot-secret.
               GIT_CONFIG_COUNT: "1"
-              GIT_CONFIG_KEY_0: credential.https://github.com.helper
-              GIT_CONFIG_VALUE_0: '!f() { test "$$1" = get && echo username=x-access-token && echo "password=$${COGS_GITHUB_TOKEN}"; }; f'
+              GIT_CONFIG_KEY_0: url.https://x-access-token:$(COGS_GITHUB_TOKEN)@github.com/vzkn-games/.insteadOf
+              GIT_CONFIG_VALUE_0: https://github.com/vzkn-games/
             envFrom:
               - secretRef:
                   name: redbot-secret

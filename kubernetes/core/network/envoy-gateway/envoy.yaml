@@ -230,6 +230,12 @@ kind: ClientTrafficPolicy
 metadata:
   name: envoy
 spec:
+  headers:
+    # The GM gate sets this from the ID token by appending, so a client copy
+    # must be dropped before the filters run.
+    earlyRequestHeaders:
+      remove:
+        - x-ed-sso-email
   clientIPDetection:
     xForwardedFor:
       trustedCIDRs:

@@ -1,0 +1,48 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: vzkn-console
+spec:
+  oidc:
+    provider:
+      issuer: https://idm.vzkn.eu/oauth2/openid/vzkn-console
+    clientID: vzkn-console
+    clientSecret:
+      name: kanidm-vzkn-console-oidc
+    redirectURL: https://gm.vzkn.eu/oauth2/callback
+    logoutPath: /logout
+    cookieDomain: gm.vzkn.eu
+    denyRedirect:
+      headers:
+        - name: Sec-Fetch-Mode
+          type: RegularExpression
+          value: "^(cors|no-cors|same-origin|websocket)$"
+    scopes:
+      - "openid"
+      - "email"
+      - "profile"
+      - "groups"
+    # The JWT provider reads the ID token from this cookie
+    cookieNames:
+      idToken: gm-id-token
+    disableTokenEncryption: true
+  jwt:
+    providers:
+      - name: kanidm
+        issuer: https://idm.vzkn.eu/oauth2/openid/vzkn-console
+        audiences:
+          - vzkn-console
+        remoteJWKS:
+          uri: https://idm.vzkn.eu/oauth2/openid/vzkn-console/public_key.jwk
+        extractFrom:
+          cookies:
+            - gm-id-token
+        claimToHeaders:
+          - claim: email
+            header: x-ed-sso-email
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: vzkn-console

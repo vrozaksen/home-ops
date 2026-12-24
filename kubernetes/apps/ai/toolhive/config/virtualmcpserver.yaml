@@ -71,14 +71,12 @@ spec:
         - profile
         - email
         - offline_access
-    # tools/list is filtered by these too. mcp_full: everything; mcp_web (claude.ai account): no cluster access.
+    # Explicit backend allowlist (also filters tools/list): a backend added to mcp-tools stays
+    # unreachable until listed here. Only internet-safe backends; privileged tools need an internal gateway.
     authzConfig:
       type: inline
       inline:
         policies:
-          - >-
-            permit(principal, action, resource)
-            when { principal has claim_scope && principal.claim_scope like "*mcp_full*" };
           - >-
             permit(principal, action == Action::"call_tool", resource)
             when { principal has claim_scope && principal.claim_scope like "*mcp_web*" &&

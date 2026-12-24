@@ -384,7 +384,7 @@ OAuth2 clients (`k8s` = provisioner writes the client Secret into the namespace)
 | konflate | flux-system | yes | yes | users |
 | litellm | ai | yes | yes | admins |
 | manyfold | home-automation | yes | yes | makers, users |
-| mcp-gateway | ai | yes | yes | mcp_web, users |
+| mcp-gateway | ai | yes | yes | mcp_web |
 | memos | self-hosted | yes | yes | users |
 | mlflow | ai | yes | yes | admins |
 | multica | ai | yes | yes | admins |
@@ -402,7 +402,7 @@ OAuth2 clients (`k8s` = provisioner writes the client Secret into the namespace)
 | tubearchivist | media | yes | yes | users |
 | unraid | - | yes | - | admins |
 
-Groups: admins, engineering-engineer, engineering-owner, engineering-viewer, ff, fleet-owner, fleet-technician, fleet-viewer, household, makers, mcp_full, mcp_web, omnichassis, pending, users.
+Groups: admins, engineering-engineer, engineering-owner, engineering-viewer, ff, fleet-owner, fleet-technician, fleet-viewer, household, makers, mcp_web, omnichassis, pending, users.
 
 ## 5. LiteLLM (`kubernetes/apps/ai/litellm/`)
 

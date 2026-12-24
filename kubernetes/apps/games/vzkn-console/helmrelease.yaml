@@ -66,6 +66,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+            sectionName: https
         rules:
           # Ember GM API, on the same origin: only the console's own paths.
           # ADMIN_SSO_SECRET from ember-dominion-sso (ks substituteFrom);

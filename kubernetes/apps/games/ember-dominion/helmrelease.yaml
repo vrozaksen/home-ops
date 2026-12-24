@@ -148,6 +148,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+            sectionName: https
         rules:
           - backendRefs:
               - identifier: app
@@ -161,6 +162,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+            sectionName: https
         rules:
           - matches:
               - path: {type: PathPrefix, value: /admin}
@@ -178,6 +180,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+            sectionName: https
         rules:
           - filters:
               - type: RequestRedirect
@@ -194,6 +197,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+            sectionName: https
         rules:
           - matches:
               - path: {type: PathPrefix, value: /api}
@@ -207,6 +211,25 @@ spec:
                 requestRedirect:
                   hostname: emberdominion.eu
                   statusCode: 301
+      # Sign-in endpoints on their own route, so backendtrafficpolicy-auth.yaml
+      # can limit them per client IP at the edge (the server has its own 10/min
+      # on login). The longer prefix wins over /api on both hosts.
+      auth:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
+          - emberdominion.eu
+          - ember.vzkn.eu
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+            sectionName: https
+        rules:
+          - matches:
+              - path: {type: PathPrefix, value: /api/v1/auth}
+            backendRefs:
+              - identifier: app
+                port: *port
       admin:
         annotations:
           gatus.home-operations.com/enabled: "false"
@@ -215,6 +238,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+            sectionName: https
         rules:
           - matches:
               - path: {type: PathPrefix, value: /admin}
@@ -241,6 +265,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+            sectionName: https
         rules:
           - matches:
               - path: {type: Exact, value: /api/v1/admin/anomalies}

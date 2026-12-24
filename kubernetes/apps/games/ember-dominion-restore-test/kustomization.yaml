@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./infisicalsecret.yaml
+  - ./objectstore.yaml
+  - ./rbac.yaml
+  - ./cronjob.yaml
+configMapGenerator:
+  - name: ember-restore-test
+    files:
+      - ./resources/restore-test.sh
+      - ./resources/cluster.yaml
+generatorOptions:
+  disableNameSuffixHash: true

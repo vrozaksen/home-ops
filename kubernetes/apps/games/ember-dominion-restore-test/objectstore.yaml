@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/barmancloud.cnpg.io/objectstore_v1.json
+# The production backup path of postgres-ember-dominion, read with the
+# read-only key. Only a recovery source: no cluster archives WAL here.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: ember-restore-test-source
+spec:
+  configuration:
+    destinationPath: s3://cnpg/ember-dominion
+    endpointURL: https://api.s3.vzkn.eu
+    s3Credentials:
+      region:
+        name: &secret ember-restore-test-s3
+        key: AWS_DEFAULT_REGION
+      accessKeyId:
+        name: *secret
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKey:
+        name: *secret
+        key: AWS_SECRET_ACCESS_KEY
+    wal:
+      maxParallel: 8

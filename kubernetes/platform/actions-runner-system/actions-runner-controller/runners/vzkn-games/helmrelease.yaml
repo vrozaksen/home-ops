@@ -16,8 +16,8 @@ spec:
     runnerScaleSetName: vzkn-games
     # 2 warm pods: short jobs (changes, PR title) start without a pod cold start
     minRunners: 2
-    # 6 x up to 3 cores: CI never takes whole nodes from the databases (16.12)
-    maxRunners: 6
+    # 10 x up to 3 cores (owner 24.12: queue of 16 runs with 6); was 6 so CI never takes whole nodes from the databases (16.12)
+    maxRunners: 10
     controllerServiceAccount:
       name: actions-runner-controller
       namespace: actions-runner-system

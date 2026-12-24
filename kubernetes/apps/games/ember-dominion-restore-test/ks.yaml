@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# Monthly restore test of the Ember Dominion database (VG-243): a throwaway
+# CNPG cluster recovered from the backups on the NAS, a smoke query, then
+# deleted. No postBuild substitution: the script uses ${...} itself.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ember-dominion-restore-test
+spec:
+  dependsOn:
+    - name: infisical-operator
+      namespace: security
+    - name: plugin-barman-cloud
+      namespace: database
+  interval: 1h
+  path: ./kubernetes/apps/games/ember-dominion-restore-test
+  prune: true
+  sourceRef:
+    kind: OCIRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: games
+  wait: false

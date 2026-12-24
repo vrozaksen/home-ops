@@ -8,6 +8,7 @@ components:
 resources:
   - ./namespace.yaml
   - ./ember-dominion/ks.yaml
+  - ./ember-dominion-restore-test/ks.yaml
   - ./factorio/ks.yaml
   - ./romm/ks.yaml
   - ./terraria/ks.yaml

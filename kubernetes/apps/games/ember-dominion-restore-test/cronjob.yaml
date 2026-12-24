@@ -1,0 +1,62 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/cronjob_v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ember-restore-test
+spec:
+  schedule: "0 4 2 * *"
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 4200
+      template:
+        spec:
+          serviceAccountName: ember-restore-test
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: restore-test
+              # renovate: datasource=docker depName=alpine/k8s
+              image: mirror.gcr.io/alpine/k8s:1.37.4
+              command:
+                - "/bin/bash"
+                - "/config/restore-test.sh"
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: SENTRY_DSN
+                  valueFrom:
+                    secretKeyRef:
+                      name: ember-dominion-secret
+                      key: SENTRY_DSN
+                      optional: true
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: ["ALL"]}
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: config
+              configMap:
+                name: ember-restore-test
+            - name: tmp
+              emptyDir: {}

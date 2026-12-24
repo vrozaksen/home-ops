@@ -1,0 +1,32 @@
+---
+# Throwaway cluster made and deleted by restore-test.sh. No plugins section:
+# it never archives WAL (and its key is read-only anyway).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: ember-restore-test
+  namespace: games
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie
+  storage:
+    size: 5Gi
+    storageClass: ceph-block-thin
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 2Gi
+  bootstrap:
+    recovery:
+      database: ember
+      owner: ember
+      source: source
+  externalClusters:
+    - name: source
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: ember-restore-test-source
+          serverName: postgres-ember-dominion

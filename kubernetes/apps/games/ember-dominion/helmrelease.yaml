@@ -39,8 +39,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 2026.12.1220 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:64bd79ccfc4d3032ef69d3b59a32a4b9ac47171d9a366190f79a9a4af0c24ab6 # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.1226 # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:1b9ef9d1a9992285f996885e91050e78d35ebf882215483910df508961c57289 # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080

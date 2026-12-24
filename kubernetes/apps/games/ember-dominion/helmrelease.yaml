@@ -148,7 +148,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
-            sectionName: https
+            sectionName: https-ember
         rules:
           - backendRefs:
               - identifier: app
@@ -162,7 +162,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
-            sectionName: https
+            sectionName: https-ember
         rules:
           - matches:
               - path: {type: PathPrefix, value: /admin}
@@ -180,7 +180,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
-            sectionName: https
+            sectionName: https-ember-www
         rules:
           - filters:
               - type: RequestRedirect
@@ -221,6 +221,9 @@ spec:
           - emberdominion.eu
           - ember.vzkn.eu
         parentRefs:
+          - name: envoy-external
+            namespace: network
+            sectionName: https-ember
           - name: envoy-external
             namespace: network
             sectionName: https

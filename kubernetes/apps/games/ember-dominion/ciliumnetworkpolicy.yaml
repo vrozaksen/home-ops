@@ -1,0 +1,55 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cilium.io/ciliumnetworkpolicy_v2.json
+# Ember database (instances and pooler): only the game server, the cluster's
+# own pods, the CNPG operator, Prometheus and kubelet probes. Before this any
+# pod in the cluster could open postgres-ember-dominion. Clients seen in Hubble
+# (24.12): ember-dominion -> 5432, instances <-> 5432/8000, prometheus -> 9187,
+# host -> 8000 and pooler probes.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ember-dominion-db
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: postgres-ember-dominion
+  ingress:
+    # Replication, instance manager, pooler -> instances, restore/join jobs
+    - fromEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: postgres-ember-dominion
+    # The game server talks to the primary (LISTEN/NOTIFY) or the pooler
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: ember-dominion
+            app.kubernetes.io/instance: ember-dominion
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # CNPG operator: instance manager status (8000) and SQL for pooler/roles
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            app.kubernetes.io/name: cloudnative-pg
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+            - port: "5432"
+              protocol: TCP
+    # Metrics: postgres exporter (9187), pgbouncer exporter (9127)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9187"
+              protocol: TCP
+            - port: "9127"
+              protocol: TCP
+    # Kubelet probes
+    - fromEntities:
+        - host
+        - remote-node

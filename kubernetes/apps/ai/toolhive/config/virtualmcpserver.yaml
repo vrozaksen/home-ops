@@ -41,11 +41,14 @@ spec:
             name: kanidm-mcp-gateway-oidc
             key: client-secret
           redirectUri: https://mcp.vzkn.eu/oauth/callback
+          # mcp_web must be requested explicitly: Kanidm adds it on first consent but a refresh
+          # grants only the requested scopes, so Cedar would start denying after the first refresh.
           scopes:
             - openid
             - profile
             - email
             - groups
+            - mcp_web
   groupRef:
     name: mcp-tools
   telemetryConfigRef:

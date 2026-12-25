@@ -77,7 +77,7 @@ services:
 
   silo-postgres:
     # renovate: datasource=docker depName=pgvector/pgvector
-    image: pgvector/pgvector:0.8.7-pg18-trixie
+    image: pgvector/pgvector:1.0.0-pg18-trixie
     container_name: silo-postgres
     restart: unless-stopped
     shm_size: 1g

@@ -106,8 +106,8 @@ data:
           "present": true, "displayName": "MCP Gateway",
           "originUrl": "https://mcp.vzkn.eu/oauth/callback",
           "originLanding": "https://mcp.vzkn.eu/",
-          "scopeMaps": { "mcp_web": ["openid", "email", "profile", "groups"] },
-          "supplementaryScopeMaps": { "mcp_web": ["mcp_web"] },
+          "scopeMaps": { "mcp_web": ["openid", "email", "profile", "groups", "mcp_web"], "users": [] },
+          "supplementaryScopeMaps": { "mcp_web": [] },
           "k8s": { "imageUrl": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/anthropic.svg" }
         },
         "litellm": {

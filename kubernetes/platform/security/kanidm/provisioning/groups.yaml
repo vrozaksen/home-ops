@@ -26,11 +26,8 @@ data:
         "engineering-owner":    { "present": true, "members": ["vrozaksen"], "overwriteMembers": false },
         "engineering-engineer": { "present": true, "members": [], "overwriteMembers": false },
         "engineering-viewer":   { "present": true, "members": [], "overwriteMembers": false },
-        "mcp_full": { "present": false, "members": [] },
         "mcp_web":  { "present": true, "members": ["vrozaksen"], "overwriteMembers": false }
       },
-      "persons": {
-        "claudeai": { "present": false, "displayName": "claude.ai MCP connector" }
-      },
+      "persons": {},
       "systems": { "oauth2": {} }
     }

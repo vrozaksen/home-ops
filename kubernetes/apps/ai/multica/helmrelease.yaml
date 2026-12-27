@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/multica-ai/multica-backend
-              tag: v0.17.0@sha256:a48bf09544fbe67a1fbd9e7a7e1b378c30e8b493dab3502a2ceef894343eecb0
+              tag: v0.17.4@sha256:9c1044d814c9cf782691ec5a378001250d6acb6573df19dd43b54281010d7403
             env:
               PORT: &apiPort 8080
               APP_ENV: production

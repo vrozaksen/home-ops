@@ -16,8 +16,9 @@ spec:
     runnerScaleSetName: vzkn-games
     # 2 warm pods: short jobs (changes, PR title) start without a pod cold start
     minRunners: 2
-    # 10 x up to 3 cores (owner 24.12: queue of 16 runs with 6); was 6 so CI never takes whole nodes from the databases (16.12)
-    maxRunners: 10
+    # 6 x up to 3 cores (owner 28.12, back from 10): with 10, CI held 3 workers at 100% CPU
+    # and the ember-dominion primary failed its probes (failover -1 -> -2)
+    maxRunners: 6
     controllerServiceAccount:
       name: actions-runner-controller
       namespace: actions-runner-system

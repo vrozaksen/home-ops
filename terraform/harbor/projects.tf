@@ -28,6 +28,15 @@ locals {
       auto_sbom_generation        = true
       storage_quota               = 10
     }
+    # Images of the vzkn-games repositories, built by Tekton. No content trust: Tekton Chains
+    # signs after the push, and Harbor would refuse it the unsigned image.
+    "vzkn-games" = {
+      public                      = false
+      vulnerability_scanning      = true
+      enable_content_trust_cosign = false
+      auto_sbom_generation        = false
+      storage_quota               = 30
+    }
   }
 
   # URL pattern: registry.vzkn.eu/proxy-<name>/<original-path>

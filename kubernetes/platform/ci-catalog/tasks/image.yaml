@@ -29,6 +29,9 @@ spec:
     - name: context
       description: Directory of the build context
       default: .
+    - name: target
+      description: Stage of the Containerfile to build, empty for the last one
+      default: ""
     - name: platforms
       description: Platforms, separated by commas
       default: linux/amd64
@@ -119,6 +122,8 @@ spec:
           value: $(params.context)
         - name: FILE
           value: $(params.file)
+        - name: TARGET
+          value: $(params.target)
         - name: PLATFORMS
           value: $(params.platforms)
         # Builds share cache mounts by name. A pull request must not fill those of a release,
@@ -141,7 +146,7 @@ spec:
           --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key \
           build --progress plain --frontend dockerfile.v0 \
           --local "context=/source/$CONTEXT" --local "dockerfile=/source/$CONTEXT" \
-          --opt "filename=$FILE" --opt "platform=$PLATFORMS" \
+          --opt "filename=$FILE" --opt "target=$TARGET" --opt "platform=$PLATFORMS" \
           --opt "build-arg:SOURCE_DATE_EPOCH=$(cat epoch)" \
           --opt "label:org.opencontainers.image.source=$URL" \
           --opt "label:org.opencontainers.image.revision=$REVISION" \

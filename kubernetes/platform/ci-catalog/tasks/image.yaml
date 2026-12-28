@@ -19,7 +19,9 @@ spec:
     - name: image
       description: Name of the image, without a tag
     - name: tags
-      description: Tags to publish, separated by spaces; empty builds and scans only (pull requests)
+      description: >-
+        Tags to publish, separated by spaces; empty builds and scans only (pull requests).
+        %version% becomes the label org.opencontainers.image.version of the image.
       default: ""
     - name: file
       description: The Containerfile, relative to the context
@@ -34,6 +36,9 @@ spec:
       description: Build arguments as NAME=value
       type: array
       default: []
+    - name: test
+      description: Shell script, relative to the context, that has to succeed inside the built image
+      default: ""
   results:
     # Tekton Chains looks for these names: what to sign, and the source it was built from.
     - name: CHAINS-GIT_URL
@@ -146,6 +151,46 @@ spec:
           --output type=oci,tar=false,dest=/out/image,rewrite-timestamp=true
         # The layout holds one entry: the image, or the index of all platforms.
         sed -E 's/.*"manifests":\[\{[^]]*"digest":"(sha256:[0-9a-f]{64})".*/\1/' image/index.json | tee digest
+    - name: test
+      image: docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+      when:
+        - input: $(params.test)
+          operator: notin
+          values:
+            - ""
+      volumeMounts:
+        - name: source
+          mountPath: /source
+          readOnly: true
+        - name: out
+          mountPath: /out
+          readOnly: true
+        - name: buildkit-tls
+          mountPath: /certs
+          readOnly: true
+      env:
+        - name: CONTEXT
+          value: $(params.context)
+        - name: TEST
+          value: $(params.test)
+        - name: PLATFORMS
+          value: $(params.platforms)
+      # Runs in BuildKit, as the user of the image: this pod holds the client certificate.
+      script: |
+        #!/bin/sh
+        set -eu
+        mkdir /tmp/test
+        cat > /tmp/test/Containerfile <<'EOF'
+        FROM image
+        ARG TEST
+        RUN --mount=type=bind,source=${TEST},target=/run/test.sh sh /run/test.sh
+        EOF
+        buildctl --addr tcp://buildkit.ci-buildkit.svc.cluster.local:1234 \
+          --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key \
+          build --progress plain --no-cache --frontend dockerfile.v0 \
+          --local "context=/source/$CONTEXT" --local dockerfile=/tmp/test \
+          --oci-layout image=/out/image --opt "context:image=oci-layout://image@$(cat digest)" \
+          --opt filename=Containerfile --opt "platform=${PLATFORMS%%,*}" --opt "build-arg:TEST=$TEST"
     - name: sbom
       image: ghcr.io/anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03
       computeResources:
@@ -210,10 +255,18 @@ spec:
           value: $(workspaces.registry-auth.path)
         - name: TAGS
           value: $(params.tags)
+        - name: PLATFORMS
+          value: $(params.platforms)
       script: |-
         #!/bin/sh
         set -eu
         digest=$(cat digest)
+        case $TAGS in *"%version%"*)
+          version=$(oras manifest fetch-config --oci-layout --platform "${PLATFORMS%%,*}" "image@$digest" |
+            sed -nE 's/.*"org\.opencontainers\.image\.version": *"([A-Za-z0-9_][A-Za-z0-9_.-]*)".*/\1/p' | head -n 1)
+          [ -n "$version" ] || { echo "The image has no usable org.opencontainers.image.version"; exit 1; }
+          TAGS=$(echo "$TAGS" | sed "s/%version%/$version/g") ;;
+        esac
         tags=$(echo $TAGS | tr ' ' ,)
         oras cp --no-tty --from-oci-layout "image@$digest" "$IMAGE:$tags"
         oras attach --no-tty --artifact-type application/vnd.cyclonedx+json \

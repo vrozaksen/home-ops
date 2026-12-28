@@ -1,0 +1,24 @@
+---
+# On top of ci-infra on the same two nodes; further runs wait for the quota.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ci
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    pods: "20"
+    persistentvolumeclaims: "0"
+---
+# The quota needs a request on every container, also on the ones Tekton adds.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: ci
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 20m
+        memory: 64Mi

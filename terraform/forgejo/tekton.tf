@@ -17,6 +17,7 @@ locals {
     "Omnichassis/infra"            = 244
     "Omnichassis/os"               = 249
     "vrozaksen/agent-skills"       = 250
+    "vrozaksen/containers"         = 175
     "vrozaksen/mikrotik-terraform" = 174
     "vrozaksen/nix-config"         = 104
     "vrozaksen/qidi-q2"            = 284

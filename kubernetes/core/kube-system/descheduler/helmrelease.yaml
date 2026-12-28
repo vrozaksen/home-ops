@@ -45,6 +45,11 @@ spec:
                 minPodAge: 5m
                 # Allow single-replica apps to be moved (they restart anyway)
                 minReplicas: 1
+                # A moved pod is a failed build, for CI runs as well as for their BuildKit
+                namespaceLabelSelector:
+                  matchExpressions:
+                    - key: home-ops.io/ci
+                      operator: DoesNotExist
                 # Pod protections
                 podProtections:
                   defaultDisabled:

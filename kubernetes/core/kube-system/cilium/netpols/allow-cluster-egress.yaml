@@ -9,6 +9,9 @@ spec:
     matchExpressions:
       - key: egress.home.arpa/custom-egress
         operator: DoesNotExist
+      # CI namespaces bring their own allow-list, so no pod there can skip it.
+      - key: k8s:io.cilium.k8s.namespace.labels.home-ops.io/ci
+        operator: DoesNotExist
   egress:
     - toEndpoints:
         - {}

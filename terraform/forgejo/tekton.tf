@@ -1,0 +1,50 @@
+# ─── Tekton (Pipelines as Code) ──
+# The bot `tekton`, its token and the webhook secret are created once by hand:
+# Forgejo does not let a token create tokens.
+data "infisical_secrets" "tekton" {
+  env_slug     = "prod"
+  workspace_id = var.infisical_workspace_id
+  folder_path  = "/kubernetes/development/tekton"
+  # expected keys: FORGEJO_TOKEN (read by the cluster only), WEBHOOK_SECRET
+}
+
+locals {
+  # Repository -> Forgejo repository id. The Repository CR lives in kubernetes/platform/ci-*.
+  tekton_repos = {
+    "vrozaksen/nix-config" = 104
+  }
+}
+
+# Write access, because commit statuses need it.
+resource "forgejo_collaborator" "tekton" {
+  for_each      = local.tekton_repos
+  repository_id = each.value
+  user          = "tekton"
+  permission    = "write"
+}
+
+resource "forgejo_repository_webhook" "tekton" {
+  for_each      = local.tekton_repos
+  repository_id = each.value
+  type          = "forgejo"
+  active        = true
+  # The whole pull_request family, for the reason given in multica.tf.
+  events = [
+    "push",
+    "pull_request",
+    "pull_request_assign",
+    "pull_request_comment",
+    "pull_request_label",
+    "pull_request_milestone",
+    "pull_request_review_approved",
+    "pull_request_review_comment",
+    "pull_request_review_rejected",
+    "pull_request_review_request",
+    "pull_request_sync",
+  ]
+  config = {
+    content_type = "json"
+    url          = "http://pipelines-as-code-controller.tekton-pipelines.svc.cluster.local:8080"
+    secret       = data.infisical_secrets.tekton.secrets["WEBHOOK_SECRET"].value
+  }
+}

@@ -12,6 +12,11 @@ spec:
   pipeline:
     require-git-ssh-secret-known-hosts: true
     set-security-context: true
+    # Repositories refer to the shared Tasks in ci-catalog by name only.
+    cluster-resolver-config:
+      allowed-namespaces: ci-catalog
+      default-kind: task
+      default-namespace: ci-catalog
     # CI pods get no Kubernetes API token.
     default-pod-template: |
       automountServiceAccountToken: false
@@ -19,17 +24,16 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
-      # CI-only nodes first, the shared workers as overflow.
+      # CI-only nodes. Load on the shared workers makes Ceph OSDs fail their probes.
       tolerations:
         - key: ci
           operator: Exists
           effect: NoSchedule
       affinity:
         nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              preference:
-                matchExpressions:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
                   - key: home-ops.io/ci
                     operator: Exists
     performance:

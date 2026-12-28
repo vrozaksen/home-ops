@@ -10,7 +10,7 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 17.1.7
+    tag: 17.3.5
   url: oci://code.forgejo.org/forgejo-helm/forgejo
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/helm.toolkit.fluxcd.io/helmrelease_v2.json
@@ -32,7 +32,7 @@ spec:
     image:
       registry: code.forgejo.org
       repository: forgejo/forgejo
-      tag: 16.0.5-rootless
+      tag: 17.0.5-rootless
       rootless: true
 
     podSecurityContext:
@@ -137,7 +137,7 @@ spec:
           PASSWORD_CHECK_PWN: true
           MIN_PASSWORD_LENGTH: 12
           REVERSE_PROXY_LIMIT: 1
-          REVERSE_PROXY_TRUSTED_PROXIES: 10.42.0.0/16
+          REVERSE_PROXY_TRUSTED_PROXIES: 10.69.0.0/16  # pod CIDR (Anubis)
         openid:
           USERNAME: preferred_username
           UPDATE_AVATAR: true
@@ -202,13 +202,6 @@ spec:
         cron.cleanup_actions:
           ENABLED: true
           SCHEDULE: "@midnight"
-        metrics:
-          ENABLED: true
-          serviceMonitor:
-            enabled: true
-            namespace: monitoring
-            additionalLabels:
-              release: kube-prometheus-stack
         time:
           DEFAULT_UI_LOCATION: Europe/Warsaw
         federation:
@@ -221,6 +214,7 @@ spec:
           DEFAULT_SHOW_FULL_NAME: true
           FEED_MAX_COMMIT_NUM: 10
           GRAPH_MAX_COMMIT_NUM: 100
+          DIFF_PAGING_NUM: 100
         markdown:
           ENABLE_HARD_LINE_BREAK_IN_COMMENTS: true
           ENABLE_MATH: true
@@ -238,7 +232,6 @@ spec:
         git:
           DISABLE_DIFF_HIGHLIGHT: false
           MAX_GIT_DIFF_LINES: 1000
-          MAX_GIT_DIFF_FILES: 100
           ENABLE_AUTO_GIT_WIRE_PROTOCOL: true
           PULL_REQUEST_PUSH_MESSAGE: true
           VERBOSE_PUSH: true
@@ -250,6 +243,10 @@ spec:
           LOG_COMPRESSION: zstd
         qos:
           ENABLED: true
+      metrics:
+        enabled: true
+        serviceMonitor:
+          enabled: true
       oauth:
         # Source name MUST be `kanidm` — the callback path embeds it:
         # https://git.vzkn.eu/user/oauth2/kanidm/callback (matches Kanidm redirect URL).
@@ -265,6 +262,11 @@ spec:
           groupClaimName: groups
           groupTeamMap: '{"omnichassis@idm.vzkn.eu": {"Omnichassis": ["Developers"]}}'
           groupTeamMapRemoval: true
+          # Site admin follows this group on every login, both ways
+          adminGroup: admins@idm.vzkn.eu
+          # Kanidm group forgejo_<org>__<team> joins that team. No dynGroupMapsRemoval:
+          # it drops users from every unmapped team, Owners included.
+          dynGroupMaps: '["forgejo_{org}__{team}@idm.vzkn.eu"]'
       additionalConfigFromEnvs:
         - name: GITEA__DATABASE__HOST
           value: pooler-forgejo-rw

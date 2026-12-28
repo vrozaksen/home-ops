@@ -69,6 +69,8 @@ spec:
                 #!/usr/bin/env bash
                 set -euo pipefail
                 git clone --quiet "$URL" /work/src
+                # A clone lacks the commits of forks and of deleted branches.
+                git -C /work/src fetch --quiet origin "$REVISION"
                 git -C /work/src checkout --quiet "$REVISION"
             - name: diff
               image: docker.io/jdxcode/mise:2026.12.21-debian@sha256:c5e130836f4b73087674d1c4834e8006ff1c670287aefacb39501f0830af0ebb

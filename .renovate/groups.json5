@@ -12,10 +12,10 @@
       "minimumGroupSize": 2
     },
     {
-      // Same CLI pinned in .mise.toml and image-pull.yaml; keep them in lockstep.
+      // Same CLI pinned in .mise.toml, flux-publish.yaml and .tekton/image-pull.yaml; keep them in lockstep.
       "description": ["Flate Group (mise + workflow pin)"],
       "groupName": "flate",
-      "matchPackageNames": ["home-operations/flate", "/github:home-operations/flate/"],
+      "matchPackageNames": ["home-operations/flate", "ghcr.io/home-operations/flate", "/github:home-operations/flate/"],
       "group": {
         "commitMessageTopic": "{{{groupName}}} group"
       },

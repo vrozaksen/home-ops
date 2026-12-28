@@ -12,3 +12,9 @@
 [history]
   maxAge = 604800  # 7 days
   maxEntries = 50
+
+# The "# syntax=" line of a Dockerfile picks the frontend, which gets low-level access to
+# the builder. Only the official one.
+[frontend."gateway.v0"]
+  enabled = true
+  allowedRepositories = ["docker.io/docker/dockerfile"]

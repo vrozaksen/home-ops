@@ -1,5 +1,7 @@
 # Who may start the Tekton pipelines in .tekton/. Without its entry, Pipelines as Code ignores
 # the pull requests of a bot, and the required check never arrives.
+# repo-killer is Renovate, vzkn-agents are the Multica agents.
 approvers:
+  - repo-killer[bot]
   - vrozaksen
   - vzkn-agents[bot]

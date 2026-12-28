@@ -1,8 +1,0 @@
-{
-  "id": "omnichassis-bench",
-  "name": "Omnichassis HIL bench host (i3-9100)",
-  "profile": "fcos-live",
-  "selector": {
-    "mac": "f8:75:a4:09:50:fd"
-  }
-}

@@ -1,0 +1,8 @@
+{
+  "id": "tolbana",
+  "name": "CI worker (VM on aincrad)",
+  "profile": "talos",
+  "selector": {
+    "mac": "52:54:00:10:10:25"
+  }
+}

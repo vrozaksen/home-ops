@@ -1,0 +1,37 @@
+# Node patch for tolbana: CI-only worker, VM on aincrad (4 vCPU, 8 GB), no Ceph OSD.
+machine:
+  type: worker
+  install:
+    disk: /dev/vda
+    # renovate: datasource=docker depName=ghcr.io/siderolabs/installer
+    image: factory.talos.dev/installer/59fbb820a54701d6aacf45e8f65adeba13a0ee2009cbca30e5b1ae6f4155e581:v1.14.1
+    wipe: false
+    grubUseUKICmdline: true
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: "off"
+hostname: tolbana
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: ethSel0
+selector:
+  match: link.driver == "virtio_net"
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: ethSel0
+mtu: 1500
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: ethSel0
+---
+# Only pods that tolerate ci=true run here.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  home-ops.io/ci: "true"
+taints:
+  ci: "true:NoSchedule"

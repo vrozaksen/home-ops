@@ -8,10 +8,12 @@ resources:
 configMapGenerator:
   - name: matchbox-groups
     files:
-      - ./resources/groups/omnichassis-bench.json
+      - ./resources/groups/granzam.json
+      - ./resources/groups/tolbana.json
   - name: matchbox-profiles
     files:
       - ./resources/profiles/fcos-live.json
+      - ./resources/profiles/talos.json
   - name: matchbox-ignition
     files:
       - ./resources/ignition/omnichassis-bench.yaml

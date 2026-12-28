@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -39,8 +40,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 2026.12.1398 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:ef84183373bd98539c1dd00a6709aae1d979787c52a2ca5c4284ef678f700a41 # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.1398  # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:ef84183373bd98539c1dd00a6709aae1d979787c52a2ca5c4284ef678f700a41  # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -296,6 +297,14 @@ spec:
                 method: GET
               - path: {type: Exact, value: /api/v1/admin/feedback}
                 method: GET
+              # Report triage (VG-894): screenshot with the read token, verdict
+              # and task link with GM_AGENT_VERDICT_TOKEN (checked by the server).
+              - path: {type: RegularExpression, value: '^/api/v1/admin/feedback/[0-9]+/screenshot$'}
+                method: GET
+              - path: {type: RegularExpression, value: '^/api/v1/admin/feedback/[0-9]+/verdict$'}
+                method: PUT
+              - path: {type: RegularExpression, value: '^/api/v1/admin/feedback/[0-9]+/task$'}
+                method: PUT
             backendRefs:
               - identifier: app
                 port: *port

@@ -79,7 +79,11 @@ spec:
                 set -eu
                 git clone --quiet "$URL" /work/src
                 cd /work/src
+                # A clone lacks the commits of forks and of deleted branches.
+                git fetch --quiet origin "$REVISION"
                 git checkout --quiet "$REVISION"
+                # Without main, a plan of an older branch destroys what main added since.
+                git -c user.name=ci -c user.email=ci@localhost merge --quiet --no-edit origin/main
                 failed=
                 for backend in terraform/*/backend.tf; do
                   dir=${backend%/*}

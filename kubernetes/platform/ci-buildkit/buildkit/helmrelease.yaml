@@ -1,0 +1,112 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app buildkit
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  values:
+    controllers:
+      buildkit:
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            app.kubernetes.io/name: *app
+          # Root and "privileged" hold only inside the user namespace of this pod; on the node
+          # it is an unprivileged UID. That is what lets overlayfs work without fuse.
+          hostUsers: false
+          tolerations:
+            - key: ci
+              operator: Exists
+              effect: NoSchedule
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: home-ops.io/ci
+                        operator: Exists
+              # tolbana has 5 GiB and is a VM on the NAS.
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  preference:
+                    matchExpressions:
+                      - key: kubernetes.io/hostname
+                        operator: In
+                        values:
+                          - granzam
+        containers:
+          app:
+            image:
+              repository: docker.io/moby/buildkit
+              tag: v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+            args:
+              - --config=/etc/buildkit/buildkitd.toml
+              - --addr=unix:///run/buildkit/buildkitd.sock
+              - --addr=tcp://0.0.0.0:1234
+              - --tlscert=/certs/tls.crt
+              - --tlskey=/certs/tls.key
+              # With a CA set, a client certificate is required.
+              - --tlscacert=/certs/ca.crt
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - buildctl
+                      - debug
+                      - workers
+                  periodSeconds: 10
+                  timeoutSeconds: 10
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - buildctl
+                      - debug
+                      - workers
+                  initialDelaySeconds: 30
+                  periodSeconds: 30
+                  timeoutSeconds: 30
+            resources:
+              requests:
+                cpu: 200m
+                memory: 2Gi
+              limits:
+                memory: 8Gi
+            securityContext:
+              privileged: true
+    persistence:
+      cache:
+        type: emptyDir
+        sizeLimit: 60Gi
+        globalMounts:
+          - path: /var/lib/buildkit
+      config:
+        type: configMap
+        name: *app
+        globalMounts:
+          - path: /etc/buildkit
+            readOnly: true
+      tls:
+        type: secret
+        name: buildkit-server-tls
+        globalMounts:
+          - path: /certs
+            readOnly: true
+    service:
+      app:
+        controller: *app
+        ports:
+          grpc:
+            port: 1234

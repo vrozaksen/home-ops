@@ -1,0 +1,210 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/tekton.dev/task_v1.json
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: image
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  description: >-
+    Builds a container image, lists its contents (SBOM) and scans it. With `tags` set it also
+    publishes the image, and Tekton Chains signs it. The namespace needs the Secret
+    buildkit-client-tls.
+  params:
+    - name: url
+      description: Repository to clone
+    - name: revision
+      description: Commit to check out
+    - name: image
+      description: Name of the image, without a tag
+    - name: tags
+      description: Tags to publish, separated by spaces; empty builds and scans only (pull requests)
+      default: ""
+    - name: file
+      description: The Containerfile, relative to the context
+      default: Containerfile
+    - name: context
+      description: Directory of the build context
+      default: .
+    - name: platforms
+      description: Platforms, separated by commas
+      default: linux/amd64
+    - name: build-args
+      description: Build arguments as NAME=value
+      type: array
+      default: []
+  results:
+    # Tekton Chains looks for these names: what to sign, and the source it was built from.
+    - name: CHAINS-GIT_URL
+      description: Cloned repository
+    - name: CHAINS-GIT_COMMIT
+      description: Built commit
+    - name: IMAGES
+      description: Published image with its digest, not set in a pull request
+  workspaces:
+    - name: basic-auth
+      description: The git_auth_secret of Pipelines as Code, for a private repository
+      optional: true
+    - name: registry-auth
+      description: Secret with the config.json that may push the image
+      optional: true
+  volumes:
+    - name: source
+      emptyDir: {}
+    - name: out  # the image as an OCI layout, and what the steps tell each other
+      emptyDir: {}
+    - name: buildkit-tls
+      secret:
+        secretName: buildkit-client-tls
+  stepTemplate:
+    workingDir: /out
+    volumeMounts:
+      - name: out
+        mountPath: /out
+    env:
+      - name: HOME
+        value: /tmp
+      - name: IMAGE
+        value: $(params.image)
+      - name: URL
+        value: $(params.url)
+      - name: REVISION
+        value: $(params.revision)
+  steps:
+    - name: clone
+      image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
+      # Only this step sees the token, not the code of the repository.
+      workspaces:
+        - name: basic-auth
+          mountPath: /workspace/basic-auth
+      volumeMounts:
+        - name: source
+          mountPath: /source
+      env:
+        - name: GIT_AUTH
+          value: $(workspaces.basic-auth.path)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        cd /source
+        git=(git)
+        if [[ -e "$GIT_AUTH/.git-credentials" ]]; then
+          git+=(-c "credential.helper=store --file=$GIT_AUTH/.git-credentials")
+        fi
+        "${git[@]}" clone --quiet "$URL" .
+        git checkout --quiet "$REVISION"
+        "${git[@]}" submodule update --init --recursive --quiet
+        printf '%s' "$URL" > "$(results.CHAINS-GIT_URL.path)"
+        git rev-parse HEAD | tr -d '\n' > "$(results.CHAINS-GIT_COMMIT.path)"
+        # Dates come from the commit, so the same commit gives the same image.
+        git show -s --format=%ct HEAD > /out/epoch
+        git show -s --format=%cI HEAD > /out/created
+    - name: build
+      image: docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+      volumeMounts:
+        - name: source
+          mountPath: /source
+          readOnly: true
+        - name: buildkit-tls
+          mountPath: /certs
+          readOnly: true
+      env:
+        - name: CONTEXT
+          value: $(params.context)
+        - name: FILE
+          value: $(params.file)
+        - name: PLATFORMS
+          value: $(params.platforms)
+      args:
+        - $(params.build-args[*])
+      script: |
+        #!/bin/sh
+        set -eu
+        # The build arguments are the arguments of this script; put --opt before each one.
+        for arg in "$@"; do
+          set -- "$@" --opt "build-arg:$arg"
+          shift
+        done
+        buildctl --addr tcp://buildkit.ci-buildkit.svc.cluster.local:1234 \
+          --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key \
+          build --progress plain --frontend dockerfile.v0 \
+          --local "context=/source/$CONTEXT" --local "dockerfile=/source/$CONTEXT" \
+          --opt "filename=$FILE" --opt "platform=$PLATFORMS" \
+          --opt "build-arg:SOURCE_DATE_EPOCH=$(cat epoch)" \
+          --opt "label:org.opencontainers.image.source=$URL" \
+          --opt "label:org.opencontainers.image.revision=$REVISION" \
+          --opt "label:org.opencontainers.image.created=$(cat created)" \
+          "$@" \
+          --output type=oci,tar=false,dest=/out/image,rewrite-timestamp=true
+        # The layout holds one entry: the image, or the index of all platforms.
+        sed -E 's/.*"manifests":\[\{[^]]*"digest":"(sha256:[0-9a-f]{64})".*/\1/' image/index.json | tee digest
+    - name: sbom
+      image: ghcr.io/anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03
+      computeResources:
+        requests:
+          memory: 256Mi
+        limits:
+          memory: 2Gi
+      env:
+        - name: SYFT_CHECK_FOR_APP_UPDATE
+          value: "false"
+      command:
+        - /syft
+      args:
+        - scan
+        - --quiet
+        - oci-dir:/out/image
+        - --source-name=$(params.image)
+        - --output=cyclonedx-json=/out/sbom.cdx.json
+    - name: scan
+      image: ghcr.io/aquasecurity/trivy:0.77.0@sha256:2549d88efbca87517ad102cbd43e741624b5ecd04cb86fa17798774f5a80844c
+      computeResources:
+        requests:
+          memory: 512Mi
+        limits:
+          memory: 2Gi
+      volumeMounts:
+        - name: source
+          mountPath: /source
+          readOnly: true
+      # Lists everything serious, but fails only on critical vulnerabilities that already have
+      # a fix. Exceptions go to .trivyignore.yaml of the repository, with a reason and an end date.
+      script: |
+        #!/bin/sh
+        set -eu
+        scan() {
+          trivy image --input /out/image --cache-dir /tmp/trivy --scanners vuln \
+            --quiet --disable-telemetry --skip-version-check "$@"
+        }
+        scan --severity HIGH,CRITICAL --table-mode summary
+        ignore=/source/.trivyignore.yaml
+        if [ -e "$ignore" ]; then
+          set -- --ignorefile "$ignore" --show-suppressed
+        fi
+        scan --severity CRITICAL --ignore-unfixed --skip-db-update --exit-code 1 "$@"
+    - name: publish
+      image: ghcr.io/oras-project/oras:v1.5.0@sha256:c5ae490bc6a3a095a6400107134433414bce6bf7f95610eaff1b82d8c935d4d4
+      when:
+        - input: $(params.tags)
+          operator: notin
+          values:
+            - ""
+      # Only this step sees the push token, not the code of the repository.
+      workspaces:
+        - name: registry-auth
+          mountPath: /workspace/registry-auth
+      env:
+        - name: DOCKER_CONFIG
+          value: $(workspaces.registry-auth.path)
+        - name: TAGS
+          value: $(params.tags)
+      script: |-
+        #!/bin/sh
+        set -eu
+        digest=$(cat digest)
+        tags=$(echo $TAGS | tr ' ' ,)
+        oras cp --no-tty --from-oci-layout "image@$digest" "$IMAGE:$tags"
+        oras attach --no-tty --artifact-type application/vnd.cyclonedx+json \
+          "$IMAGE@$digest" sbom.cdx.json:application/vnd.cyclonedx+json
+        printf '%s@%s' "$IMAGE" "$digest" | tee "$(results.IMAGES.path)"

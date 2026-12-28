@@ -6,6 +6,8 @@ resources:
   - ./certificate.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./configmap.yaml
+  - ./infisicalsecret.yaml
   - ./limits.yaml
   - ./objectbucketclaim.yaml
   - ./repositories.yaml
+  - ./serviceaccount.yaml

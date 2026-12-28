@@ -31,6 +31,29 @@ spec:
 apiVersion: pipelinesascode.tekton.dev/v1alpha1
 kind: Repository
 metadata:
+  name: fleet
+spec:
+  url: https://git.vzkn.eu/Omnichassis/fleet
+  git_provider:
+    type: forgejo
+    url: https://git.vzkn.eu
+    secret:
+      name: forgejo-pac
+      key: provider.token
+    webhook_secret:
+      name: forgejo-pac
+      key: webhook.secret
+  settings:
+    policy:
+      ok_to_test:
+        - ci
+      pull_request:
+        - ci
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/pipelinesascode.tekton.dev/repository_v1alpha1.json
+apiVersion: pipelinesascode.tekton.dev/v1alpha1
+kind: Repository
+metadata:
   name: os
 spec:
   url: https://git.vzkn.eu/Omnichassis/os
@@ -44,8 +67,7 @@ spec:
       name: forgejo-pac
       key: webhook.secret
   settings:
-    # Organization team that may start CI. Without it PaC asks for the author's
-    # permissions, which only a repository admin may read.
+    pipelinerun_provenance: default_branch
     policy:
       ok_to_test:
         - ci

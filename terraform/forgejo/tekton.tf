@@ -13,6 +13,7 @@ data "infisical_secrets" "tekton" {
 locals {
   # Repository -> Forgejo repository id. The Repository CR lives in kubernetes/platform/ci-*.
   tekton_repos = {
+    "Omnichassis/fleet"            = 248
     "Omnichassis/infra"            = 244
     "Omnichassis/os"               = 249
     "vrozaksen/agent-skills"       = 250

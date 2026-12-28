@@ -16,9 +16,18 @@ spec:
     - name: recipe
       description: The just recipe to run
       default: check
+    - name: publish-to
+      description: OCI repository for files of the build, empty for none (pull requests)
+      default: ""
+    - name: publish-files
+      description: Files and directories to push, separated by spaces; globs work
+      default: ""
   workspaces:
     - name: basic-auth
       description: The git_auth_secret of Pipelines as Code, for a private repository
+      optional: true
+    - name: registry-auth
+      description: Secret with the config.json that may push to publish-to
       optional: true
   volumes:
     - name: source
@@ -87,3 +96,34 @@ spec:
         mise trust --quiet
         mise install --quiet
         mise exec -- just "$RECIPE"
+    - name: publish
+      image: ghcr.io/oras-project/oras:v1.5.0@sha256:c5ae490bc6a3a095a6400107134433414bce6bf7f95610eaff1b82d8c935d4d4
+      # Only this step sees the push token, not the code of the repository.
+      workspaces:
+        - name: registry-auth
+      env:
+        - name: AUTH
+          value: $(workspaces.registry-auth.path)
+        - name: TO
+          value: $(params.publish-to)
+        - name: FILES
+          value: $(params.publish-files)
+        - name: RECIPE
+          value: $(params.recipe)
+        - name: URL
+          value: $(params.url)
+        - name: REVISION
+          value: $(params.revision)
+      script: |-
+        #!/bin/sh
+        set -eu
+        if [ -z "$TO" ]; then
+          echo "Nothing to publish"
+          exit 0
+        fi
+        # shellcheck disable=SC2086 # the list and its globs are meant to split
+        oras push --no-tty --registry-config "$AUTH/config.json" \
+          --artifact-type application/vnd.vzkn.ci-files \
+          --annotation "org.opencontainers.image.source=$URL" \
+          --annotation "org.opencontainers.image.revision=$REVISION" \
+          "$TO:$RECIPE-$REVISION,$RECIPE-latest" $FILES

@@ -3,7 +3,7 @@ machine:
   type: worker
   install:
     diskSelector:
-      model: INTEL*  # SATA SSD; nvme0n1 stays free
+      model: INTEL*  # the only disk
     # renovate: datasource=docker depName=ghcr.io/siderolabs/installer
     image: factory.talos.dev/installer/59fbb820a54701d6aacf45e8f65adeba13a0ee2009cbca30e5b1ae6f4155e581:v1.14.1
     wipe: false

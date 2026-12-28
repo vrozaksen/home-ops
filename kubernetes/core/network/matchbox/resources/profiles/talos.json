@@ -1,0 +1,27 @@
+{
+  "id": "talos",
+  "name": "Talos maintenance mode (config comes from talosctl, never over HTTP)",
+  "boot": {
+    "kernel": "/assets/talos/kernel-amd64",
+    "initrd": [
+      "--name main /assets/talos/initramfs-amd64.xz"
+    ],
+    "args": [
+      "initrd=main",
+      "talos.platform=metal",
+      "console=tty0",
+      "slab_nomerge",
+      "pti=on",
+      "consoleblank=0",
+      "printk.devkmsg=on",
+      "module.sig_enforce=1",
+      "proc_mem.force_override=never",
+      "apparmor=0",
+      "init_on_alloc=0",
+      "init_on_free=0",
+      "mitigations=off",
+      "security=none",
+      "talos.auditd.disabled=1"
+    ]
+  }
+}

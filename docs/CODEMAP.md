@@ -508,7 +508,7 @@ Recipes (`justfile` and its modules):
 
 Scripts: `scripts/bootstrap-cluster.sh` (-); `scripts/bootstrap.sh` (-); `scripts/forgejo-bot-setup.sh` (Forgejo Renovate bot setup); `scripts/lib/common.sh` (Log messages with different levels); `scripts/render-machine-config.sh` (This script renders and merges Talos machine configurations using minijinja-cli, infisical and talosctl.).
 
-Talos (`talos/`): base `talos/machineconfig.yaml.j2`, nodes controlplane/eir, controlplane/saga, controlplane/skuld, worker/ainias, worker/alfheim, worker/alne, worker/granzam; patches controller (13), global (14), worker (3). Render: `scripts/render-machine-config.sh`; versions: `kubernetes/core/system-upgrade/tuppr/upgrades/`.
+Talos (`talos/`): base `talos/machineconfig.yaml.j2`, nodes controlplane/eir, controlplane/saga, controlplane/skuld, worker/ainias, worker/alfheim, worker/alne, worker/granzam, worker/tolbana; patches controller (13), global (14), worker (3). Render: `scripts/render-machine-config.sh`; versions: `kubernetes/core/system-upgrade/tuppr/upgrades/`.
 
 Workflows (`.github/workflows/`):
 

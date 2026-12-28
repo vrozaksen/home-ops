@@ -14,6 +14,7 @@ locals {
   # Repository -> Forgejo repository id. The Repository CR lives in kubernetes/platform/ci-*.
   tekton_repos = {
     "Omnichassis/engineering"      = 283
+    "Omnichassis/firmware"         = 243
     "Omnichassis/fleet"            = 248
     "Omnichassis/infra"            = 244
     "Omnichassis/os"               = 249

@@ -11,8 +11,11 @@ data "infisical_secrets" "tekton" {
 locals {
   # Repository -> Forgejo repository id. The Repository CR lives in kubernetes/platform/ci-*.
   tekton_repos = {
+    "vrozaksen/agent-skills"       = 250
     "vrozaksen/mikrotik-terraform" = 174
     "vrozaksen/nix-config"         = 104
+    "vrozaksen/qidi-q2"            = 284
+    "vrozaksen/renovate-config"    = 172
   }
 }
 

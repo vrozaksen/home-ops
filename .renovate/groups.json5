@@ -69,16 +69,15 @@
       "minimumGroupSize": 3
     },
     {
-      // Chart and server image are versioned separately (chart 17.x drives app
-      // 16.x) and have drifted apart before as two independent PRs.
+      // No minimumGroupSize: the chart follows the LTS, so an image major never has
+      // a partner in its branch and would wait forever (16.x went EOL unnoticed).
       "description": ["Forgejo Group (chart + server image)"],
       "groupName": "forgejo",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["/forgejo-helm/forgejo/", "/code.forgejo.org/forgejo/forgejo/"],
       "group": {
         "commitMessageTopic": "{{{groupName}}} group"
-      },
-      "minimumGroupSize": 2
+      }
     },
     {
       // The k8s plugin speaks the runner's plugin protocol; bump both together.

@@ -22,6 +22,18 @@ spec:
         - ports:
             - protocol: TCP
               port: "10443"
+    # Attic redirects downloads to its bucket on RGW. Only this name: envoy-internal also
+    # serves every LAN app.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "10443"
+          serverNames:
+            - rgw.s3.vzkn.eu
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:

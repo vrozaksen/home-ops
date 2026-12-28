@@ -1,0 +1,92 @@
+---
+# Plans every Terraform module after the comment /plan. The plan runs code of the pull request
+# with the credentials of tofu-controller, so only the owner can start it, not a bot in OWNERS.
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: tofu-plan
+  annotations:
+    pipelinesascode.tekton.dev/on-comment: "^/plan\\s*$"
+    pipelinesascode.tekton.dev/max-keep-runs: "5"
+spec:
+  timeouts:
+    pipeline: 20m
+  taskRunTemplate:
+    podTemplate:
+      securityContext:
+        fsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+  params:
+    - name: url
+      value: "{{ repo_url }}"
+    - name: revision
+      value: "{{ revision }}"
+    - name: sender
+      value: "{{ sender }}"
+  pipelineSpec:
+    params:
+      - name: url
+      - name: revision
+      - name: sender
+    tasks:
+      - name: plan
+        when:
+          - input: $(params.sender)
+            operator: in
+            values:
+              - vrozaksen
+        params:
+          - name: url
+            value: $(params.url)
+          - name: revision
+            value: $(params.revision)
+        taskSpec:
+          params:
+            - name: url
+            - name: revision
+          volumes:
+            - name: work
+              emptyDir: {}
+          steps:
+            - name: plan
+              # The image tofu-controller runs, so both use the same OpenTofu.
+              image: ghcr.io/flux-iac/tf-runner:v0.16.0-rc.8@sha256:f6cbbb584b5f2aa118e2e33b29642622f49cfcb392dc3c4ef995b91e79554199
+              volumeMounts:
+                - name: work
+                  mountPath: /work
+              env:
+                - name: URL
+                  value: $(params.url)
+                - name: REVISION
+                  value: $(params.revision)
+                - name: HOME
+                  value: /work
+              envFrom:
+                - secretRef:
+                    name: tofu-plan
+              computeResources:
+                requests:
+                  cpu: 500m
+                  memory: 512Mi
+                limits:
+                  memory: 2Gi
+              script: |-
+                #!/bin/sh
+                set -eu
+                git clone --quiet "$URL" /work/src
+                cd /work/src
+                git checkout --quiet "$REVISION"
+                failed=
+                for backend in terraform/*/backend.tf; do
+                  dir=${backend%/*}
+                  echo "=== $dir"
+                  tofu -chdir="$dir" fmt -check &&
+                    tofu -chdir="$dir" init -input=false -no-color >/dev/null &&
+                    tofu -chdir="$dir" plan -input=false -lock=false -no-color -concise ||
+                    failed="$failed $dir"
+                done
+                [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }

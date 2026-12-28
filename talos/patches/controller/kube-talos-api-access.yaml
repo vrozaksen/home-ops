@@ -1,6 +1,6 @@
 ---
 # os:admin -- tuppr (system-upgrade): Upgrade/Install are Admin-only.
-# os:operator -- home-ops-runner: only needs ImagePull, which accepts Admin or
+# os:operator -- home-ops-runner and ci-home-ops (image-pull): only need ImagePull, which accepts Admin or
 # Operator. Operator cannot read Kubeconfig, mint client certs, or read file
 # contents, so a compromised CI job cannot take over.
 apiVersion: v1alpha1
@@ -10,4 +10,5 @@ allowedRoles:
   - "os:operator"
 allowedKubernetesNamespaces:
   - "actions-runner-system"
+  - "ci-home-ops"
   - "system-upgrade"

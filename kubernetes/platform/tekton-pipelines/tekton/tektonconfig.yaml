@@ -228,11 +228,12 @@ spec:
                   - name: tekton-dashboard
                     resources: *small
 
-  # Results keeps the history, so the cluster only holds the last two days.
+  # Results keeps the history and logs. A finished pod holds its disk until it is deleted,
+  # about 60 GB for a desktop host build, so runs go after 6 hours.
   pruner:
     disabled: false
-    schedule: "0 3 * * *"
-    keep-since: 2880
+    schedule: "0 * * * *"
+    keep-since: 360
     resources:
       - pipelinerun
       - taskrun

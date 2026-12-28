@@ -71,6 +71,9 @@ spec:
               # LiteLLMVirtualKey (litellmvirtualkey.yaml)
               REPORT_AGENT_URL: http://litellm.ai.svc.cluster.local:4000/v1
               REPORT_AGENT_MODEL: claude-haiku
+              # Translate button (translate.rs): the same LiteLLM key and model
+              TRANSLATE_LLM_URL: http://litellm.ai.svc.cluster.local:4000/v1
+              TRANSLATE_LLM_MODEL: claude-haiku
               # Daily live snapshot to MLflow (live_snapshot.rs): Basic auth user of
               # mlflow-api.vzkn.eu; URI and password come from the secret (off without
               # MLFLOW_LIVE_PASSWORD in Infisical /ember-dominion)
@@ -82,6 +85,11 @@ spec:
               XSOLLA_MERCHANT_ID: "957584"
               XSOLLA_SANDBOX: "true"
               REPORT_AGENT_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: litellm-key-ember-dominion
+                    key: api-key
+              TRANSLATE_LLM_KEY:
                 valueFrom:
                   secretKeyRef:
                     name: litellm-key-ember-dominion

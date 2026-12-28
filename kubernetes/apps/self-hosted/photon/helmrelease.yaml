@@ -21,7 +21,6 @@ spec:
               repository: ghcr.io/rtuszik/photon-docker
               tag: 2.5.0@sha256:c5babeb0ac396b485822036cf3c69e54fb6c79d699328a4e042e11bbd6f73f1a
             env:
-              TZ: Europe/Warsaw
               # Poland has no prebuilt DB index -- only 16 regions do, and it is
               # not among them -- so the index is built in-container from the
               # JSONL dump. This mode is flagged experimental upstream.

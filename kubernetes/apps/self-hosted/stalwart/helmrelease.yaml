@@ -22,7 +22,6 @@ spec:
               repository: docker.io/stalwartlabs/stalwart
               tag: v1.1.1@sha256:5ebdf474b237161742fe4309396af4ae8797c938e8e6eb7e2d4837332c4f9851
             env:
-              TZ: Europe/Warsaw
               STALWART_PUBLIC_URL: https://stalwart.vzkn.eu
               STALWART_RECOVERY_ADMIN:
                 valueFrom:

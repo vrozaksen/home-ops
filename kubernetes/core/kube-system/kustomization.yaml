@@ -9,6 +9,7 @@ resources:
   - ./namespace.yaml
   - ./cilium/ks.yaml
   - ./coredns/ks.yaml
+  - ./default-timezone/ks.yaml
   - ./metrics-server/ks.yaml
   - ./descheduler/ks.yaml
   - ./generic-device-plugin/ks.yaml

@@ -7,7 +7,7 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
-  description: Checks a flake and/or builds one of its outputs and pushes it to the Attic cache.
+  description: Checks a flake and/or builds one of its outputs, optionally pushing it to the Attic cache.
   params:
     - name: url
       description: Repository to clone
@@ -17,15 +17,18 @@ spec:
       description: Run `nix flake check` first
       default: "false"
     - name: attr
-      description: Flake output to build and push, empty builds nothing
+      description: Flake output to build, empty builds nothing
       default: ""
     - name: max-closure-gib
       description: Fail when the closure is larger, 0 is no limit
       default: "0"
+    - name: cache-secret
+      description: Attic credentials; attic-pull only reads, attic-push also uploads the result
+      default: attic-pull
   volumes:
     - name: attic
       secret:
-        secretName: attic-push
+        secretName: $(params.cache-secret)
         # Root only. Builds run as the nixbld users, so a derivation cannot read the token.
         defaultMode: 0400
         optional: true
@@ -102,6 +105,7 @@ spec:
           exit 1
         fi
 
+        # Only attic-push carries a token.
         if [ -s /attic/token ]; then
           nix build "github:NixOS/nixpkgs/$NIXPKGS_REV#attic-client" --out-link /tmp/attic
           /tmp/attic/bin/attic login ci https://cache.vzkn.eu "$(cat /attic/token)"

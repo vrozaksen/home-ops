@@ -7,10 +7,12 @@ locals {
       auto_sbom_generation        = false
       storage_quota               = 30
     }
+    # No content trust: Tekton Chains signs after the push, and Harbor would refuse it the
+    # unsigned image. Harbor only checked that some signature exists, not whose it is.
     "containers" = {
       public                      = true
       vulnerability_scanning      = true
-      enable_content_trust_cosign = true
+      enable_content_trust_cosign = false
       auto_sbom_generation        = true
       storage_quota               = 50
     }

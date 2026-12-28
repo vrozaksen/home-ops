@@ -44,26 +44,26 @@ locals {
   # URL pattern: registry.vzkn.eu/proxy-<name>/<original-path>
   proxy_registries = {
     # ── Common ────────────────────────────────────────────────────────
-    "dockerhub"  = { endpoint_url = "https://hub.docker.com",      provider_name = "docker-hub" }
-    "ghcr"       = { endpoint_url = "https://ghcr.io",             provider_name = "github" }
-    "quay"       = { endpoint_url = "https://quay.io",             provider_name = "docker-registry" }
-    "gcr"        = { endpoint_url = "https://gcr.io",              provider_name = "docker-registry" }
-    "mirror-gcr" = { endpoint_url = "https://mirror.gcr.io",       provider_name = "docker-registry" }  # Trivy / CoreDNS / Envoy live here
-    "k8s"        = { endpoint_url = "https://registry.k8s.io",     provider_name = "docker-registry" }
-    "ecr-public" = { endpoint_url = "https://public.ecr.aws",      provider_name = "docker-registry" }
-    "mcr"        = { endpoint_url = "https://mcr.microsoft.com",   provider_name = "docker-registry" }
-    "nvcr"       = { endpoint_url = "https://nvcr.io",             provider_name = "docker-registry" }
-    "cgr"        = { endpoint_url = "https://cgr.dev",             provider_name = "docker-registry" }
+    "dockerhub"  = { endpoint_url = "https://hub.docker.com", provider_name = "docker-hub" }
+    "ghcr"       = { endpoint_url = "https://ghcr.io", provider_name = "github" }
+    "quay"       = { endpoint_url = "https://quay.io", provider_name = "docker-registry" }
+    "gcr"        = { endpoint_url = "https://gcr.io", provider_name = "docker-registry" }
+    "mirror-gcr" = { endpoint_url = "https://mirror.gcr.io", provider_name = "docker-registry" } # Trivy / CoreDNS / Envoy live here
+    "k8s"        = { endpoint_url = "https://registry.k8s.io", provider_name = "docker-registry" }
+    "ecr-public" = { endpoint_url = "https://public.ecr.aws", provider_name = "docker-registry" }
+    "mcr"        = { endpoint_url = "https://mcr.microsoft.com", provider_name = "docker-registry" }
+    "nvcr"       = { endpoint_url = "https://nvcr.io", provider_name = "docker-registry" }
+    "cgr"        = { endpoint_url = "https://cgr.dev", provider_name = "docker-registry" }
 
     # ── Forgejo / dev / VCS-hosted images ─────────────────────────────
-    "forgejo"    = { endpoint_url = "https://code.forgejo.org",    provider_name = "docker-registry" }  # forgejo server image
-    "codeberg"   = { endpoint_url = "https://codeberg.org",        provider_name = "docker-registry" }  # towonel-agent
-    "eleboucher" = { endpoint_url = "https://git.erwanleboucher.dev", provider_name = "docker-registry" }  # 3rd-party forgejo-runner-k8s-plugin
+    "forgejo"    = { endpoint_url = "https://code.forgejo.org", provider_name = "docker-registry" }       # forgejo server image
+    "codeberg"   = { endpoint_url = "https://codeberg.org", provider_name = "docker-registry" }           # towonel-agent
+    "eleboucher" = { endpoint_url = "https://git.erwanleboucher.dev", provider_name = "docker-registry" } # 3rd-party forgejo-runner-k8s-plugin
 
     # ── App-specific upstreams ────────────────────────────────────────
-    "fluentbit"  = { endpoint_url = "https://cr.fluentbit.io",     provider_name = "docker-registry" }  # fluent-bit official
-    "redhat"     = { endpoint_url = "https://registry.access.redhat.com", provider_name = "docker-registry" }  # UBI minimal base
-    "gsoci"      = { endpoint_url = "https://gsoci.azurecr.io",    provider_name = "docker-registry" }  # giantswarm/silence-operator
+    "fluentbit" = { endpoint_url = "https://cr.fluentbit.io", provider_name = "docker-registry" }            # fluent-bit official
+    "redhat"    = { endpoint_url = "https://registry.access.redhat.com", provider_name = "docker-registry" } # UBI minimal base
+    "gsoci"     = { endpoint_url = "https://gsoci.azurecr.io", provider_name = "docker-registry" }           # giantswarm/silence-operator
   }
 }
 

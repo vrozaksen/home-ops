@@ -60,9 +60,9 @@ spec:
         - name: MAX_CLOSURE_GIB
           value: $(params.max-closure-gib)
         # The attic client handles the push token, so it comes from a fixed commit.
-        # renovate: datasource=git-refs depName=https://github.com/NixOS/nixpkgs branch=nixos-26.05
+        # renovate: datasource=git-refs depName=https://github.com/NixOS/nixpkgs branch=v208
         - name: NIXPKGS_REV
-          value: 505a3d0ea1cff0c36bfe65abd7497257969d9071
+          value: 7d3fad345602686eef54ad28e6c3aa7f121eb621
         # The Nix sandbox needs a privileged pod; the pod itself is the isolation here.
         # http2 is off because gitlab.gnome.org drops long HTTP/2 streams.
         - name: NIX_CONFIG

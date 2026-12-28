@@ -17,3 +17,25 @@ spec:
     - backendRefs:
         - name: tekton-dashboard
           port: 9097
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/gateway.networking.k8s.io/httproute_v1.json
+# Webhook of the GitHub App. Only "/": /incoming starts runs and stays in the cluster.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: pipelines-as-code
+spec:
+  hostnames:
+    - tekton-webhook.vzkn.eu
+  parentRefs:
+    - name: envoy-external
+      namespace: network
+  rules:
+    - backendRefs:
+        - name: pipelines-as-code-controller
+          port: 8080
+      matches:
+        - method: POST
+          path:
+            type: Exact
+            value: /

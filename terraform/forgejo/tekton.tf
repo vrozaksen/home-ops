@@ -7,7 +7,7 @@ data "infisical_secrets" "tekton" {
   env_slug     = "prod"
   workspace_id = var.infisical_workspace_id
   folder_path  = "/kubernetes/development/tekton"
-  # expected keys: FORGEJO_TOKEN (read by the cluster only), WEBHOOK_SECRET
+  # used here: WEBHOOK_SECRET; the other keys are for the cluster
 }
 
 locals {

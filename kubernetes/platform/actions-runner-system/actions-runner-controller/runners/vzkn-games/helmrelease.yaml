@@ -112,7 +112,9 @@ spec:
             resources:
               requests:
                 cpu: 500m
-                memory: 1Gi
+                # One rustc takes 4-4.5Gi. With 1Gi three jobs fit on alne and took the node,
+                # its OSD and Forgejo down (28.12)
+                memory: 5Gi
               limits:
                 cpu: "3"
                 memory: 8Gi

@@ -16,3 +16,11 @@ spec:
     webhook_secret:
       name: forgejo-pac
       key: webhook.secret
+  settings:
+    # Organization team that may start CI. Without it PaC asks for the author's
+    # permissions, which only a repository admin may read.
+    policy:
+      ok_to_test:
+        - ci
+      pull_request:
+        - ci

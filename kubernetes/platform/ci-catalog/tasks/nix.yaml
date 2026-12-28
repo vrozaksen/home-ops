@@ -1,0 +1,109 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/tekton.dev/task_v1.json
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: nix
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  description: Checks a flake and/or builds one of its outputs and pushes it to the Attic cache.
+  params:
+    - name: url
+      description: Repository to clone
+    - name: revision
+      description: Commit to check out
+    - name: check
+      description: Run `nix flake check` first
+      default: "false"
+    - name: attr
+      description: Flake output to build and push, empty builds nothing
+      default: ""
+    - name: max-closure-gib
+      description: Fail when the closure is larger, 0 is no limit
+      default: "0"
+  volumes:
+    - name: attic
+      secret:
+        secretName: attic-push
+        # Root only. Builds run as the nixbld users, so a derivation cannot read the token.
+        defaultMode: 0400
+        optional: true
+  steps:
+    # One step: the containers of a pod do not share /nix/store.
+    - name: nix
+      image: docker.io/nixos/nix:2.36.1@sha256:c6d705b3a31501522d4492c4c136d785618a593ea0f30a6be1cbf3e5d8e0fc90
+      workingDir: /tmp
+      computeResources:
+        requests:
+          cpu: "1"
+          memory: 6Gi  # evaluating a desktop host takes 5.5-6.5Gi
+          ephemeral-storage: 80Gi  # the ragnarok closure alone is 58 GiB
+        limits:
+          memory: 12Gi
+      volumeMounts:
+        - name: attic
+          mountPath: /attic
+          readOnly: true
+      env:
+        - name: URL
+          value: $(params.url)
+        - name: REVISION
+          value: $(params.revision)
+        - name: CHECK
+          value: $(params.check)
+        - name: ATTR
+          value: $(params.attr)
+        - name: MAX_CLOSURE_GIB
+          value: $(params.max-closure-gib)
+        # The attic client handles the push token, so it comes from a fixed commit.
+        # renovate: datasource=git-refs depName=https://github.com/NixOS/nixpkgs branch=nixos-26.05
+        - name: NIXPKGS_REV
+          value: 505a3d0ea1cff0c36bfe65abd7497257969d9071
+        # The Nix sandbox needs a privileged pod; the pod itself is the isolation here.
+        # http2 is off because gitlab.gnome.org drops long HTTP/2 streams.
+        - name: NIX_CONFIG
+          value: |
+            experimental-features = nix-command flakes
+            sandbox = false
+            http2 = false
+            download-attempts = 10
+            connect-timeout = 60
+            extra-substituters = https://cache.vzkn.eu/main
+            extra-trusted-public-keys = main:CVEfgnUrk6FKdtJF2/L0qGjULhWzzXUOSODX43ePUjY=
+            netrc-file = /attic/netrc
+      script: |-
+        #!/usr/bin/env bash
+        set -euo pipefail
+        retry() {
+          for attempt in 1 2 3; do
+            "$@" && return 0
+            echo "attempt $attempt of 3 failed: $*" >&2
+            [ "$attempt" = 3 ] || sleep 30
+          done
+          return 1
+        }
+
+        git clone --quiet "$URL" source
+        cd source
+        git checkout --quiet "$REVISION"
+
+        if [ "$CHECK" = true ]; then
+          retry nix flake check --print-build-logs
+        fi
+        [ -n "$ATTR" ] || exit 0
+
+        retry nix build ".#$ATTR" --print-build-logs --out-link result
+
+        read -r _ bytes < <(nix path-info --closure-size ./result)
+        echo "closure: $((bytes / 1024 / 1024)) MiB"
+        if [ "$MAX_CLOSURE_GIB" != 0 ] && [ "$bytes" -gt $((MAX_CLOSURE_GIB * 1024 * 1024 * 1024)) ]; then
+          echo "closure is larger than $MAX_CLOSURE_GIB GiB" >&2
+          exit 1
+        fi
+
+        if [ -s /attic/token ]; then
+          nix build "github:NixOS/nixpkgs/$NIXPKGS_REV#attic-client" --out-link /tmp/attic
+          /tmp/attic/bin/attic login ci https://cache.vzkn.eu "$(cat /attic/token)"
+          retry /tmp/attic/bin/attic push ci:main ./result
+        fi

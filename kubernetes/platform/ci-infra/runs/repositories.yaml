@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/pipelinesascode.tekton.dev/repository_v1alpha1.json
+# One entry per repository; the webhook and the bot's access are in terraform/forgejo/tekton.tf.
+apiVersion: pipelinesascode.tekton.dev/v1alpha1
+kind: Repository
+metadata:
+  name: nix-config
+spec:
+  url: https://git.vzkn.eu/vrozaksen/nix-config
+  git_provider:
+    type: forgejo
+    url: https://git.vzkn.eu
+    secret:
+      name: forgejo-pac
+      key: provider.token
+    webhook_secret:
+      name: forgejo-pac
+      key: webhook.secret

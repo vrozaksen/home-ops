@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cilium.io/ciliumnetworkpolicy_v2.json
+# CI runs code from pull requests: internet and our public services, nothing else in the
+# cluster or the LAN. DNS comes from allow-dns-egress.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ci
+spec:
+  endpointSelector: {}
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  egress:
+    # git, cache and registry.vzkn.eu resolve to envoy-external; with socket-LB the policy
+    # sees the Envoy pod, not an IP.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "10443"
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "443"
+            - protocol: TCP
+              port: "80"

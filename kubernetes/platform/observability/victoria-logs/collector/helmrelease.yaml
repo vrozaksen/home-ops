@@ -29,6 +29,9 @@ spec:
       - key: node-role.kubernetes.io/control-plane
         operator: Exists
         effect: NoSchedule
+      - key: ci
+        operator: Exists
+        effect: NoSchedule
     global:
       image:
         registry: quay.io

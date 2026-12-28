@@ -33,6 +33,15 @@ spec:
       enabled: true
       kind: modern_ebpf
 
+    # Replaces the chart's list, so the control-plane entry is repeated.
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      - key: ci
+        operator: Exists
+        effect: NoSchedule
+
     collectors:
       enabled: true
       docker:

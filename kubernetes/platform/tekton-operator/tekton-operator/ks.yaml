@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: tekton-operator
+spec:
+  interval: 1h
+  path: ./kubernetes/platform/tekton-operator/tekton-operator
+  prune: true
+  sourceRef:
+    kind: OCIRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: tekton-operator
+  # tekton needs the operator CRDs and webhook up before its TektonConfig applies.
+  wait: true

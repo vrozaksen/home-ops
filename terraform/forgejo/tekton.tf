@@ -1,6 +1,8 @@
 # ─── Tekton (Pipelines as Code) ──
 # The bot `tekton`, its token and the webhook secret are created once by hand:
-# Forgejo does not let a token create tokens.
+# Forgejo does not let a token create tokens. The token needs write:repository,
+# write:issue and read:organization. Also by hand: the team `ci` of Omnichassis,
+# because the token of this module may not write to organizations.
 data "infisical_secrets" "tekton" {
   env_slug     = "prod"
   workspace_id = var.infisical_workspace_id

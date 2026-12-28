@@ -76,6 +76,12 @@
       "description": "Flux image automation bumps ember-dominion (kubernetes/apps/games/ember-dominion/imageautomation.yaml); Renovate would race it with PRs",
       "matchPackageNames": ["ghcr.io/vzkn-games/ember-dominion-server"],
       "enabled": false
+    },
+    {
+      "description": "Factorio stays on 2.0: a 2.1 save does not load in 2.0 and mods need 2.1 releases",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["registry.vzkn.eu/containers/factorio"],
+      "allowedVersions": "/^2\\.0\\./"
     }
   ]
 }

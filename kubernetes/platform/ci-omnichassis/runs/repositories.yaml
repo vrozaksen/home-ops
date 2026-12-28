@@ -44,6 +44,7 @@ spec:
       name: forgejo-pac
       key: webhook.secret
   settings:
+    pipelinerun_provenance: default_branch
     policy:
       ok_to_test:
         - ci

@@ -12,6 +12,15 @@ spec:
     ingress: true
     egress: true
   egress:
+    # The image builder.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ci-buildkit
+            app.kubernetes.io/name: buildkit
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "1234"
     # sccache bucket. Only this name: envoy-internal also serves every LAN app.
     - toEndpoints:
         - matchLabels:

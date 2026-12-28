@@ -61,6 +61,7 @@ spec:
       # Only this step sees the token, not the code of the repository.
       workspaces:
         - name: basic-auth
+          mountPath: /workspace/basic-auth
       env:
         - name: GIT_AUTH
           value: $(workspaces.basic-auth.path)
@@ -101,6 +102,7 @@ spec:
       # Only this step sees the push token, not the code of the repository.
       workspaces:
         - name: registry-auth
+          mountPath: /workspace/registry-auth
       env:
         - name: AUTH
           value: $(workspaces.registry-auth.path)

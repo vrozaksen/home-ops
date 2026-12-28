@@ -6,6 +6,8 @@ metadata:
   name: ci-vzkn-games
 spec:
   dependsOn:
+    - name: buildkit-ca
+      namespace: ci-buildkit
     - name: ci-catalog
       namespace: ci-catalog
   interval: 1h

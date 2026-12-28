@@ -34,6 +34,7 @@ spec:
       # Only this step sees the token, not the code of the repository.
       workspaces:
         - name: basic-auth
+          mountPath: /workspace/basic-auth
       env:
         - name: GIT_AUTH
           value: $(workspaces.basic-auth.path)

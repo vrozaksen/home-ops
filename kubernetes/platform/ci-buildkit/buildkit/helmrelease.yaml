@@ -80,7 +80,7 @@ spec:
                   timeoutSeconds: 30
             resources:
               requests:
-                cpu: 200m
+                cpu: "1"  # the same share as a CI task, or those starve it on a busy node
                 memory: 2Gi
               limits:
                 memory: 8Gi

@@ -116,6 +116,12 @@ spec:
           value: $(params.file)
         - name: PLATFORMS
           value: $(params.platforms)
+        # Builds share cache mounts by name. A pull request must not fill those of a release,
+        # nor one namespace those of another.
+        - name: CACHE_NS
+          value: $(context.taskRun.namespace)
+        - name: TAGS
+          value: $(params.tags)
       args:
         - $(params.build-args[*])
       script: |
@@ -136,6 +142,7 @@ spec:
           --opt "label:org.opencontainers.image.revision=$REVISION" \
           --opt "label:org.opencontainers.image.created=$(cat created)" \
           "$@" \
+          --opt "build-arg:BUILDKIT_CACHE_MOUNT_NS=$CACHE_NS-${TAGS:+release}" \
           --output type=oci,tar=false,dest=/out/image,rewrite-timestamp=true
         # The layout holds one entry: the image, or the index of all platforms.
         sed -E 's/.*"manifests":\[\{[^]]*"digest":"(sha256:[0-9a-f]{64})".*/\1/' image/index.json | tee digest
@@ -167,6 +174,10 @@ spec:
       volumeMounts:
         - name: source
           mountPath: /source
+          readOnly: true
+        # Read only, so the scanner cannot change what gets published.
+        - name: out
+          mountPath: /out
           readOnly: true
       # Lists everything serious, but fails only on critical vulnerabilities that already have
       # a fix. Exceptions go to .trivyignore.yaml of the repository, with a reason and an end date.

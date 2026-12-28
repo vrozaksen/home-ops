@@ -528,3 +528,26 @@ data:
           "k8s": { "imageUrl": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/romm.svg" }
         }
       } } }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kanidm-provision-oauth2-tekton-pipelines
+  labels:
+    kanidm_config: "1"
+  annotations:
+    reloader.stakater.com/match: "true"
+data:
+  targetNamespace: tekton-pipelines
+  oauth2.json: |-
+    {
+      "groups": {}, "persons": {}, "systems": { "oauth2": {
+        "tekton": {
+          "present": true, "displayName": "Tekton",
+          "originUrl": "https://tekton.vzkn.eu/oauth2/callback",
+          "originLanding": "https://tekton.vzkn.eu/",
+          "scopeMaps": { "admins": ["openid", "email", "profile"] },
+          "allowInsecureClientDisablePkce": true,
+          "k8s": {}
+        }
+      } } }

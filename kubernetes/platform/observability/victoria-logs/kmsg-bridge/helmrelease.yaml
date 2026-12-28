@@ -27,6 +27,9 @@ spec:
         - key: node-role.kubernetes.io/control-plane
           operator: Exists
           effect: NoSchedule
+        - key: ci
+          operator: Exists
+          effect: NoSchedule
     controllers:
       kmsg-bridge:
         type: daemonset

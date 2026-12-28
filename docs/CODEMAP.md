@@ -93,18 +93,20 @@ Gate: `oidc`/`jwt`/`api-key`/`authz` = Envoy SecurityPolicy, `kanidm` = app's ow
 | platform/security | kanidm | `kubernetes/platform/security/kanidm` | idm.vzkn.eu (ext) | kanidm | kopiur | infisical-operator, kopiur, rook-ceph-cluster |
 | platform/security | kanidm-rbac | `kubernetes/platform/security/kanidm` | - | - | - | - |
 | platform/security | trivy-operator | `kubernetes/platform/security/trivy-operator` | - | - | - | - |
+| platform/tekton-operator | tekton-operator | `kubernetes/platform/tekton-operator/tekton-operator` | - | - | - | - |
+| platform/tekton-pipelines | tekton | `kubernetes/platform/tekton-pipelines/tekton` | tekton.vzkn.eu (int) | kanidm, oidc | cnpg/initdb | kanidm, plugin-barman-cloud, tekton-operator |
 | apps/ai | comfyui | `kubernetes/apps/ai/comfyui` | comfy.vzkn.eu (int) | kanidm, oidc | - | kanidm |
 | apps/ai | headroom | `kubernetes/apps/ai/headroom` | headroom.vzkn.eu (int) | kanidm, oidc | - | - |
 | apps/ai | litellm | `kubernetes/apps/ai/litellm` | - | kanidm | cnpg/restore, dragonfly | dragonfly-operator, headroom, infisical-operator, kanidm, litellm-operator, plugin-barman-cloud, rook-ceph-cluster, text-embeddings-inference |
 | apps/ai | litellm-operator | `kubernetes/apps/ai/litellm-operator` | - | - | - | - |
 | apps/ai | mcp-caldav | `kubernetes/apps/ai/toolhive/mcp-servers/caldav` | - | - | - | stalwart, toolhive-config |
 | apps/ai | memini | `kubernetes/apps/ai/memini` | memini.vzkn.eu (int) | - | kopiur | infisical-operator, kopiur, rook-ceph-cluster, text-embeddings-inference |
-| apps/ai | mlflow | `kubernetes/apps/ai/mlflow` | mlflow-api.vzkn.eu (int), mlflow.vzkn.eu (int) | basicAuth, kanidm, oidc | cnpg/initdb | litellm |
+| apps/ai | mlflow | `kubernetes/apps/ai/mlflow` | mlflow-api.vzkn.eu (int), mlflow.vzkn.eu (int) | basicAuth, kanidm, oidc | cnpg/restore | litellm |
 | apps/ai | multica | `kubernetes/apps/ai/multica` | multica-api.vzkn.eu (int), multica-plugins.vzkn.eu (ext), multica.vzkn.eu (ext) | kanidm | cnpg/restore, dragonfly | dragonfly-operator, infisical-operator, plugin-barman-cloud, rook-ceph-cluster |
 | apps/ai | multica-agent | `kubernetes/apps/ai/multica-agent` | - | - | kopiur | kopiur, multica |
 | apps/ai | open-webui | `kubernetes/apps/ai/open-webui` | chat.vzkn.eu (ext) | kanidm | kopiur | kanidm, litellm |
 | apps/ai | text-embeddings-inference | `kubernetes/apps/ai/text-embeddings-inference` | - | - | - | - |
-| apps/ai | toolhive-config | `kubernetes/apps/ai/toolhive` | mcp.vzkn.eu (ext) | authz, jwt | - | dragonfly-operator, infisical-operator, kanidm, litellm, toolhive-operator |
+| apps/ai | toolhive-config | `kubernetes/apps/ai/toolhive` | mcp.vzkn.eu (ext) | authz | - | dragonfly-operator, infisical-operator, kanidm, litellm, toolhive-operator |
 | apps/ai | toolhive-operator | `kubernetes/apps/ai/toolhive` | - | - | - | toolhive-operator-crds |
 | apps/ai | toolhive-operator-crds | `kubernetes/apps/ai/toolhive` | - | - | - | - |
 | apps/communication | mumble | `kubernetes/apps/communication/mumble` | - | - | kopiur | kopiur, rook-ceph-cluster |
@@ -126,14 +128,16 @@ Gate: `oidc`/`jwt`/`api-key`/`authz` = Envoy SecurityPolicy, `kanidm` = app's ow
 | apps/downloads | sonarr | `kubernetes/apps/downloads/sonarr` | sonarr.vzkn.eu (int) | - | kopiur, zeroscaler | kopiur, postgres-arr, prometheus-adapter, rook-ceph-cluster |
 | apps/downloads | sonarr-anime | `kubernetes/apps/downloads/sonarr-anime` | sonarr-anime.vzkn.eu (int) | - | kopiur, zeroscaler | kopiur, postgres-arr, prometheus-adapter, rook-ceph-cluster |
 | apps/downloads | webhook | `kubernetes/apps/downloads/webhook` | webhook.vzkn.eu (int) | - | - | infisical-operator |
-| apps/games | ember-dominion | `kubernetes/apps/games/ember-dominion` | ember.vzkn.eu (ext), emberdominion.eu (ext), www.emberdominion.eu (ext) | jwt, kanidm, oidc | cnpg/initdb | kanidm, plugin-barman-cloud |
+| apps/games | ember-dominion | `kubernetes/apps/games/ember-dominion` | ember.vzkn.eu (ext), ember.vzkn.eu (ext+ext), emberdominion.eu (ext), emberdominion.eu (ext+ext), www.emberdominion.eu (ext) | jwt, kanidm, oidc | cnpg/restore | kanidm, litellm-operator, plugin-barman-cloud |
+| apps/games | ember-dominion-restore-test | `kubernetes/apps/games/ember-dominion-restore-test` | - | - | - | infisical-operator, plugin-barman-cloud |
 | apps/games | factorio | `kubernetes/apps/games/factorio` | factorio-files.vzkn.eu (int) | - | kopiur | infisical-operator, kopiur, rook-ceph-cluster |
 | apps/games | romm | `kubernetes/apps/games/romm` | romm.vzkn.eu (ext) | kanidm | cnpg/restore, dragonfly, kopiur | dragonfly-operator, kanidm, plugin-barman-cloud |
 | apps/games | terraria | `kubernetes/apps/games/terraria` | - | - | kopiur | infisical-operator, kopiur, rook-ceph-cluster |
+| apps/games | vzkn-console | `kubernetes/apps/games/vzkn-console` | gm.vzkn.eu (ext) | jwt, kanidm, oidc | - | kanidm |
 | apps/home-automation | esphome | `kubernetes/apps/home-automation/esphome` | esphome.vzkn.eu (int) | - | kopiur | kopiur |
 | apps/home-automation | fluidd | `kubernetes/apps/home-automation/fluidd` | q2.vzkn.eu (ext) | kanidm, oidc | - | kanidm |
 | apps/home-automation | home-assistant | `kubernetes/apps/home-automation/home-assistant` | hass-code.vzkn.eu (int), hass.vzkn.eu (ext), home-assistant.vzkn.eu (ext) | - | - | kopiur, mosquitto |
-| apps/home-automation | manyfold | `kubernetes/apps/home-automation/manyfold` | manyfold.vzkn.eu (ext) | kanidm | cnpg/initdb, dragonfly | dragonfly-operator, kanidm, plugin-barman-cloud |
+| apps/home-automation | manyfold | `kubernetes/apps/home-automation/manyfold` | manyfold.vzkn.eu (ext) | kanidm | cnpg/restore, dragonfly | dragonfly-operator, kanidm, plugin-barman-cloud |
 | apps/home-automation | mesh-bridge | `kubernetes/apps/home-automation/mesh-bridge` | - | - | - | mosquitto |
 | apps/home-automation | music-assistant | `kubernetes/apps/home-automation/music-assistant` | music-assistant.vzkn.eu (int) | - | kopiur | kopiur |
 | apps/home-automation | orcaslicer | `kubernetes/apps/home-automation/orcaslicer` | orcaslicer.vzkn.eu (ext) | kanidm, oidc | gpu, kopiur | kanidm, kopiur, rook-ceph-cluster |
@@ -173,7 +177,9 @@ Gate: `oidc`/`jwt`/`api-key`/`authz` = Envoy SecurityPolicy, `kanidm` = app's ow
 | dawarich.vzkn.eu | int | dawarich (self-hosted) |
 | echo.vzkn.eu | ext | echo (network) |
 | ember.vzkn.eu | ext | ember-dominion (games) |
+| ember.vzkn.eu | ext+ext | ember-dominion (games) |
 | emberdominion.eu | ext | ember-dominion (games) |
+| emberdominion.eu | ext+ext | ember-dominion (games) |
 | esphome.vzkn.eu | int | esphome (home-automation) |
 | factorio-files.vzkn.eu | int | factorio (games) |
 | flux-webhook.vzkn.eu | ext | flux-instance (flux-system) |
@@ -181,6 +187,7 @@ Gate: `oidc`/`jwt`/`api-key`/`authz` = Envoy SecurityPolicy, `kanidm` = app's ow
 | forgejo.vzkn.eu | ext | forgejo (development) |
 | gatus.vzkn.eu | ext | gatus (observability) |
 | git.vzkn.eu | ext | forgejo (development) |
+| gm.vzkn.eu | ext | vzkn-console (games) |
 | hass-code.vzkn.eu | int | home-assistant (home-automation) |
 | hass.vzkn.eu | ext | home-assistant (home-automation) |
 | headlamp.vzkn.eu | int | headlamp (flux-system) |
@@ -238,6 +245,7 @@ Gate: `oidc`/`jwt`/`api-key`/`authz` = Envoy SecurityPolicy, `kanidm` = app's ow
 | status.vzkn.eu | ext | gatus (observability) |
 | sure.vzkn.eu | int | sure (self-hosted) |
 | ta.vzkn.eu | int | tubearchivist (media) |
+| tekton.vzkn.eu | int | tekton (tekton-pipelines) |
 | tubearchivist.vzkn.eu | int | tubearchivist (media) |
 | vlogs.vzkn.eu | int | victoria-logs (observability) |
 | webhook.vzkn.eu | int | webhook (downloads) |
@@ -265,8 +273,9 @@ Infisical project `vzkn-eu-v2-zn`, env `prod`. Missing key renders `<no value>`.
 | ember-dominion-fcm | games | `/ember-dominion` | FCM_CREDENTIALS | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
 | ember-dominion-ghcr | games | `/ember-dominion` | GHCR_TOKEN | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
 | ember-dominion-git | games | `/ember-dominion` | HOMEOPS_GIT_TOKEN | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
-| ember-dominion-secret | games | `/ember-dominion` | ADMIN_SSO_SECRET, ANDROID_CERT_SHA256, DISCORD_FEEDBACK_WEBHOOK_URL, GOOGLE_CLIENT_IDS, INDEXNOW_KEY, MAIL_FROM, PLAY_GAMES_CLIENT_ID, PLAY_GAMES_CLIENT_SECRET, SENTRY_API_TOKEN, SENTRY_DSN, SMTP_URL, VAPID_PRIVATE_KEY, WORLD_SEED | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
+| ember-dominion-secret | games | `/ember-dominion` | ADMIN_SSO_SECRET, ANDROID_CERT_SHA256, BOT_API_TOKEN, BOT_CONSOLE_TOKEN, BOT_MUTE_TOKEN, GITHUB_API_TOKEN, GM_AGENT_READ_TOKEN, GOOGLE_CLIENT_IDS, GOOGLE_SERVICE_ACCOUNT_JSON, INDEXNOW_KEY, MAIL_FROM, MLFLOW_LIVE_PASSWORD, MULTICA_API_TOKEN, NET_HASH_SECRET, PLAY_GAMES_CLIENT_ID, PLAY_GAMES_CLIENT_SECRET, SENTRY_API_TOKEN, SENTRY_DSN, SMTP_URL, VAPID_PRIVATE_KEY, WORLD_SEED, XSOLLA_API_KEY, XSOLLA_MERCHANT_API_KEY, XSOLLA_WEBHOOK_SECRET | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
 | ember-dominion-sso | games | `/ember-dominion` | ADMIN_SSO_SECRET | `kubernetes/apps/games/ember-dominion/infisicalsecret.yaml` |
+| ember-restore-test-s3 | games | `/terraform/garage/buckets` | CNPG_RESTORE_TEST_ACCESS_KEY_ID, CNPG_RESTORE_TEST_SECRET_ACCESS_KEY | `kubernetes/apps/games/ember-dominion-restore-test/infisicalsecret.yaml` |
 | factorio-config | games | `/kubernetes/games/factorio` | SERVER_ADMINLIST, SERVER_SETTINGS | `kubernetes/apps/games/factorio/infisicalsecret.yaml` |
 | factorio-secret | games | `/kubernetes/games/factorio` | TOKEN, USERNAME | `kubernetes/apps/games/factorio/infisicalsecret.yaml` |
 | flux-oci-receiver-token | flux-system | `/kubernetes/flux-system/flux-instance` | FLUX_OCI_RECEIVER_TOKEN | `kubernetes/core/flux-system/flux-instance/app/infisicalsecret-oci.yaml` |
@@ -325,7 +334,8 @@ Infisical project `vzkn-eu-v2-zn`, env `prod`. Missing key renders `<no value>`.
 | recyclarr-config | downloads | `/kubernetes/downloads/recyclarr` | RECYCLARR_CONFIG | `kubernetes/apps/downloads/recyclarr/infisicalsecret.yaml` |
 | recyclarr-secret | downloads | `/kubernetes/downloads/recyclarr` | RADARR_ANIME_API_KEY, RADARR_API_KEY, SONARR_ANIME_API_KEY, SONARR_API_KEY | `kubernetes/apps/downloads/recyclarr/infisicalsecret.yaml` |
 | red-lavalink-secret | communication | `/kubernetes/communication/redbot` | DEEZER_MASTER_DECRYPTION_KEY, LAVALINK_SERVER_PASSWORD | `kubernetes/apps/communication/red-lavalink/infisicalsecret.yaml` |
-| redbot-secret | communication | `/kubernetes/communication/redbot` | DISCORD_TOKEN | `kubernetes/apps/communication/redbot/infisicalsecret.yaml` |
+| redbot-gamebridge | communication | `/ember-dominion` | BOT_API_TOKEN, BOT_CONSOLE_TOKEN, BOT_MUTE_TOKEN | `kubernetes/apps/communication/redbot/gamebridge-infisicalsecret.yaml` |
+| redbot-secret | communication | `/kubernetes/communication/redbot` | COGS_GITHUB_TOKEN, DISCORD_TOKEN | `kubernetes/apps/communication/redbot/infisicalsecret.yaml` |
 | renovate-forgejo-token | renovate | `/kubernetes/renovate/forgejo` | FORGEJO_PAT, GITHUB_COM_TOKEN | `kubernetes/platform/renovate/renovate-operator/jobs/infisicalsecret-forgejo.yaml` |
 | renovate-webhook-token | renovate | `/kubernetes/renovate/webhook` | WEBHOOK_TOKEN | `kubernetes/platform/renovate/renovate-operator/jobs/infisicalsecret-webhook.yaml` |
 | repo-killer-app-secret | renovate | `/github-actions/repo-killer` | BOT_APP_ID, BOT_APP_PRIVATE_KEY, BOT_INSTALL_ID, BOT_INSTALL_ID_VZKN_GAMES | `kubernetes/platform/renovate/renovate-operator/jobs/infisicalsecret.yaml` |
@@ -344,6 +354,7 @@ Infisical project `vzkn-eu-v2-zn`, env `prod`. Missing key renders `<no value>`.
 | stalwart-secret | self-hosted | `/kubernetes/self-hosted/stalwart` | STALWART_ADMIN_PASSWORD, STALWART_OWNER_APP_PASSWORD | `kubernetes/apps/self-hosted/stalwart/infisicalsecret.yaml` |
 | stunner-auth | network | `/kubernetes/network/stunner` | TURN_SECRET | `kubernetes/core/network/stunner/config/infisicalsecret.yaml` |
 | sure-secret | self-hosted | `/kubernetes/self-hosted/sure` | SECRET_KEY_BASE | `kubernetes/apps/self-hosted/sure/infisicalsecret.yaml` |
+| tekton-results-s3 | tekton-pipelines | `/terraform/garage/buckets` | TEKTON_RESULTS_ACCESS_KEY_ID, TEKTON_RESULTS_SECRET_ACCESS_KEY | `kubernetes/platform/tekton-pipelines/tekton/infisicalsecret.yaml` |
 | terraform-backend-secret | flux-system | `/kubernetes/flux-system/tofu-controller` | TERRAFORM_STATE_KEY_ID, TERRAFORM_STATE_SECRET_KEY | `kubernetes/core/flux-system/tofu-controller/controller/infisicalsecret.yaml` |
 | terraform-secret | flux-system | `/kubernetes/flux-system/tofu-controller` | INFISICAL_CLIENT_ID, INFISICAL_CLIENT_SECRET | `kubernetes/core/flux-system/tofu-controller/controller/infisicalsecret.yaml` |
 | terraria-secret | games | `/kubernetes/games/terraria` | SERVER_PASSWORD | `kubernetes/apps/games/terraria/infisicalsecret.yaml` |
@@ -384,7 +395,7 @@ OAuth2 clients (`k8s` = provisioner writes the client Secret into the namespace)
 | konflate | flux-system | yes | yes | users |
 | litellm | ai | yes | yes | admins |
 | manyfold | home-automation | yes | yes | makers, users |
-| mcp-gateway | ai | yes | yes | mcp_web |
+| mcp-gateway | ai | yes | yes | mcp_web, users |
 | memos | self-hosted | yes | yes | users |
 | mlflow | ai | yes | yes | admins |
 | multica | ai | yes | yes | admins |
@@ -399,8 +410,10 @@ OAuth2 clients (`k8s` = provisioner writes the client Secret into the namespace)
 | silo | - | yes | - | users |
 | stalwart | self-hosted | yes | yes | users |
 | sure | self-hosted | yes | yes | users |
+| tekton | tekton-pipelines | yes | yes | admins |
 | tubearchivist | media | yes | yes | users |
 | unraid | - | yes | - | admins |
+| vzkn-console | games | yes | yes | admins |
 
 Groups: admins, engineering-engineer, engineering-owner, engineering-viewer, ff, fleet-owner, fleet-technician, fleet-viewer, household, makers, mcp_web, omnichassis, pending, users.
 
@@ -420,15 +433,18 @@ Groups: admins, engineering-engineer, engineering-owner, engineering-viewer, ff,
 | research | openai/qwen3.8-27b (1), anthropic/claude-haiku-4-5 (2) |
 | writer | openai/qwen3.8-27b (1), anthropic/claude-haiku-4-5 (2) |
 
-Virtual keys: memini-llm → assistant, claude-haiku; mlflow → assistant, claude-haiku, embed; open-webui → assistant, claude-haiku, claude-sonnet, code-pool, embed, local-pool, research, writer; rxresume → writer; silo → embed, groq/*; sure → local-pool.
+Virtual keys: ember-dominion → claude-haiku; ember-dominion-translate → claude-haiku; memini-llm → assistant, claude-haiku; mlflow → assistant, claude-haiku, embed; open-webui → assistant, claude-haiku, claude-sonnet, code-pool, embed, local-pool, research, writer; rxresume → writer; silo → embed, groq/*; sure → local-pool.
 
 ## 6. Network policies (ingress allow-lists; egress open via `allow-cluster-egress` unless opted out)
 
 | ns | policy | selects | ingress from → ports | egress | file |
 |---|---|---|---|---|---|
-| ai | default-deny-ingress | all | same-ns; entity:host, entity:kube-apiserver, entity:remote-node; ns:network[envoy-internal] :4000,4483,5000,8080,8081,8787; ns:network[envoy-external] :3000,8080; ns:observability[prometheus] :4000,4483,8787,9090,9187,9999; ns:self-hosted :4000; ns:database :8000 | - | `kubernetes/apps/ai/ingress-policy.yaml` |
+| ai | default-deny-ingress | all | same-ns; entity:host, entity:kube-apiserver, entity:remote-node; ns:network[envoy-internal] :4000,4483,5000,8080,8081,8787; ns:network[envoy-external] :3000,8080; ns:observability[prometheus] :4000,4483,8787,9090,9187,9999; ns:self-hosted :4000; ns:games[ember-dominion] :4000; ns:database :8000 | - | `kubernetes/apps/ai/ingress-policy.yaml` |
+| ai | litellm-vzkn-games-runners | litellm | ns:actions-runner-system[vzkn-games] :4000 | - | `kubernetes/apps/ai/litellm/ciliumnetworkpolicy.yaml` |
 | ai | mcp-gateway-external | app.kubernetes.io/instance=mcp-gateway | ns:network[envoy-external] :4483 | - | `kubernetes/apps/ai/toolhive/config/ciliumnetworkpolicy.yaml` |
 | ai | vmcp-dragonfly-access | dragonfly | selector :6379; ns:database, selector :9999 | - | `kubernetes/apps/ai/toolhive/config/dragonfly.yaml` |
+| communication | redbot | redbot | ns:games[ember-dominion] :8731 | - | `kubernetes/apps/communication/redbot/ciliumnetworkpolicy.yaml` |
+| games | ember-dominion-db | cnpg.io/cluster=postgres-ember-dominion | same-ns[cnpg.io/cluster=postgres-ember-dominion]; same-ns[ember-dominion] :5432; ns:database[cloudnative-pg] :5432,8000; ns:observability[prometheus] :9127,9187; entity:host, entity:remote-node | - | `kubernetes/apps/games/ember-dominion/ciliumnetworkpolicy.yaml` |
 | home-automation | manyfold | manyfold | ns:network[envoy-external] :3214 | - | `kubernetes/apps/home-automation/manyfold/ciliumnetworkpolicy.yaml` |
 | home-automation | orcaslicer | orcaslicer | ns:network[envoy-external] :8080 | - | `kubernetes/apps/home-automation/orcaslicer/ciliumnetworkpolicy.yaml` |
 | home-automation | printcost | printcost | ns:network[envoy-external] :8080 | - | `kubernetes/apps/home-automation/printcost/ciliumnetworkpolicy.yaml` |
@@ -492,7 +508,7 @@ Recipes (`justfile` and its modules):
 
 Scripts: `scripts/bootstrap-cluster.sh` (-); `scripts/bootstrap.sh` (-); `scripts/forgejo-bot-setup.sh` (Forgejo Renovate bot setup); `scripts/lib/common.sh` (Log messages with different levels); `scripts/render-machine-config.sh` (This script renders and merges Talos machine configurations using minijinja-cli, infisical and talosctl.).
 
-Talos (`talos/`): base `talos/machineconfig.yaml.j2`, nodes controlplane/eir, controlplane/saga, controlplane/skuld, worker/ainias, worker/alfheim, worker/alne; patches controller (13), global (14), worker (3). Render: `scripts/render-machine-config.sh`; versions: `kubernetes/core/system-upgrade/tuppr/upgrades/`.
+Talos (`talos/`): base `talos/machineconfig.yaml.j2`, nodes controlplane/eir, controlplane/saga, controlplane/skuld, worker/ainias, worker/alfheim, worker/alne, worker/granzam; patches controller (13), global (14), worker (3). Render: `scripts/render-machine-config.sh`; versions: `kubernetes/core/system-upgrade/tuppr/upgrades/`.
 
 Workflows (`.github/workflows/`):
 

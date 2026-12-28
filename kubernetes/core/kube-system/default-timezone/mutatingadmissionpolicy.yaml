@@ -1,0 +1,76 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.36.0/mutatingadmissionpolicy-admissionregistration-v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: default-timezone-pod
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"] # env is immutable on existing Pods
+        resources: ["pods"]
+  # Ignore: a CEL error must never block Pod creation, the CNI included.
+  failurePolicy: Ignore
+  reinvocationPolicy: IfNeeded
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              containers: object.spec.containers
+                .filter(c, !has(c.env) || !c.env.exists(e, e.name == "TZ"))
+                .map(c, Object.spec.containers{
+                  name: c.name,
+                  env: [Object.spec.containers.env{name: "TZ", value: "Europe/Warsaw"}]
+                }),
+              initContainers: !has(object.spec.initContainers) ? [] : object.spec.initContainers
+                .filter(c, !has(c.env) || !c.env.exists(e, e.name == "TZ"))
+                .map(c, Object.spec.initContainers{
+                  name: c.name,
+                  env: [Object.spec.initContainers.env{name: "TZ", value: "Europe/Warsaw"}]
+                })
+            }
+          }
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.36.0/mutatingadmissionpolicybinding-admissionregistration-v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: default-timezone-pod
+spec:
+  policyName: default-timezone-pod
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.36.0/mutatingadmissionpolicy-admissionregistration-v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: default-timezone-cronjob
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["batch"]
+        apiVersions: ["v1"]
+        # UPDATE too: a server-side apply without the field would otherwise drop it.
+        operations: ["CREATE", "UPDATE"]
+        resources: ["cronjobs"]
+  matchConditions:
+    - name: no-timezone
+      expression: "!has(object.spec.timeZone)"
+  failurePolicy: Ignore
+  reinvocationPolicy: IfNeeded
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{spec: Object.spec{timeZone: "Europe/Warsaw"}}
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.36.0/mutatingadmissionpolicybinding-admissionregistration-v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: default-timezone-cronjob
+spec:
+  policyName: default-timezone-cronjob

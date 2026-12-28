@@ -16,6 +16,10 @@ spec:
     - name: recipe
       description: The just recipe to run
       default: check
+  workspaces:
+    - name: basic-auth
+      description: The git_auth_secret of Pipelines as Code, for a private repository
+      optional: true
   volumes:
     - name: source
       emptyDir: {}
@@ -27,7 +31,12 @@ spec:
         mountPath: /source
   steps:
     - name: clone
+      # Only this step sees the token, not the code of the repository.
+      workspaces:
+        - name: basic-auth
       env:
+        - name: GIT_AUTH
+          value: $(workspaces.basic-auth.path)
         - name: URL
           value: $(params.url)
         - name: REVISION
@@ -36,7 +45,11 @@ spec:
         #!/usr/bin/env bash
         set -euo pipefail
         # Full history: commitlint compares the branch with origin/main.
-        git clone --quiet "$URL" .
+        git=(git)
+        if [[ -e "$GIT_AUTH/.git-credentials" ]]; then
+          git+=(-c "credential.helper=store --file=$GIT_AUTH/.git-credentials")
+        fi
+        "${git[@]}" clone --quiet "$URL" .
         git checkout --quiet "$REVISION"
     - name: run
       computeResources:

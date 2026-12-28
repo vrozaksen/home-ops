@@ -1,0 +1,89 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/tekton.dev/task_v1.json
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: mise-build
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  description: Like mise, with a C/C++ toolchain, Python and git submodules, for recipes that compile.
+  params:
+    - name: url
+      description: Repository to clone
+    - name: revision
+      description: Commit to check out
+    - name: recipe
+      description: The just recipe to run
+      default: check
+  workspaces:
+    - name: basic-auth
+      description: The git_auth_secret of Pipelines as Code, for a private repository
+      optional: true
+  volumes:
+    - name: source
+      emptyDir: {}
+    - name: mise  # the mise binary and the tools it installs
+      emptyDir: {}
+  stepTemplate:
+    image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
+    workingDir: /source
+    volumeMounts:
+      - name: source
+        mountPath: /source
+      - name: mise
+        mountPath: /mise
+    env:
+      - name: MISE_DATA_DIR
+        value: /mise
+      - name: MISE_CACHE_DIR
+        value: /mise/cache
+      - name: MISE_CONFIG_DIR
+        value: /mise
+  steps:
+    - name: mise
+      image: docker.io/jdxcode/mise:2026.12.21-debian@sha256:c5e130836f4b73087674d1c4834e8006ff1c670287aefacb39501f0830af0ebb
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        # The mount hides /mise of this image; the binary is elsewhere.
+        install -D "$(command -v mise)" /mise/bin/mise
+    - name: clone
+      # Only this step sees the token, not the code of the repository.
+      workspaces:
+        - name: basic-auth
+      env:
+        - name: GIT_AUTH
+          value: $(workspaces.basic-auth.path)
+        - name: URL
+          value: $(params.url)
+        - name: REVISION
+          value: $(params.revision)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        # Full history: commitlint compares the branch with origin/main.
+        git=(git)
+        if [[ -e "$GIT_AUTH/.git-credentials" ]]; then
+          git+=(-c "credential.helper=store --file=$GIT_AUTH/.git-credentials")
+        fi
+        "${git[@]}" clone --quiet "$URL" .
+        git checkout --quiet "$REVISION"
+        "${git[@]}" submodule update --init --recursive --quiet
+    - name: run
+      computeResources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+        limits:
+          memory: 4Gi
+      env:
+        - name: RECIPE
+          value: $(params.recipe)
+      script: |-
+        #!/usr/bin/env bash
+        set -euo pipefail
+        export PATH="/mise/bin:$PATH"
+        mise trust --quiet
+        mise install --quiet
+        mise exec -- just "$RECIPE"

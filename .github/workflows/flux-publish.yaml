@@ -29,6 +29,7 @@ jobs:
     name: Publish Flux Artifact
     # GitHub-hosted on purpose: the cluster must never build its own sync source.
     runs-on: ubuntu-latest
+    timeout-minutes: 15  # a hung run holds the flux-publish group and blocks every deploy
     permissions:
       contents: read
       packages: write
@@ -119,7 +120,14 @@ jobs:
         if: steps.check.outputs.skip != 'true'
         env:
           DIGEST_REF: ${{ steps.push.outputs.digest-ref }}
-        run: cosign sign --yes "${DIGEST_REF}"
+        # cosign has hung here for minutes with Sigstore up (28.12); it has no timeout of its own
+        run: |-
+          for attempt in 1 2 3; do
+            timeout --kill-after=10s 90s cosign sign --yes "${DIGEST_REF}" && exit 0
+            echo "::warning::signing attempt ${attempt} failed"
+            sleep 5
+          done
+          exit 1
 
       - name: Tag Artifact
         if: steps.check.outputs.skip != 'true'

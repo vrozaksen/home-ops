@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -39,8 +40,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 2026.12.1353 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:6993dba5dfd25bc1a451da0e23e3cfde95a9b90a6a5c409c40be6c263b78c2a7 # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.1353  # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:6993dba5dfd25bc1a451da0e23e3cfde95a9b90a6a5c409c40be6c263b78c2a7  # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -50,6 +51,9 @@ spec:
               # under 100 minus superuser reserve and replication. Default 10 starved
               # requests for 8 min after the 26.12 deploy (VG-822).
               DB_MAX_CONNECTIONS: "40"
+              # Sign-up anti-bot (VG-872): challenges issued and checked, a bad or missing
+              # one is only logged as antibot_would_reject; `enforce` after the client solves it.
+              ANTIBOT_MODE: log
               # Discord bot console API (gamebridge cog in redbot), cluster-internal only
               BOT_CONSOLE_URL: http://redbot.communication.svc.cluster.local:8731
               PUBLIC_URL: https://emberdominion.eu

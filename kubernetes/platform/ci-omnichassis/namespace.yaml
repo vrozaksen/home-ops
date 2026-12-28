@@ -1,0 +1,12 @@
+---
+# Pipeline runs of the Omnichassis repositories. Any run can use any Secret in here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: _
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    home-ops.io/ci: "true"  # drops the cluster-wide egress rule
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest

@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./certificate.yaml
+  - ./ciliumnetworkpolicy.yaml
+  - ./configmap.yaml
+  - ./github-token.yaml
+  - ./infisicalsecret.yaml
+  - ./limits.yaml
+  - ./litellmvirtualkey.yaml
+  - ./objectbucketclaim.yaml
+  - ./repositories.yaml
+  - ./serviceaccount.yaml

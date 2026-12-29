@@ -64,7 +64,6 @@ My Kubernetes cluster is deployed with [Talos](https://www.talos.dev) - a semi-h
 
 ### Core Components
 
-- [actions-runner-controller](https://github.com/actions/actions-runner-controller): Self-hosted GitHub runners
 - [cilium](https://github.com/cilium/cilium): Internal Kubernetes networking (CNI)
 - [cert-manager](https://cert-manager.io/docs/): SSL certificates management
 - [envoy-gateway](https://gateway.envoyproxy.io/): Ingress controller (Gateway API)

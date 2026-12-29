@@ -54,7 +54,7 @@ Already converted, on 1.13:
 
 | Was | Now |
 | --- | --- |
-| `machine.registries.mirrors` | `registry-mirrors.yaml` — 16 × `RegistryMirrorConfig` |
+| `machine.registries.mirrors` | `registry-mirrors.yaml` — 15 × `RegistryMirrorConfig` |
 | `machine.network.nameservers` + `disableSearchDomain` | `resolver.yaml` — `ResolverConfig` |
 | `machine.time` | `timesync.yaml` — `TimeSyncConfig` |
 

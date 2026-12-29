@@ -45,7 +45,6 @@ spec:
         - https://cgr.dev
         - https://code.forgejo.org
         - https://codeberg.org
-        - https://git.erwanleboucher.dev
         - https://cr.fluentbit.io
         - https://registry.access.redhat.com
         - https://gsoci.azurecr.io

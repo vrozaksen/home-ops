@@ -39,8 +39,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 2026.12.1367 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:1097a43cc0f896aaa0b416d2c4f0e6ef6ca0b35504ced512306a4ce7c06d828b # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.1483 # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:cb67aaa224f57e1d04da6e98f9b54275fb95570d9c7d365815e044b6b7b120f4 # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -71,6 +71,9 @@ spec:
               # LiteLLMVirtualKey (litellmvirtualkey.yaml)
               REPORT_AGENT_URL: http://litellm.ai.svc.cluster.local:4000/v1
               REPORT_AGENT_MODEL: claude-haiku
+              # Translate button (translate.rs): the same LiteLLM key and model
+              TRANSLATE_LLM_URL: http://litellm.ai.svc.cluster.local:4000/v1
+              TRANSLATE_LLM_MODEL: claude-haiku
               # Daily live snapshot to MLflow (live_snapshot.rs): Basic auth user of
               # mlflow-api.vzkn.eu; URI and password come from the secret (off without
               # MLFLOW_LIVE_PASSWORD in Infisical /ember-dominion)
@@ -82,6 +85,11 @@ spec:
               XSOLLA_MERCHANT_ID: "957584"
               XSOLLA_SANDBOX: "true"
               REPORT_AGENT_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: litellm-key-ember-dominion
+                    key: api-key
+              TRANSLATE_LLM_KEY:
                 valueFrom:
                   secretKeyRef:
                     name: litellm-key-ember-dominion
@@ -288,6 +296,14 @@ spec:
                 method: GET
               - path: {type: Exact, value: /api/v1/admin/feedback}
                 method: GET
+              # Report triage (VG-894): screenshot with the read token, verdict
+              # and task link with GM_AGENT_VERDICT_TOKEN (checked by the server).
+              - path: {type: RegularExpression, value: '^/api/v1/admin/feedback/[0-9]+/screenshot$'}
+                method: GET
+              - path: {type: RegularExpression, value: '^/api/v1/admin/feedback/[0-9]+/verdict$'}
+                method: PUT
+              - path: {type: RegularExpression, value: '^/api/v1/admin/feedback/[0-9]+/task$'}
+                method: PUT
             backendRefs:
               - identifier: app
                 port: *port

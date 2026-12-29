@@ -23,7 +23,6 @@ spec:
             # Most of these are PersistentConfig; with it off the env always wins
             # (config lives here, admin-panel edits do not survive a restart).
             env:
-              TZ: Europe/Warsaw
               ENABLE_PERSISTENT_CONFIG: "false"
               WEBUI_URL: https://chat.vzkn.eu
               HF_HOME: /app/backend/data/cache/hf

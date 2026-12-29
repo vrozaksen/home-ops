@@ -33,6 +33,15 @@ spec:
       enabled: true
       kind: modern_ebpf
 
+    # Replaces the chart's list, so the control-plane entry is repeated.
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      - key: ci
+        operator: Exists
+        effect: NoSchedule
+
     collectors:
       enabled: true
       docker:
@@ -97,7 +106,7 @@ spec:
               fields: [k8s.ns.name]
               comps: [in]
               values:
-                - [[actions-runner-system, development]]
+                - [[ci-buildkit, ci-home-ops, ci-images, ci-infra, ci-omnichassis, ci-vzkn-games, development]]
             # Patches its bundled chromedriver into /app on every start, so
             # the binary is always newer than the image layer.
             - name: flaresolverr_chromedriver

@@ -1,0 +1,11 @@
+---
+# Shared Tekton Tasks. Repositories use them by name through the cluster resolver; nothing runs here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: _
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest

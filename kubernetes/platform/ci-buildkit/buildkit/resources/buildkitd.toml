@@ -1,0 +1,20 @@
+# The cache is an emptyDir of 60Gi; the GC keeps it well under that.
+[worker.oci]
+  gc = true
+  maxUsedSpace = "40GB"
+  reservedSpace = "10GB"
+  # Build steps at once, over all builds. The daemon is one pod, so it has the CPU of one node.
+  max-parallelism = 4
+
+[worker.containerd]
+  enabled = false
+
+[history]
+  maxAge = 604800  # 7 days
+  maxEntries = 50
+
+# The "# syntax=" line of a Dockerfile picks the frontend, which gets low-level access to
+# the builder. Only the official one.
+[frontend."gateway.v0"]
+  enabled = true
+  allowedRepositories = ["docker.io/docker/dockerfile"]

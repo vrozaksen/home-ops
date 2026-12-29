@@ -53,6 +53,10 @@ spec:
   nodeSelector:
     matchLabels:
       kubernetes.io/os: linux
+    # CI nodes take no service traffic: 1G links, and no BGP peer on the routers.
+    matchExpressions:
+      - key: home-ops.io/ci
+        operator: DoesNotExist
   bgpInstances:
     - name: cilium
       localASN: 64515
@@ -80,6 +84,10 @@ spec:
   serviceSelector:
     matchLabels:
       home-ops.io/l2-announce: "true"
+  nodeSelector:
+    matchExpressions:
+      - key: home-ops.io/ci
+        operator: DoesNotExist
   interfaces:
     - ^bond.*
     - ^enp.*

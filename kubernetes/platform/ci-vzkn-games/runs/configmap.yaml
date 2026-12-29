@@ -1,0 +1,12 @@
+---
+# For envFrom of the Rust tasks, with the Secret `sccache-bucket` (AWS_ACCESS_KEY_ID,
+# AWS_SECRET_ACCESS_KEY) that Rook writes.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sccache
+data:
+  SCCACHE_BUCKET: vzkn-games-ci-sccache
+  SCCACHE_ENDPOINT: https://rgw.s3.vzkn.eu
+  SCCACHE_REGION: us-east-1
+  SCCACHE_S3_USE_SSL: "true"

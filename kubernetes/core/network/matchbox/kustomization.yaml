@@ -6,12 +6,15 @@ resources:
   - ./helmrelease.yaml
   - ./infisicalsecret.yaml
 configMapGenerator:
+  # Not for an installed machine that tries the network before its disk, such as granzam:
+  # it would run the Talos version from here instead of the installed one.
   - name: matchbox-groups
     files:
-      - ./resources/groups/omnichassis-bench.json
+      - ./resources/groups/tolbana.json
   - name: matchbox-profiles
     files:
       - ./resources/profiles/fcos-live.json
+      - ./resources/profiles/talos.json
   - name: matchbox-ignition
     files:
       - ./resources/ignition/omnichassis-bench.yaml

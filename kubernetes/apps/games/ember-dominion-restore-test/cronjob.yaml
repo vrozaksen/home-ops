@@ -6,7 +6,6 @@ metadata:
   name: ember-restore-test
 spec:
   schedule: "0 4 2 * *"
-  timeZone: Europe/Warsaw
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3

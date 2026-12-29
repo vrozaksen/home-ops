@@ -74,7 +74,7 @@ spec:
               # Same schematic as talos/nodes/worker. Only boots maintenance mode; the node file decides what gets installed.
               TALOS_SCHEMATIC: 59fbb820a54701d6aacf45e8f65adeba13a0ee2009cbca30e5b1ae6f4155e581
               # renovate: datasource=docker depName=ghcr.io/siderolabs/installer
-              TALOS_VERSION: v1.14.1
+              TALOS_VERSION: v1.14.9
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true

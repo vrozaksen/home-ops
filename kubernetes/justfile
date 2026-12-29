@@ -102,11 +102,11 @@ cleanse-pods:
 upgrade-arc:
     #!/usr/bin/env bash
     set -euo pipefail
-    helm -n actions-runner-system uninstall home-ops-runner
+    helm -n actions-runner-system uninstall vzkn-games-runner
     helm -n actions-runner-system uninstall actions-runner-controller
     sleep 5
     flux -n actions-runner-system reconcile hr actions-runner-controller
-    flux -n actions-runner-system reconcile hr home-ops-runner
+    flux -n actions-runner-system reconcile hr vzkn-games-runner
 
 [arg('state', pattern='suspend|resume')]
 [doc('Suspend or resume Kopiur, which stops it spawning mover Jobs')]

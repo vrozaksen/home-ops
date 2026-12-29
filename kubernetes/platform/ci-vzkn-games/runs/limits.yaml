@@ -1,13 +1,13 @@
 ---
-# Two Rust tasks (5Gi and Postgres each) and room for the small ones, which a third
-# Rust task cannot take. Further runs wait for the quota.
+# Two Rust builds (5Gi each) and room for the small tasks. The CPU is that of the two CI
+# nodes: test shards ask for the CPU they use, otherwise they share a node and time out.
 apiVersion: v1
 kind: ResourceQuota
 metadata:
   name: ci
 spec:
   hard:
-    requests.cpu: "6"
+    requests.cpu: "8"
     requests.memory: 14Gi
     pods: "20"
     persistentvolumeclaims: "0"

@@ -63,7 +63,7 @@ jobs:
 
       - name: Setup Mise
         if: steps.check.outputs.skip != 'true'
-        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28  # v5.7.0
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d  # v5.7.1
         with:
           cache: false
           # Install only what this job needs; the repo .mise.toml has ~20 tools and
@@ -83,8 +83,17 @@ jobs:
       - name: Validate Manifests
         if: steps.check.outputs.skip != 'true'
         run: |
+          flate=$(mise which flate)
+          # One source lives on our own Forgejo. While that is down, validate a copy without it:
+          # otherwise nothing deploys, not even the fix for Forgejo. The artifact stays complete.
+          if ! curl -fsS -o /dev/null --max-time 20 --retry 3 --retry-all-errors \
+            "https://git.vzkn.eu/Omnichassis/infra.git/info/refs?service=git-upload-pack"; then
+            echo "::warning::Forgejo is down, validating without omnichassis-infra"
+            cp -a . "${RUNNER_TEMP}/validate" && cd "${RUNNER_TEMP}/validate"
+            sed -i '\#^  - ./infra/ks.yaml$#d' kubernetes/apps/omnichassis/kustomization.yaml
+          fi
           for attempt in 1 2 3; do
-            flate test all -p ./kubernetes/flux/cluster --no-progress --allow-missing-secrets && exit 0
+            "${flate}" test all -p ./kubernetes/flux/cluster --no-progress --allow-missing-secrets && exit 0
             echo "::warning::validation attempt ${attempt} failed, retrying"
             sleep $((attempt * 20))
           done

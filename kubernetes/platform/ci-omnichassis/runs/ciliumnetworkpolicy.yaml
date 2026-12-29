@@ -12,6 +12,15 @@ spec:
     ingress: true
     egress: true
   egress:
+    # The image builder.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ci-buildkit
+            app.kubernetes.io/name: buildkit
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "1234"
     # git and schemas.vzkn.eu resolve to envoy-external; with socket-LB the policy
     # sees the Envoy pod, not an IP.
     - toEndpoints:

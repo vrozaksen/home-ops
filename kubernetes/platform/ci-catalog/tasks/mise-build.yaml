@@ -61,6 +61,7 @@ spec:
       # Only this step sees the token, not the code of the repository.
       workspaces:
         - name: basic-auth
+          mountPath: /workspace/basic-auth
       env:
         - name: GIT_AUTH
           value: $(workspaces.basic-auth.path)
@@ -76,9 +77,23 @@ spec:
         if [[ -e "$GIT_AUTH/.git-credentials" ]]; then
           git+=(-c "credential.helper=store --file=$GIT_AUTH/.git-credentials")
         fi
-        "${git[@]}" clone --quiet "$URL" .
+        # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
+        retry_git() {
+          attempt=1
+          for pause in 15 30 60 120; do
+            echo "Attempt $attempt of 5: $*"
+            "$@" && return
+            echo "Failed, next attempt in ${pause}s"
+            sleep "$pause"
+            attempt=$((attempt + 1))
+          done
+          echo "Attempt 5 of 5: $*"
+          "$@"
+        }
+        retry_git "${git[@]}" clone --quiet "$URL" .
         git checkout --quiet "$REVISION"
-        "${git[@]}" submodule update --init --recursive --quiet
+        # --force: a repeated update otherwise leaves what the failed one had already cloned empty.
+        retry_git "${git[@]}" submodule update --init --recursive --force --quiet
     - name: run
       computeResources:
         requests:
@@ -101,6 +116,7 @@ spec:
       # Only this step sees the push token, not the code of the repository.
       workspaces:
         - name: registry-auth
+          mountPath: /workspace/registry-auth
       env:
         - name: AUTH
           value: $(workspaces.registry-auth.path)

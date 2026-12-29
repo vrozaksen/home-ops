@@ -2,20 +2,10 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "packageRules": [
     {
-      "description": ["Actions Runner Controller Group"],
-      "groupName": "actions-runner-controller",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/gha-runner-scale-set-controller/", "/gha-runner-scale-set/"],
-      "group": {
-        "commitMessageTopic": "{{{groupName}}} group"
-      },
-      "minimumGroupSize": 2
-    },
-    {
-      // Same CLI pinned in .mise.toml and image-pull.yaml; keep them in lockstep.
+      // Same CLI pinned in .mise.toml, flux-publish.yaml and .tekton/image-pull.yaml; keep them in lockstep.
       "description": ["Flate Group (mise + workflow pin)"],
       "groupName": "flate",
-      "matchPackageNames": ["home-operations/flate", "/github:home-operations/flate/"],
+      "matchPackageNames": ["home-operations/flate", "ghcr.io/home-operations/flate", "/github:home-operations/flate/"],
       "group": {
         "commitMessageTopic": "{{{groupName}}} group"
       },
@@ -78,17 +68,6 @@
       "group": {
         "commitMessageTopic": "{{{groupName}}} group"
       }
-    },
-    {
-      // The k8s plugin speaks the runner's plugin protocol; bump both together.
-      "description": ["Forgejo Runner Group (runner + k8s plugin)"],
-      "groupName": "forgejo-runner",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/forgejo/runner$/", "/eleboucher/runner-k8s-plugin/"],
-      "group": {
-        "commitMessageTopic": "{{{groupName}}} group"
-      },
-      "minimumGroupSize": 2
     },
     {
       "description": ["Infisical Operator Group"],

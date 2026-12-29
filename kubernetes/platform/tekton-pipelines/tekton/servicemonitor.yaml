@@ -6,7 +6,9 @@ metadata:
   name: tekton
 spec:
   endpoints:
+    # Keeps the `namespace` of a run, which is otherwise renamed to `exported_namespace`
     - port: http-metrics
+      honorLabels: true
     - port: metrics  # results watcher
     - port: prometheus  # results api
   selector:

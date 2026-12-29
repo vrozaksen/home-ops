@@ -7,7 +7,7 @@ metadata:
 spec:
   talos:
     # renovate: datasource=docker depName=ghcr.io/siderolabs/installer
-    version: v1.14.1
+    version: v1.14.9
   policy:
     rebootMode: powercycle
     waitForVolumeDetach: true
@@ -53,3 +53,10 @@ spec:
       kind: CephCluster
       expr: |-
         status.ceph.health in ['HEALTH_OK']
+      skipAfterPreHooks: true
+    # Between nodes: noout itself is a warning, and a mon that crashes on the way is not a
+    # reason to stop halfway. Anything else (OSD or mon down, degraded PGs) waits.
+    - apiVersion: ceph.rook.io/v1
+      kind: CephCluster
+      expr: |-
+        !has(status.ceph.details) || status.ceph.details.all(k, k in ['OSDMAP_FLAGS', 'RECENT_CRASH'])

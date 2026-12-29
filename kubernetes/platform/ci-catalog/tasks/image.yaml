@@ -1,0 +1,340 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/tekton.dev/task_v1.json
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: image
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  description: >-
+    Builds a container image, lists its contents (SBOM) and scans it. With `tags` set it also
+    publishes the image, and Tekton Chains signs it. The namespace needs the Secret
+    buildkit-client-tls.
+  params:
+    - name: url
+      description: Repository to clone
+    - name: revision
+      description: Commit to check out
+    - name: image
+      description: Name of the image, without a tag
+    - name: tags
+      description: >-
+        Tags to publish, separated by spaces; empty builds and scans only (pull requests).
+        %version% becomes the label org.opencontainers.image.version of the image.
+      default: ""
+    - name: file
+      description: The Containerfile, relative to the context
+      default: Containerfile
+    - name: context
+      description: Directory of the build context
+      default: .
+    - name: target
+      description: Stage of the Containerfile to build, empty for the last one
+      default: ""
+    - name: platforms
+      description: Platforms, separated by commas
+      default: linux/amd64
+    - name: build-args
+      description: Build arguments as NAME=value
+      type: array
+      default: []
+    - name: test
+      description: Shell script, relative to the context, that has to succeed inside the built image
+      default: ""
+    - name: files
+      description: >-
+        A .tar.gz with files to add to the checkout before the build, as <object>@sha256:<sum> in
+        the bucket of the namespace (ConfigMap sccache, Secret sccache-bucket). Pull requests can
+        write to that bucket too, so take the sum from a result of the task that made the file.
+      default: ""
+  results:
+    # Tekton Chains looks for these names: what to sign, and the source it was built from.
+    - name: CHAINS-GIT_URL
+      description: Cloned repository
+    - name: CHAINS-GIT_COMMIT
+      description: Built commit
+    - name: IMAGES
+      description: Published image with its digest, not set in a pull request
+  workspaces:
+    - name: basic-auth
+      description: The git_auth_secret of Pipelines as Code, for a private repository
+      optional: true
+    - name: registry-auth
+      description: Secret with the config.json that may push the image
+      optional: true
+  volumes:
+    - name: source
+      emptyDir: {}
+    - name: out  # the image as an OCI layout, and what the steps tell each other
+      emptyDir: {}
+    - name: buildkit-tls
+      secret:
+        secretName: buildkit-client-tls
+  stepTemplate:
+    workingDir: /out
+    volumeMounts:
+      - name: out
+        mountPath: /out
+    env:
+      - name: HOME
+        value: /tmp
+      - name: IMAGE
+        value: $(params.image)
+      - name: URL
+        value: $(params.url)
+      - name: REVISION
+        value: $(params.revision)
+  steps:
+    - name: clone
+      image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
+      # Only this step sees the token, not the code of the repository.
+      workspaces:
+        - name: basic-auth
+          mountPath: /workspace/basic-auth
+      volumeMounts:
+        - name: source
+          mountPath: /source
+      env:
+        - name: GIT_AUTH
+          value: $(workspaces.basic-auth.path)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        cd /source
+        git=(git)
+        if [[ -e "$GIT_AUTH/.git-credentials" ]]; then
+          git+=(-c "credential.helper=store --file=$GIT_AUTH/.git-credentials")
+        fi
+        # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
+        retry_git() {
+          attempt=1
+          for pause in 15 30 60 120; do
+            echo "Attempt $attempt of 5: $*"
+            "$@" && return
+            echo "Failed, next attempt in ${pause}s"
+            sleep "$pause"
+            attempt=$((attempt + 1))
+          done
+          echo "Attempt 5 of 5: $*"
+          "$@"
+        }
+        retry_git "${git[@]}" clone --quiet "$URL" .
+        git checkout --quiet "$REVISION"
+        # --force: a repeated update otherwise leaves what the failed one had already cloned empty.
+        retry_git "${git[@]}" submodule update --init --recursive --force --quiet
+        printf '%s' "$URL" > "$(results.CHAINS-GIT_URL.path)"
+        git rev-parse HEAD | tr -d '\n' > "$(results.CHAINS-GIT_COMMIT.path)"
+        # Dates come from the commit, so the same commit gives the same image.
+        git show -s --format=%ct HEAD > /out/epoch
+        git show -s --format=%cI HEAD > /out/created
+    - name: files
+      image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
+      when:
+        - input: $(params.files)
+          operator: notin
+          values:
+            - ""
+      volumeMounts:
+        - name: source
+          mountPath: /source
+      envFrom:
+        - configMapRef:
+            name: sccache
+            optional: true
+        - secretRef:
+            name: sccache-bucket
+            optional: true
+      env:
+        - name: FILES
+          value: $(params.files)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        if [[ ! "$FILES" =~ ^([A-Za-z0-9._/-]+)@sha256:([0-9a-f]{64})$ ]]; then
+          echo "files has to be <object>@sha256:<sum>"
+          exit 1
+        fi
+        object=${BASH_REMATCH[1]} sum=${BASH_REMATCH[2]}
+        printf 'user = "%s:%s"\n' "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" |
+          curl -fsS --max-time 300 --retry 3 -K - --aws-sigv4 "aws:amz:$SCCACHE_REGION:s3" \
+            -H 'x-amz-content-sha256: UNSIGNED-PAYLOAD' -o /tmp/files.tar.gz \
+            "${SCCACHE_ENDPOINT%/}/$SCCACHE_BUCKET/$object"
+        echo "$sum  /tmp/files.tar.gz" | sha256sum --check
+        tar --extract --gzip --verbose --no-same-owner --file /tmp/files.tar.gz --directory /source
+    - name: build
+      image: docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+      volumeMounts:
+        - name: source
+          mountPath: /source
+          readOnly: true
+        - name: buildkit-tls
+          mountPath: /certs
+          readOnly: true
+      env:
+        - name: CONTEXT
+          value: $(params.context)
+        - name: FILE
+          value: $(params.file)
+        - name: TARGET
+          value: $(params.target)
+        - name: PLATFORMS
+          value: $(params.platforms)
+        # Builds share cache mounts by name. A pull request must not fill those of a release,
+        # nor one namespace those of another.
+        - name: CACHE_NS
+          value: $(context.taskRun.namespace)
+        - name: TAGS
+          value: $(params.tags)
+      args:
+        - $(params.build-args[*])
+      script: |
+        #!/bin/sh
+        set -euo pipefail
+        # The build arguments are the arguments of this script; put --opt before each one.
+        for arg in "$@"; do
+          set -- "$@" --opt "build-arg:$arg"
+          shift
+        done
+        build() {
+          buildctl --addr tcp://buildkit.ci-buildkit.svc.cluster.local:1234 \
+            --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key \
+            build --progress plain --frontend dockerfile.v0 \
+            --local "context=/source/$CONTEXT" --local "dockerfile=/source/$CONTEXT" \
+            --opt "filename=$FILE" --opt "target=$TARGET" --opt "platform=$PLATFORMS" \
+            --opt "build-arg:SOURCE_DATE_EPOCH=$(cat epoch)" \
+            --opt "label:org.opencontainers.image.source=$URL" \
+            --opt "label:org.opencontainers.image.revision=$REVISION" \
+            --opt "label:org.opencontainers.image.created=$(cat created)" \
+            "$@" \
+            --opt "build-arg:BUILDKIT_CACHE_MOUNT_NS=$CACHE_NS-${TAGS:+release}" \
+            --output type=oci,tar=false,dest=/out/image,rewrite-timestamp=true 2>&1 | tee /tmp/build.log
+        }
+        # BuildKit gives up on a client that stalls for half a minute, but keeps the built layers.
+        if ! build "$@"; then
+          grep -q 'no active session' /tmp/build.log || exit 1
+          build "$@"
+        fi
+        # The layout holds one entry: the image, or the index of all platforms.
+        sed -E 's/.*"manifests":\[\{[^]]*"digest":"(sha256:[0-9a-f]{64})".*/\1/' image/index.json | tee digest
+    - name: test
+      image: docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+      when:
+        - input: $(params.test)
+          operator: notin
+          values:
+            - ""
+      volumeMounts:
+        - name: source
+          mountPath: /source
+          readOnly: true
+        - name: out
+          mountPath: /out
+          readOnly: true
+        - name: buildkit-tls
+          mountPath: /certs
+          readOnly: true
+      env:
+        - name: CONTEXT
+          value: $(params.context)
+        - name: TEST
+          value: $(params.test)
+        - name: PLATFORMS
+          value: $(params.platforms)
+      # Runs in BuildKit, as the user of the image: this pod holds the client certificate.
+      script: |
+        #!/bin/sh
+        set -eu
+        mkdir /tmp/test
+        cat > /tmp/test/Containerfile <<'EOF'
+        FROM image
+        ARG TEST
+        RUN --mount=type=bind,source=${TEST},target=/run/test.sh sh /run/test.sh
+        EOF
+        buildctl --addr tcp://buildkit.ci-buildkit.svc.cluster.local:1234 \
+          --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key \
+          build --progress plain --no-cache --frontend dockerfile.v0 \
+          --local "context=/source/$CONTEXT" --local dockerfile=/tmp/test \
+          --oci-layout image=/out/image --opt "context:image=oci-layout://image@$(cat digest)" \
+          --opt filename=Containerfile --opt "platform=${PLATFORMS%%,*}" --opt "build-arg:TEST=$TEST"
+    - name: sbom
+      image: ghcr.io/anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03
+      computeResources:
+        requests:
+          memory: 256Mi
+        limits:
+          memory: 2Gi
+      env:
+        - name: SYFT_CHECK_FOR_APP_UPDATE
+          value: "false"
+      command:
+        - /syft
+      args:
+        - scan
+        - --quiet
+        - oci-dir:/out/image
+        - --source-name=$(params.image)
+        - --output=cyclonedx-json=/out/sbom.cdx.json
+    - name: scan
+      image: ghcr.io/aquasecurity/trivy:0.77.0@sha256:2549d88efbca87517ad102cbd43e741624b5ecd04cb86fa17798774f5a80844c
+      computeResources:
+        requests:
+          memory: 512Mi
+        limits:
+          memory: 2Gi
+      volumeMounts:
+        - name: source
+          mountPath: /source
+          readOnly: true
+        # Read only, so the scanner cannot change what gets published.
+        - name: out
+          mountPath: /out
+          readOnly: true
+      # Lists everything serious, but fails only on critical vulnerabilities that already have
+      # a fix. Exceptions go to .trivyignore.yaml of the repository, with a reason and an end date.
+      script: |
+        #!/bin/sh
+        set -eu
+        scan() {
+          trivy image --input /out/image --cache-dir /tmp/trivy --scanners vuln \
+            --quiet --disable-telemetry --skip-version-check "$@"
+        }
+        scan --severity HIGH,CRITICAL --table-mode summary
+        ignore=/source/.trivyignore.yaml
+        if [ -e "$ignore" ]; then
+          set -- --ignorefile "$ignore" --show-suppressed
+        fi
+        scan --severity CRITICAL --ignore-unfixed --skip-db-update --exit-code 1 "$@"
+    - name: publish
+      image: ghcr.io/oras-project/oras:v1.5.0@sha256:c5ae490bc6a3a095a6400107134433414bce6bf7f95610eaff1b82d8c935d4d4
+      when:
+        - input: $(params.tags)
+          operator: notin
+          values:
+            - ""
+      # Only this step sees the push token, not the code of the repository.
+      workspaces:
+        - name: registry-auth
+          mountPath: /workspace/registry-auth
+      env:
+        - name: DOCKER_CONFIG
+          value: $(workspaces.registry-auth.path)
+        - name: TAGS
+          value: $(params.tags)
+        - name: PLATFORMS
+          value: $(params.platforms)
+      script: |-
+        #!/bin/sh
+        set -eu
+        digest=$(cat digest)
+        case $TAGS in *"%version%"*)
+          version=$(oras manifest fetch-config --oci-layout --platform "${PLATFORMS%%,*}" "image@$digest" |
+            sed -nE 's/.*"org\.opencontainers\.image\.version": *"([A-Za-z0-9_][A-Za-z0-9_.-]*)".*/\1/p' | head -n 1)
+          [ -n "$version" ] || { echo "The image has no usable org.opencontainers.image.version"; exit 1; }
+          TAGS=$(echo "$TAGS" | sed "s/%version%/$version/g") ;;
+        esac
+        tags=$(echo $TAGS | tr ' ' ,)
+        oras cp --no-tty --from-oci-layout "image@$digest" "$IMAGE:$tags"
+        oras attach --no-tty --artifact-type application/vnd.cyclonedx+json \
+          "$IMAGE@$digest" sbom.cdx.json:application/vnd.cyclonedx+json
+        printf '%s@%s' "$IMAGE" "$digest" | tee "$(results.IMAGES.path)"

@@ -15,7 +15,7 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       imagePullSecrets:
-        - name: ember-dominion-ghcr
+        - name: vzkn-console-harbor
       securityContext:
         runAsNonRoot: true
         runAsUser: 101
@@ -29,9 +29,9 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/vzkn-games/console
+              repository: registry.vzkn.eu/vzkn-games/console
               tag: main # {"$imagepolicy": "games:vzkn-console:tag"}
-              digest: "sha256:d15abb142afeffb9b02304e07749f5845c9a2fe83639b4da8798b722e53ef7af" # {"$imagepolicy": "games:vzkn-console:digest"}
+              digest: "sha256:c779ed1b323a076f0719fc2ab1497fadee2e4376a1972927254e63a238207e8f" # {"$imagepolicy": "games:vzkn-console:digest"}
             probes:
               liveness: &probe
                 enabled: true

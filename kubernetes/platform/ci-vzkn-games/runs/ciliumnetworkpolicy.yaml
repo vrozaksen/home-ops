@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/cilium.io/ciliumnetworkpolicy_v2.json
-# CI runs code from pull requests: internet and our public services and the sccache
-# bucket, nothing else in the cluster or the LAN. DNS comes from allow-dns-egress.
+# CI runs code from pull requests: internet, our public services, the sccache bucket and
+# MLflow, nothing else in the cluster or the LAN. DNS comes from allow-dns-egress.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -12,7 +12,16 @@ spec:
     ingress: true
     egress: true
   egress:
-    # sccache bucket. Only this name: envoy-internal also serves every LAN app.
+    # The image builder.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ci-buildkit
+            app.kubernetes.io/name: buildkit
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "1234"
+    # sccache bucket and MLflow. Only these names: envoy-internal also serves every LAN app.
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: network
@@ -22,6 +31,7 @@ spec:
             - protocol: TCP
               port: "10443"
           serverNames:
+            - mlflow-api.vzkn.eu
             - rgw.s3.vzkn.eu
     # git and schemas.vzkn.eu resolve to envoy-external; with socket-LB the policy
     # sees the Envoy pod, not an IP.
@@ -45,3 +55,24 @@ spec:
               port: "443"
             - protocol: TCP
               port: "80"
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cilium.io/ciliumnetworkpolicy_v2.json
+# LiteLLM, only for runs with this label in their .tekton/ file: pull requests run the file of
+# main, so they cannot add it. The other side is in kubernetes/apps/ai/ingress-policy.yaml.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ci-litellm
+spec:
+  endpointSelector:
+    matchLabels:
+      home-ops.io/litellm: "true"
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: litellm
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "4000"

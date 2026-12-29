@@ -20,6 +20,13 @@
       "allowedVersions": "/^v0\\.\\d+\\.\\d+$/"
     },
     {
+      // The repo's vNNN tags are old strays that the default versioning ranks above nixos-YY.MM.
+      "description": "nixpkgs: follow only the nixos-YY.MM release branches",
+      "matchDatasources": ["git-refs"],
+      "matchPackageNames": ["https://github.com/NixOS/nixpkgs"],
+      "versioning": "regex:^nixos-(?<major>\\d{2})\\.(?<minor>\\d{2})$"
+    },
+    {
       "description": "Envoy proxy uses distroless-prefixed tags (distroless-v1.38.2); strip prefix so Renovate can semver-compare and resume update PRs",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["mirror.gcr.io/envoyproxy/envoy"],

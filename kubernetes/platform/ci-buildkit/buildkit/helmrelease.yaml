@@ -27,20 +27,16 @@ spec:
               effect: NoSchedule
           affinity:
             nodeAffinity:
+              # Never on tolbana (7 GiB): a release build of a large Rust crate does not fit there.
               requiredDuringSchedulingIgnoredDuringExecution:
                 nodeSelectorTerms:
                   - matchExpressions:
                       - key: home-ops.io/ci
                         operator: Exists
-              # tolbana has 5 GiB and is a VM on the NAS.
-              preferredDuringSchedulingIgnoredDuringExecution:
-                - weight: 100
-                  preference:
-                    matchExpressions:
                       - key: kubernetes.io/hostname
-                        operator: In
+                        operator: NotIn
                         values:
-                          - granzam
+                          - tolbana
         containers:
           app:
             image:
@@ -81,7 +77,7 @@ spec:
             resources:
               requests:
                 cpu: "1"  # the same share as a CI task, or those starve it on a busy node
-                memory: 2Gi
+                memory: 4Gi
               limits:
                 memory: 8Gi
             securityContext:

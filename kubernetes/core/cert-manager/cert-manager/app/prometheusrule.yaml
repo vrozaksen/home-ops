@@ -30,6 +30,17 @@ spec:
           labels:
             severity: critical
 
+        # The webhook's own leaf lives 7d and is re-signed with 56h left, so under 48h means rotation stopped.
+        - alert: CertManagerWebhookServingCertExpirySoon
+          expr: |
+            min by (namespace, secret_name) (certmanager_dynamic_serving_certificate_expiration_timestamp_seconds{server="webhook"} - time()) < (2 * 24 * 3600)
+          for: 15m
+          annotations:
+            summary: >-
+              The cert-manager webhook serving certificate is {{ $value | humanizeDuration }} from expiry and has not rotated
+          labels:
+            severity: critical
+
         - alert: CertManagerCertNotReady
           expr: |
             max by (name, exported_namespace, namespace, condition) (certmanager_certificate_ready_status{condition!="True"} == 1)

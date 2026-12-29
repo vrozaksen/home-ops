@@ -97,7 +97,10 @@ spec:
                 cd /work/src
                 # Compares with the merge base. flate does not know the Secrets of Infisical.
                 /work/flate diff images --path ./kubernetes/flux/cluster --allow-missing-secrets \
-                  --output json --no-progress | tee "$(results.images.path)"
+                  --output json --no-progress | tee /work/images.json
+                # Private: only the pods have an account for these, the node has none.
+                sed -z -E 's#\n[^\n]*"registry\.vzkn\.eu/vzkn-games/[^\n]*##g; s#,(\n\])#\1#' \
+                  /work/images.json > "$(results.images.path)"
       - name: pull
         # No images, no tasks. Only this task sees the Talos credentials.
         # The Talos API drops connections when a control plane node restarts its apiserver.

@@ -5,10 +5,10 @@ kind: ImageRepository
 metadata:
   name: ember-dominion
 spec:
-  image: ghcr.io/vzkn-games/ember-dominion-server
+  image: registry.vzkn.eu/vzkn-games/ember-dominion-server
   interval: 1m
   secretRef:
-    name: ember-dominion-ghcr
+    name: ember-dominion-harbor
   exclusionList:
     - ^main$
     - ^sha-

@@ -6,8 +6,10 @@ resources:
   - ./certificate.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./configmap.yaml
+  - ./github-token.yaml
   - ./infisicalsecret.yaml
   - ./limits.yaml
+  - ./litellmvirtualkey.yaml
   - ./objectbucketclaim.yaml
   - ./repositories.yaml
   - ./serviceaccount.yaml

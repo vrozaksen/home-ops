@@ -55,3 +55,24 @@ spec:
               port: "443"
             - protocol: TCP
               port: "80"
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cilium.io/ciliumnetworkpolicy_v2.json
+# LiteLLM, only for runs with this label in their .tekton/ file: pull requests run the file of
+# main, so they cannot add it. The other side is in kubernetes/apps/ai/ingress-policy.yaml.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ci-litellm
+spec:
+  endpointSelector:
+    matchLabels:
+      home-ops.io/litellm: "true"
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: litellm
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "4000"

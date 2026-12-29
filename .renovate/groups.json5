@@ -80,17 +80,6 @@
       }
     },
     {
-      // The k8s plugin speaks the runner's plugin protocol; bump both together.
-      "description": ["Forgejo Runner Group (runner + k8s plugin)"],
-      "groupName": "forgejo-runner",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/forgejo/runner$/", "/eleboucher/runner-k8s-plugin/"],
-      "group": {
-        "commitMessageTopic": "{{{groupName}}} group"
-      },
-      "minimumGroupSize": 2
-    },
-    {
       "description": ["Infisical Operator Group"],
       "groupName": "infisical-operator",
       "matchDatasources": ["docker", "helm"],

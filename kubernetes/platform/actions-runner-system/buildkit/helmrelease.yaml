@@ -3,7 +3,7 @@
 # Remote buildkitd for the vzkn-games ARC runners: the runner pods have the
 # docker CLI and buildx but no daemon, so ember-dominion's image.yml builds
 # here (buildx remote driver) instead of on GitHub-hosted runners. Same
-# rootless setup as development/forgejo/buildkit, minus binfmt (amd64 only,
+# rootless setup as the archived Forgejo one, minus binfmt (amd64 only,
 # so no privileged init container) and minus registry credentials (buildx
 # forwards the job's own `docker login` through the build session).
 apiVersion: helm.toolkit.fluxcd.io/v2

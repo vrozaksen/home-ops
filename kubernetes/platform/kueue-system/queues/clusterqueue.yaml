@@ -25,8 +25,9 @@ spec:
       flavors:
         - name: ci
           resources:
+            # Room for the light checks next to heavy runs that wait for a node.
             - name: tekton.dev/pipelineruns
-              nominalQuota: 10
+              nominalQuota: 20
             # What fits on granzam: one Nix host (4) or two Rust builds (2 each), and next to them
             # an image build (1). The shared Tasks count as 1 (kueue.config.yaml in
             # tektonconfig.yaml), the annotation of a run is added to that.

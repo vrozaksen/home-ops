@@ -32,10 +32,3 @@ spec:
       memory: 256Mi
     limits:
       memory: 2Gi
-  webhook:
-    enabled: true
-    authentication:
-      enabled: true
-      secretRef:
-        name: renovate-webhook-token
-        key: token

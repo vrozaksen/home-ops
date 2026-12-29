@@ -7,5 +7,4 @@ resources:
   - ./home-ops.yaml
   - ./vzkn-games.yaml
   - ./infisicalsecret-forgejo.yaml
-  - ./infisicalsecret-webhook.yaml
   - ./forgejo.yaml

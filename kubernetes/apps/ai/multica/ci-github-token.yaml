@@ -1,0 +1,111 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/batch/cronjob_v1.json
+# Gives the CI of ember-dominion a GitHub token that lives one hour and can write to that
+# repository only. The key of the App (vzkn-agents) stays here: it can write to every repository.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ci-github-token
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  schedule: "*/20 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          serviceAccountName: ci-github-token
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            fsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: mint
+              # renovate: datasource=docker depName=registry.vzkn.eu/containers/toolbox
+              image: registry.vzkn.eu/containers/toolbox:3.24@sha256:c1b864a0a0b227534844d801f145a9e64693d4f266dc2922a282a9d40ad43d28
+              env:
+                - name: OWNER
+                  value: vzkn-games
+                - name: REPOSITORY
+                  value: ember-dominion
+                - name: TARGET
+                  value: https://kubernetes.default.svc/api/v1/namespaces/ci-vzkn-games/secrets/ember-dominion-github
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -eu
+                  umask 077
+                  api=https://api.github.com
+                  account=/var/run/secrets/kubernetes.io/serviceaccount
+                  b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+
+                  # The key may be stored on one line, with \n for the line breaks.
+                  sed 's/\\n/\n/g' /app/private-key > /tmp/key.pem
+                  now=$(date +%s)
+                  header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
+                  payload=$(jq -nc --argjson iat $((now - 60)) --argjson exp $((now + 540)) \
+                    --arg iss "$(cat /app/id)" '{iat: $iat, exp: $exp, iss: $iss}' | b64url)
+                  signature=$(printf '%s.%s' "$header" "$payload" |
+                    openssl dgst -sha256 -sign /tmp/key.pem -binary | b64url)
+
+                  # Headers and bodies go through files: arguments show in the process list.
+                  printf 'Authorization: Bearer %s.%s.%s\n' "$header" "$payload" "$signature" > /tmp/app
+                  printf 'Authorization: Bearer %s\n' "$(cat $account/token)" > /tmp/kube
+
+                  installation=$(curl -fsS -H @/tmp/app "$api/orgs/$OWNER/installation" | jq -er .id)
+                  jq -nc --arg repo "$REPOSITORY" \
+                    '{repositories: [$repo], permissions: {contents: "write", pull_requests: "write"}}' |
+                    curl -fsS -H @/tmp/app --data @- \
+                      "$api/app/installations/$installation/access_tokens" > /tmp/answer
+                  jq -ce '{data: {token: (.token | values | @base64)}}' /tmp/answer > /tmp/patch
+                  curl -fsS -o /dev/null --cacert $account/ca.crt -H @/tmp/kube \
+                    -H 'Content-Type: application/merge-patch+json' \
+                    -X PATCH --data @/tmp/patch "$TARGET"
+                  echo "token for $OWNER/$REPOSITORY valid until $(jq -r .expires_at /tmp/answer)"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: app
+                  mountPath: /app
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+          volumes:
+            - name: app
+              secret:
+                secretName: multica-secret
+                defaultMode: 0440
+                items:
+                  - key: GITHUB_APP_ID
+                    path: id
+                  - key: GITHUB_APP_PRIVATE_KEY
+                    path: private-key
+            - name: tmp
+              emptyDir:
+                medium: Memory
+---
+# Its right to write the one Secret is in kubernetes/platform/ci-vzkn-games/runs/github-token.yaml.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ci-github-token

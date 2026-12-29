@@ -136,24 +136,31 @@ spec:
         - $(params.build-args[*])
       script: |
         #!/bin/sh
-        set -eu
+        set -euo pipefail
         # The build arguments are the arguments of this script; put --opt before each one.
         for arg in "$@"; do
           set -- "$@" --opt "build-arg:$arg"
           shift
         done
-        buildctl --addr tcp://buildkit.ci-buildkit.svc.cluster.local:1234 \
-          --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key \
-          build --progress plain --frontend dockerfile.v0 \
-          --local "context=/source/$CONTEXT" --local "dockerfile=/source/$CONTEXT" \
-          --opt "filename=$FILE" --opt "target=$TARGET" --opt "platform=$PLATFORMS" \
-          --opt "build-arg:SOURCE_DATE_EPOCH=$(cat epoch)" \
-          --opt "label:org.opencontainers.image.source=$URL" \
-          --opt "label:org.opencontainers.image.revision=$REVISION" \
-          --opt "label:org.opencontainers.image.created=$(cat created)" \
-          "$@" \
-          --opt "build-arg:BUILDKIT_CACHE_MOUNT_NS=$CACHE_NS-${TAGS:+release}" \
-          --output type=oci,tar=false,dest=/out/image,rewrite-timestamp=true
+        build() {
+          buildctl --addr tcp://buildkit.ci-buildkit.svc.cluster.local:1234 \
+            --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key \
+            build --progress plain --frontend dockerfile.v0 \
+            --local "context=/source/$CONTEXT" --local "dockerfile=/source/$CONTEXT" \
+            --opt "filename=$FILE" --opt "target=$TARGET" --opt "platform=$PLATFORMS" \
+            --opt "build-arg:SOURCE_DATE_EPOCH=$(cat epoch)" \
+            --opt "label:org.opencontainers.image.source=$URL" \
+            --opt "label:org.opencontainers.image.revision=$REVISION" \
+            --opt "label:org.opencontainers.image.created=$(cat created)" \
+            "$@" \
+            --opt "build-arg:BUILDKIT_CACHE_MOUNT_NS=$CACHE_NS-${TAGS:+release}" \
+            --output type=oci,tar=false,dest=/out/image,rewrite-timestamp=true 2>&1 | tee /tmp/build.log
+        }
+        # BuildKit gives up on a client that stalls for half a minute, but keeps the built layers.
+        if ! build "$@"; then
+          grep -q 'no active session' /tmp/build.log || exit 1
+          build "$@"
+        fi
         # The layout holds one entry: the image, or the index of all platforms.
         sed -E 's/.*"manifests":\[\{[^]]*"digest":"(sha256:[0-9a-f]{64})".*/\1/' image/index.json | tee digest
     - name: test

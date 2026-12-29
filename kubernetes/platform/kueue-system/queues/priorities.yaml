@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/kueue.x-k8s.io/workloadpriorityclass_v1beta2.json
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: WorkloadPriorityClass
+metadata:
+  name: main
+value: 100
+description: Pushes to main and tags, which publish
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/kueue.x-k8s.io/workloadpriorityclass_v1beta2.json
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: WorkloadPriorityClass
+metadata:
+  name: pull-request
+value: 50
+description: Pull requests of people and agents
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/kueue.x-k8s.io/workloadpriorityclass_v1beta2.json
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: WorkloadPriorityClass
+metadata:
+  name: renovate
+value: 10
+description: Dependency updates

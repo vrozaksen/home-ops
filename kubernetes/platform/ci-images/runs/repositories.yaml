@@ -7,8 +7,6 @@ metadata:
   name: containers
 spec:
   url: https://git.vzkn.eu/vrozaksen/containers
-  # Runs at once; the rest of a change to many images waits.
-  concurrency_limit: 3
   git_provider:
     type: forgejo
     url: https://git.vzkn.eu

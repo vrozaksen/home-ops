@@ -24,6 +24,7 @@ locals {
     "vrozaksen/nix-config"         = 104
     "vrozaksen/qidi-q2"            = 284
     "vrozaksen/renovate-config"    = 172
+    "vrozaksen/vroxide"            = 139
   }
 }
 

@@ -4,6 +4,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: kueue-ci
+  namespace: kueue-system
 spec:
   groups:
     - name: kueue-ci

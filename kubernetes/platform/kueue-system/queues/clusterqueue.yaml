@@ -20,6 +20,8 @@ spec:
     - coveredResources:
         - tekton.dev/pipelineruns
         - heavy
+        - cpu
+        - memory
       flavors:
         - name: ci
           resources:
@@ -28,3 +30,9 @@ spec:
             # Builds, see kueue.config.yaml in tektonconfig.yaml. The two CI nodes have 8 cores.
             - name: heavy
               nominalQuota: 3
+            # Not a limit: the LimitRange of the namespaces adds these to every run, and a resource
+            # that is not listed keeps the run out. The ResourceQuotas limit the real use.
+            - name: cpu
+              nominalQuota: 1k
+            - name: memory
+              nominalQuota: 1Ti

@@ -129,6 +129,35 @@ spec:
                   - name: webhook
                     resources: *small
 
+  # Every run starts pending and Kueue lets it go when it is its turn; the queues are in
+  # platform/kueue-system. The webhook fails closed: without it no run can be created.
+  kueue:
+    disabled: false
+    multi-cluster-disabled: true
+    multi-cluster-role: ""
+    config.yaml:
+      queueName: pipelines-queue
+      cel:
+        expressions:
+          - >-
+            priority(pacEventType == "push" ? "main" :
+            has(pipelineRun.metadata.annotations) &&
+            "pipelinesascode.tekton.dev/sender" in pipelineRun.metadata.annotations &&
+            pipelineRun.metadata.annotations["pipelinesascode.tekton.dev/sender"]
+            in ["renovate-bot", "repo-killer[bot]"] ? "renovate" : "pull-request")
+          # A run that uses one of these shared Tasks counts as heavy. Others can say so themselves
+          # with the annotation kueue.konflux-ci.dev/requests-heavy: "1".
+          - >-
+            has(pipelineRun.spec.pipelineSpec) && pipelineRun.spec.pipelineSpec.tasks.exists(t,
+            has(t.taskRef) && has(t.taskRef.params) && t.taskRef.params.exists(p,
+            p.name == "name" && p.value in ["image", "mise-build", "nix"]))
+            ? [resource("heavy", 1)] : []
+    options:
+      deployments:
+        tekton-kueue-webhook:
+          spec:
+            replicas: 2
+
   chain:
     disabled: false
     generateSigningSecret: true

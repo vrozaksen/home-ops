@@ -16,8 +16,8 @@ spec:
     runnerScaleSetName: vzkn-games
     # A warm pod: short jobs (PR title) start without a pod cold start
     minRunners: 1
-    # checks, app and rust run on Tekton. With its two Rust tasks on these workers this stays
-    # below 6 x up to 3 cores: at 10, the ember-dominion primary failed its probes (28.12)
+    # checks, app and rust of ember-dominion run on Tekton; image, android and the small jobs
+    # are left. At 10, CI starved the ember-dominion primary and it failed its probes (28.12)
     maxRunners: 3
     controllerServiceAccount:
       name: actions-runner-controller

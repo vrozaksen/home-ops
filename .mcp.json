@@ -7,6 +7,10 @@
     "siderolabs-docs": {
       "type": "http",
       "url": "https://docs.siderolabs.com/mcp"
+    },
+    "tekton": {
+      "type": "http",
+      "url": "https://tekton-mcp.vzkn.eu/mcp"
     }
   }
 }

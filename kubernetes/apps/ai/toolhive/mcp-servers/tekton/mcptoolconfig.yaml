@@ -1,0 +1,16 @@
+---
+# The server has 32 tools, most of them for writing. These five are enough to see why a run failed,
+# and the rest would only fill the context of the agents.
+# yaml-language-server: $schema=https://schemas.vzkn.eu/toolhive.stacklok.dev/mcptoolconfig_v1beta1.json
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPToolConfig
+metadata:
+  name: tekton
+  namespace: ai
+spec:
+  toolsFilter:
+    - get_pipelinerun
+    - get_taskrun
+    - get_taskrun_logs
+    - list_pipelineruns
+    - list_taskruns

@@ -14,11 +14,11 @@ spec:
     githubConfigSecret: vzkn-games-runner-secret
     # Label for `runs-on:` in vzkn-games workflows
     runnerScaleSetName: vzkn-games
-    # 2 warm pods: short jobs (changes, PR title) start without a pod cold start
-    minRunners: 2
-    # 6 x up to 3 cores (owner 28.12, back from 10): with 10, CI held 3 workers at 100% CPU
-    # and the ember-dominion primary failed its probes (failover -1 -> -2)
-    maxRunners: 6
+    # A warm pod: short jobs (PR title) start without a pod cold start
+    minRunners: 1
+    # checks, app and rust of ember-dominion run on Tekton; image, android and the small jobs
+    # are left. At 10, CI starved the ember-dominion primary and it failed its probes (28.12)
+    maxRunners: 3
     controllerServiceAccount:
       name: actions-runner-controller
       namespace: actions-runner-system

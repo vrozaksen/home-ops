@@ -1,0 +1,34 @@
+---
+# Controllers that are down, Pods that do not start and full quotas have alerts in kube-prometheus-stack.
+# yaml-language-server: $schema=https://schemas.vzkn.eu/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: tekton
+spec:
+  groups:
+    - name: tekton
+      rules:
+        - alert: TektonAllRunsFail
+          expr: |
+            sum(increase(tekton_pipelines_controller_pipelinerun_total{status="failed"}[1h])) > 4
+            unless
+            sum(increase(tekton_pipelines_controller_pipelinerun_total{status="success"}[1h])) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: No CI run has succeeded for an hour
+            description: >-
+              {{ $value | humanize }} runs failed in the last hour and none succeeded. That is more
+              likely a problem of the cluster than of the code: check BuildKit, Harbor and the CI nodes.
+        - alert: TektonBuildKitRestarted
+          expr: |
+            increase(kube_pod_container_status_restarts_total{namespace="ci-buildkit"}[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: BuildKit restarted, the image builds of that moment failed
+            description: >-
+              Every build that was running lost its connection. Run them again, and look at the memory
+              of {{ $labels.pod }} if it happens more often.

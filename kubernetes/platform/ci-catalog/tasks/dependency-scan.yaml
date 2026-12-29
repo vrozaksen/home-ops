@@ -1,0 +1,165 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/tekton.dev/task_v1.json
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: dependency-scan
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  description: >-
+    Checks the lock files of a Forgejo repository against OSV, indirect dependencies too, and
+    keeps one issue with the result. Renovate only looks at the direct dependencies.
+  params:
+    - name: url
+      description: Repository to scan
+    - name: revision
+      description: Commit or branch to scan
+      default: main
+  workspaces:
+    - name: forgejo-token
+      description: Secret with provider.token, which may write issues; without it the report is only in the log
+      optional: true
+  volumes:
+    - name: source
+      emptyDir: {}
+    - name: out
+      emptyDir: {}
+  steps:
+    - name: clone
+      ref:
+        resolver: cluster
+        params:
+          - name: kind
+            value: stepaction
+          - name: name
+            value: git-clone
+          - name: namespace
+            value: ci-catalog
+      params:
+        - name: url
+          value: $(params.url)
+        - name: revision
+          value: $(params.revision)
+    - name: scan
+      image: ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612
+      workingDir: /source
+      # 1 means that it found something. The next step tells that apart from an error.
+      onError: continue
+      computeResources:
+        requests:
+          cpu: 200m
+          memory: 1Gi
+        limits:
+          memory: 4Gi  # for Go it builds the call graph
+      env:
+        - name: HOME
+          value: /tmp
+      volumeMounts:
+        - name: source
+          mountPath: /source
+        - name: out
+          mountPath: /out
+      command:
+        - /osv-scanner
+      args:
+        - scan
+        - source
+        - --recursive
+        - --allow-no-lockfiles
+        - --format=json
+        - --output-file=/out/osv.json
+        - /source
+    - name: report
+      image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
+      # Only this step sees the token, not the code of the repository.
+      workspaces:
+        - name: forgejo-token
+          mountPath: /workspace/forgejo-token
+      volumeMounts:
+        - name: out
+          mountPath: /out
+          readOnly: true
+      env:
+        - name: URL
+          value: $(params.url)
+        - name: SCAN_EXIT
+          value: $(steps.step-scan.exitCode.path)
+        - name: TOKEN_DIR
+          value: $(workspaces.forgejo-token.path)
+      script: |-
+        #!/usr/bin/env -S python3 -I
+        import json, os, re, sys, urllib.request
+
+        exit_code = open(os.environ["SCAN_EXIT"]).read().strip()
+        if exit_code not in ("0", "1"):
+            sys.exit(f"The scanner failed with code {exit_code}")
+        TITLE = "Vulnerable dependencies"
+        INTRO = "The nightly scan of the lock files found these. It updates this issue and closes it."
+
+        def version_key(version):
+            return [int(n) for n in re.findall(r"\d+", version.split("-")[0].split("+")[0])]
+
+        def clean(text):
+            return re.sub(r"[^\w./@:+~^-]", "", text)
+
+        rows, unused, notices = {}, 0, 0
+        for result in json.load(open("/out/osv.json")).get("results") or []:
+            path = clean(result["source"]["path"].removeprefix("/source/"))
+            for entry in result["packages"]:
+                name, version = entry["package"]["name"], entry["package"]["version"]
+                by_id = {v["id"]: v for v in entry.get("vulnerabilities") or []}
+                for group in entry.get("groups") or []:
+                    vulns = [by_id[i] for i in group["ids"] if i in by_id]
+                    analysis = (group.get("experimental_analysis") or {}).values()
+                    if analysis and not any(a.get("called") for a in analysis):
+                        unused += 1
+                        continue
+                    affected = [a for v in vulns for a in v.get("affected") or [] if (a.get("package") or {}).get("name") == name]
+                    if any((a.get("database_specific") or {}).get("informational") for a in affected):
+                        notices += 1
+                        continue
+                    fixes = {e["fixed"] for a in affected for r in a.get("ranges") or [] if r["type"] != "GIT"
+                             for e in r["events"] if "fixed" in e}
+                    fixes = sorted((f for f in fixes if version_key(f) > version_key(version)), key=version_key)
+                    row = rows.setdefault((name, version), {"severity": 0.0, "fix": "", "ids": [], "paths": set()})
+                    row["severity"] = max(row["severity"], float(group.get("max_severity") or 0))
+                    if fixes and version_key(fixes[0]) > version_key(row["fix"]):
+                        row["fix"] = fixes[0]
+                    row["ids"].append(clean(group["ids"][0]))
+                    row["paths"].add(path)
+
+        lines = [INTRO, "", "| Severity | Package | Installed | Fixed in | Advisories | Lock file |", "|---|---|---|---|---|---|"]
+        for (name, version), row in sorted(rows.items(), key=lambda r: (-r[1]["severity"], r[0])):
+            ids = [f"[{i}](https://osv.dev/{i})" for i in row["ids"][:4]]
+            if len(row["ids"]) > 4:
+                ids.append(f"{len(row['ids']) - 4} more")
+            lines.append(f"| {row['severity'] or '?'} | `{clean(name)}` | {clean(version)} | {clean(row['fix']) or 'no fix'} "
+                         f"| {', '.join(ids)} | {', '.join(f'`{p}`' for p in sorted(row['paths']))} |")
+        lines += ["", f"Left out: {unused} in Go code that is never called, {notices} notices such as unmaintained crates."]
+        body = "\n".join(lines)
+        print(body if rows else f"No vulnerable dependencies. {lines[-1]}")
+
+        token_file = os.path.join(os.environ["TOKEN_DIR"], "provider.token")
+        if not os.environ["TOKEN_DIR"] or not os.path.exists(token_file):
+            sys.exit(0)
+        host, repo = re.fullmatch(r"(https://[^/]+)/([\w.-]+/[\w.-]+?)(?:\.git)?", os.environ["URL"]).groups()
+
+        def api(method, path, data=None):
+            request = urllib.request.Request(
+                f"{host}/api/v1/repos/{repo}/{path}", method=method, data=json.dumps(data).encode() if data else None,
+                headers={"Authorization": "token " + open(token_file).read().strip(), "Content-Type": "application/json"})
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.load(response)
+
+        issues = api("GET", "issues?state=open&type=issues&created_by=tekton&limit=50")
+        issue = next((i for i in issues if i["title"] == TITLE), None)
+        if rows and not issue:
+            issue = api("POST", "issues", {"title": TITLE, "body": body})
+            print("Opened", issue["html_url"])
+        elif rows and issue["body"] != body:
+            api("PATCH", f"issues/{issue['number']}", {"body": body})
+            print("Updated", issue["html_url"])
+        elif issue and not rows:
+            api("PATCH", f"issues/{issue['number']}", {"state": "closed"})
+            print("Closed", issue["html_url"])

@@ -1,0 +1,69 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/triggers.tekton.dev/trigger_v1beta1.json
+apiVersion: triggers.tekton.dev/v1beta1
+kind: Trigger
+metadata:
+  name: dependency-scan
+spec:
+  interceptors:
+    - ref:
+        name: cel
+      params:
+        - name: filter
+          value: has(body.schedule) && body.schedule == "dependency-scan"
+  bindings: []
+  template:
+    ref: dependency-scan
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/triggers.tekton.dev/triggertemplate_v1beta1.json
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerTemplate
+metadata:
+  name: dependency-scan
+spec:
+  resourcetemplates:
+    - apiVersion: tekton.dev/v1
+      kind: PipelineRun
+      metadata:
+        generateName: dependency-scan-
+      spec:
+        timeouts:
+          pipeline: 1h
+        workspaces:
+          - name: forgejo-token
+            secret:
+              secretName: forgejo-pac
+        params:
+          # Every repository with lock files that the bot `tekton` may write to.
+          - name: repos
+            value:
+              - https://git.vzkn.eu/Omnichassis/engineering
+              - https://git.vzkn.eu/Omnichassis/firmware
+              - https://git.vzkn.eu/Omnichassis/fleet
+              - https://git.vzkn.eu/Omnichassis/infra
+              - https://git.vzkn.eu/Omnichassis/os
+              - https://git.vzkn.eu/vrozaksen/containers
+              - https://git.vzkn.eu/vrozaksen/vroxide
+        pipelineSpec:
+          params:
+            - name: repos
+              type: array
+          workspaces:
+            - name: forgejo-token
+          tasks:
+            - name: scan
+              matrix:
+                params:
+                  - name: url
+                    value: $(params.repos[*])
+              taskRef:
+                resolver: cluster
+                params:
+                  - name: kind
+                    value: task
+                  - name: name
+                    value: dependency-scan
+                  - name: namespace
+                    value: ci-catalog
+              workspaces:
+                - name: forgejo-token

@@ -1,0 +1,86 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cilium.io/ciliumnetworkpolicy_v2.json
+# DNS comes from allow-dns-egress.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: listener
+spec:
+  endpointSelector:
+    matchLabels:
+      eventlistener: events
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: schedule
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "8080"
+  egress:
+    - toEntities:
+        - kube-apiserver
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: tekton-pipelines
+            app.kubernetes.io/component: interceptors
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "8443"
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: schedule
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: schedule
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            eventlistener: events
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "8080"
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cilium.io/ciliumnetworkpolicy_v2.json
+# The runs: our git server and the internet.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: runs
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: tekton.dev/taskRun
+        operator: Exists
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  egress:
+    # git.vzkn.eu resolves to envoy-external; with socket-LB the policy sees the Envoy pod.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "10443"
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "443"

@@ -1,0 +1,12 @@
+---
+# Pipelines that start on a schedule or an event outside git. Pipelines as Code does the git events.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: _
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    home-ops.io/ci: "true"  # drops the cluster-wide egress rule
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest

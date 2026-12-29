@@ -28,7 +28,6 @@
     "flux": "pipe",
     "talos": "linux",
     // namespaces
-    "actions-runner-system": "github",
     "ai": "robot",
     "cert-manager": "guard",
     "default": "constant",

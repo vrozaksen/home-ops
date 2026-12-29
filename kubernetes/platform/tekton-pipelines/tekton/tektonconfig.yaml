@@ -261,15 +261,15 @@ spec:
                   - name: tekton-dashboard
                     resources: *small
 
-  # Results keeps the history and logs. A finished pod holds its disk until it is deleted,
-  # about 60 GB for a desktop host build, so runs go after 6 hours.
+  # A run goes 5 minutes after its end, once it is signed, stored in Results and reported to the
+  # pull request. Its logs stay in VictoriaLogs for 14 days.
   pruner:
+    disabled: true  # the older one, a CronJob
+  tektonpruner:
     disabled: false
-    schedule: "*/15 * * * *"
-    keep-since: 120  # minutes; older logs are in VictoriaLogs
-    resources:
-      - pipelinerun
-      - taskrun
+    global-config:
+      enforcedConfigLevel: global
+      ttlSecondsAfterFinished: 300
 
   platforms:
     kubernetes:
@@ -278,6 +278,12 @@ spec:
         settings:
           application-name: Tekton CI
           tekton-dashboard-url: https://tekton.vzkn.eu
+          # Links in pull requests go to the logs: the Dashboard forgets a run with its pods.
+          custom-console-name: VictoriaLogs
+          custom-console-url: https://vlogs.vzkn.eu
+          custom-console-url-namespace: https://tekton.vzkn.eu/#/namespaces/{{ namespace }}/pipelineruns
+          custom-console-url-pr-details: "https://vlogs.vzkn.eu/select/vmui/#/?g0.range_input=14d&limit=1000&query=%22kubernetes.pod_labels.tekton.dev%2FpipelineRun%22%3A%3D%22{{ pr }}%22"
+          custom-console-url-pr-tasklog: "https://vlogs.vzkn.eu/select/vmui/#/?g0.range_input=14d&limit=1000&query=%22kubernetes.pod_labels.tekton.dev%2FpipelineRun%22%3A%3D%22{{ pr }}%22%20%22kubernetes.pod_labels.tekton.dev%2FpipelineTask%22%3A%3D%22{{ task }}%22"
         options:
           deployments:
             pipelines-as-code-controller:

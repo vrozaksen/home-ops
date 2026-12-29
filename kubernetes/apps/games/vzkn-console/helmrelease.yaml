@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 # VZKN Console: static files only. The whole host is behind Kanidm
 # (securitypolicy.yaml); each game's API is reached under /g/<game>/.
@@ -15,7 +16,7 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       imagePullSecrets:
-        - name: ember-dominion-ghcr
+        - name: vzkn-console-harbor
       securityContext:
         runAsNonRoot: true
         runAsUser: 101
@@ -29,9 +30,9 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/vzkn-games/console
-              tag: main # {"$imagepolicy": "games:vzkn-console:tag"}
-              digest: "sha256:84ef306a31656b6f0e3a651099d2f033cd7dccdaf643e0cf390fa491d7240d9b" # {"$imagepolicy": "games:vzkn-console:digest"}
+              repository: registry.vzkn.eu/vzkn-games/console
+              tag: main  # {"$imagepolicy": "games:vzkn-console:tag"}
+              digest: "sha256:980483027cfadc8eb8bc3d01b4c7657d0a5c6f287ae80efbc785ccc5527963e9"  # {"$imagepolicy": "games:vzkn-console:digest"}
             probes:
               liveness: &probe
                 enabled: true

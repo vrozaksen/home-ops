@@ -38,6 +38,8 @@ spec:
       repository: ghcr.io/rook/ceph
     monitoring:
       enabled: true
+    # The default plus expiry rules. bucketPolicy stays off, it can break the store for everyone.
+    obcAllowAdditionalConfigFields: "maxObjects,maxSize,bucketLifecycle"
     resources:
       requests:
         memory: 128Mi  # unchangable

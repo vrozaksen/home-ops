@@ -6,3 +6,4 @@ resources:
   # The rest (context7, flux, forgejo, kubectl, siderolabs-docs, talos) sits in
   # .archive/ai/toolhive-mcp: zero calls in 30 days, ~20k tokens of tool schemas.
   - ./caldav/ks.yaml
+  - ./tekton/ks.yaml

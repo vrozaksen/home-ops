@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/toolhive.stacklok.dev/mcpserver_v1beta1.json
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: tekton
+  namespace: ai
+spec:
+  image: registry.vzkn.eu/containers/tekton-mcp:0.0.1
+  transport: streamable-http
+  mcpPort: 8080
+  proxyPort: 8080
+  groupRef:
+    name: mcp-tools
+  serviceAccount: tekton-mcp
+  toolConfigRef:
+    name: tekton
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 256Mi

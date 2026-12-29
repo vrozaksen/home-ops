@@ -145,8 +145,9 @@ spec:
             "pipelinesascode.tekton.dev/sender" in pipelineRun.metadata.annotations &&
             pipelineRun.metadata.annotations["pipelinesascode.tekton.dev/sender"]
             in ["renovate-bot", "repo-killer[bot]"] ? "renovate" : "pull-request")
-          # A run that uses one of these shared Tasks counts as heavy. Others can say so themselves
-          # with the annotation kueue.konflux-ci.dev/requests-heavy: "1".
+          # A run that uses one of these shared Tasks counts as 1 heavy. The annotation
+          # kueue.konflux-ci.dev/requests-heavy of a run is added to that; the quota is in
+          # kubernetes/platform/kueue-system/queues/clusterqueue.yaml.
           - >-
             has(pipelineRun.spec.pipelineSpec) && pipelineRun.spec.pipelineSpec.tasks.exists(t,
             has(t.taskRef) && has(t.taskRef.params) && t.taskRef.params.exists(p,

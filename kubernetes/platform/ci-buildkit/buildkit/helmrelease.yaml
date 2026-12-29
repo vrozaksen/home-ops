@@ -85,7 +85,7 @@ spec:
             resources:
               requests:
                 cpu: "1"  # the same share as a CI task, or those starve it on a busy node
-                memory: 4Gi
+                memory: 2Gi  # more does not fit next to the workloads on alne and ainias
               limits:
                 cpu: "3"  # databases and Ceph OSDs share the workers
                 memory: 8Gi

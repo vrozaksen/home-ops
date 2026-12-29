@@ -1,0 +1,98 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/tekton.dev/stepaction_v1beta1.json
+apiVersion: tekton.dev/v1beta1
+kind: StepAction
+metadata:
+  name: git-clone
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  description: >-
+    Clones a repository with its full history into /source and checks out one commit. A step uses
+    it with the cluster resolver (kind stepaction, namespace ci-catalog). In a Task without root,
+    later steps that call git need GIT_CONFIG_COUNT=1, GIT_CONFIG_KEY_0=safe.directory and
+    GIT_CONFIG_VALUE_0=/source.
+  params:
+    - name: url
+      description: Repository to clone
+    - name: revision
+      description: Commit to check out
+    - name: submodules
+      description: Clone the submodules too
+      default: "false"
+    - name: merge
+      description: >-
+        Branch to merge into the checkout, e.g. main for a pull request. The results still
+        describe the commit without the merge.
+      default: ""
+    - name: credentials
+      description: Directory with the .git-credentials of a private repository
+      default: ""
+    - name: volume
+      description: Volume of the Task that receives the files
+      default: source
+  results:
+    - name: url
+      description: Cloned repository
+    - name: commit
+      description: Checked out commit
+    - name: epoch
+      description: Date of the commit in seconds since 1970
+    - name: created
+      description: Date of the commit in ISO 8601
+  image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
+  workingDir: /source
+  volumeMounts:
+    - name: $(params.volume)
+      mountPath: /source
+  env:
+    - name: URL
+      value: $(params.url)
+    - name: REVISION
+      value: $(params.revision)
+    - name: SUBMODULES
+      value: $(params.submodules)
+    - name: MERGE
+      value: $(params.merge)
+    - name: CREDENTIALS
+      value: $(params.credentials)
+  script: |-
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # A run without root does not own the volume, which git refuses.
+    export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
+    git=(git)
+    if [[ -e "$CREDENTIALS/.git-credentials" ]]; then
+      git+=(-c "credential.helper=store --file=$CREDENTIALS/.git-credentials")
+    fi
+    # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
+    retry_git() {
+      attempt=1
+      for pause in 15 30 60 120; do
+        echo "Attempt $attempt of 5: $*"
+        "$@" && return
+        echo "Failed, next attempt in ${pause}s"
+        sleep "$pause"
+        attempt=$((attempt + 1))
+      done
+      echo "Attempt 5 of 5: $*"
+      "$@"
+    }
+    # Full history: commitlint compares the branch with origin/main.
+    retry_git "${git[@]}" clone --quiet "$URL" .
+    # A clone lacks the commits of forks and of deleted branches.
+    if ! git cat-file -e "$REVISION^{commit}" 2>/dev/null; then
+      retry_git "${git[@]}" fetch --quiet origin "$REVISION"
+    fi
+    git -c advice.detachedHead=false checkout --quiet "$REVISION"
+    printf '%s' "$URL" > "$(step.results.url.path)"
+    git show -s --format=%H HEAD | tr -d '\n' > "$(step.results.commit.path)"
+    git show -s --format=%ct HEAD | tr -d '\n' > "$(step.results.epoch.path)"
+    git show -s --format=%cI HEAD | tr -d '\n' > "$(step.results.created.path)"
+    if [[ -n "$MERGE" ]]; then
+      git -c user.name=ci -c user.email=ci@localhost merge --quiet --no-edit "origin/$MERGE"
+    fi
+    if [[ "$SUBMODULES" == true ]]; then
+      # --force: a repeated update otherwise leaves what the failed one had already cloned empty.
+      retry_git "${git[@]}" submodule update --init --recursive --force --quiet
+    fi

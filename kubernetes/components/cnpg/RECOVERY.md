@@ -224,7 +224,8 @@ flux resume kustomization forgejo -n flux-system
 kubectl get cluster postgres-forgejo -n development -w
 
 # Check recovery logs
-kubectl logs -n development postgres-forgejo-1 -f | grep recovery
+# CNPG 1.31+: recovery runs in the bootstrap-instance init container of the first pod
+kubectl logs -n development postgres-forgejo-1 -c bootstrap-instance -f | grep recovery
 ```
 
 Expected output:

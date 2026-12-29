@@ -194,18 +194,6 @@
       changelogUrl: "https://www.pgadmin.org/docs/pgadmin4/latest/release_notes.html",
     },
     {
-      description: "Changelog link for Forgejo runner",
-      matchPackageNames: ["data.forgejo.org/forgejo/runner"],
-      changelogUrl: "https://code.forgejo.org/forgejo/runner",
-    },
-    {
-      // git.erwanleboucher.dev is not auto-detected as Forgejo by
-      // detectPlatform(); enabling notes would need a hostRules entry.
-      description: "Changelog link for Forgejo runner-k8s-plugin",
-      matchPackageNames: ["/eleboucher/runner-k8s-plugin/"],
-      changelogUrl: "https://git.erwanleboucher.dev/eleboucher/runner-k8s-plugin",
-    },
-    {
       // Chart tags are "chart-vX.Y.Z" and there is no CHANGELOG.md anywhere
       description: "Changelog link for Reloader",
       matchPackageNames: ["/stakater/charts/reloader/"],

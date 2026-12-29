@@ -95,19 +95,6 @@ cleanse-pods:
         kubectl delete pods --all-namespaces --field-selector "status.phase=$phase" --ignore-not-found=true
     done
 
-# https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners-with-actions-runner-controller/deploying-runner-scale-sets-with-actions-runner-controller#upgrading-arc
-[confirm('Uninstall and re-reconcile the ARC controller and runners [y|N] ?')]
-[doc('Upgrade actions-runner-controller')]
-[group('Debug')]
-upgrade-arc:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    helm -n actions-runner-system uninstall vzkn-games-runner
-    helm -n actions-runner-system uninstall actions-runner-controller
-    sleep 5
-    flux -n actions-runner-system reconcile hr actions-runner-controller
-    flux -n actions-runner-system reconcile hr vzkn-games-runner
-
 [arg('state', pattern='suspend|resume')]
 [doc('Suspend or resume Kopiur, which stops it spawning mover Jobs')]
 [group('Kopiur')]

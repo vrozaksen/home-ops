@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/triggers.tekton.dev/eventlistener_v1beta1.json
+# Reachable only inside the cluster: http://el-events.ci-events.svc.cluster.local:8080
+apiVersion: triggers.tekton.dev/v1beta1
+kind: EventListener
+metadata:
+  name: events
+spec:
+  serviceAccountName: events
+  triggers:
+    - triggerRef: dependency-scan
+  resources:
+    kubernetesResource:
+      spec:
+        template:
+          spec:
+            containers:
+              - resources:
+                  requests:
+                    cpu: 10m
+                    memory: 32Mi
+                  limits:
+                    memory: 128Mi

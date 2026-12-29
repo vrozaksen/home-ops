@@ -1,0 +1,82 @@
+---
+# The ClusterRole that Triggers brings for this can read every Secret of the cluster, so these are our own.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: events
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/role-rbac-v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: events
+rules:
+  - apiGroups:
+      - "triggers.tekton.dev"
+    resources:
+      - "eventlisteners"
+      - "interceptors"
+      - "triggerbindings"
+      - "triggers"
+      - "triggertemplates"
+    verbs:
+      - "get"
+      - "list"
+      - "watch"
+  - apiGroups:
+      - "tekton.dev"
+    resources:
+      - "pipelineruns"
+    verbs:
+      - "create"
+  - apiGroups:
+      - ""
+    resources:
+      - "events"
+    verbs:
+      - "create"
+      - "patch"
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/rolebinding-rbac-v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: events
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: events
+subjects:
+  - kind: ServiceAccount
+    name: events
+    namespace: ci-events
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/clusterrole-rbac-v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ci-events-listener
+rules:
+  - apiGroups:
+      - "triggers.tekton.dev"
+    resources:
+      - "clusterinterceptors"
+      - "clustertriggerbindings"
+    verbs:
+      - "get"
+      - "list"
+      - "watch"
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/clusterrolebinding-rbac-v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ci-events-listener
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ci-events-listener
+subjects:
+  - kind: ServiceAccount
+    name: events
+    namespace: ci-events

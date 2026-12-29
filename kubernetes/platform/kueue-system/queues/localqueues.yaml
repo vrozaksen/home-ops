@@ -14,6 +14,15 @@ apiVersion: kueue.x-k8s.io/v1beta2
 kind: LocalQueue
 metadata:
   name: pipelines-queue
+  namespace: ci-events
+spec:
+  clusterQueue: ci
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/kueue.x-k8s.io/localqueue_v1beta2.json
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: pipelines-queue
   namespace: ci-images
 spec:
   clusterQueue: ci

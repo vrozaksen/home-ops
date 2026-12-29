@@ -64,6 +64,7 @@ spec:
             - key: kubernetes.io/metadata.name
               operator: In
               values:
+                - ci-events
                 - ci-home-ops
                 - ci-images
                 - ci-infra

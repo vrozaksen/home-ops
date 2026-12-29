@@ -11,3 +11,22 @@ spec:
   storageClassName: ceph-bucket
   additionalConfig:
     maxSize: 50G
+    # Test archives go away if the cleanup of a run did not work. sccache never deletes, and at
+    # maxSize every upload would fail. Keep the rules sorted by ID, or Rook writes them every time.
+    bucketLifecycle: |-
+      {
+        "Rules": [
+          {
+            "ID": "nextest-archives",
+            "Status": "Enabled",
+            "Prefix": "ember-dominion-nextest/",
+            "Expiration": {"Days": 1}
+          },
+          {
+            "ID": "sccache",
+            "Status": "Enabled",
+            "Prefix": "ember-dominion/",
+            "Expiration": {"Days": 30}
+          }
+        ]
+      }

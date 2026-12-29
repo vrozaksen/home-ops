@@ -77,6 +77,9 @@ spec:
               env:
                 - name: XDG_CACHE_HOME
                   value: /work/cache
+                # Without it a chart update of all apps takes 2.3 GiB, with it 0.9 GiB.
+                - name: GOMEMLIMIT
+                  value: 1500MiB
               volumeMounts:
                 - name: flate
                   mountPath: /flate

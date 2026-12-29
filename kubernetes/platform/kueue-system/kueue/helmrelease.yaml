@@ -53,6 +53,10 @@ spec:
         integrations:
           externalFrameworks:
             - pipelineruns.tekton.dev
+        # Always on, 30m by default. Tekton never reports its pods as ready, so this stops every run
+        # that takes longer. Pipelines have their own timeouts, 3h at most.
+        waitForPodsReady:
+          timeout: 24h
         # The chart always installs its webhook for Jobs, and that one fails closed. Without this
         # selector no Job in the cluster could start while Kueue is down, backups included.
         managedJobsNamespaceSelector:

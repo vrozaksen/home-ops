@@ -33,7 +33,7 @@ spec:
         - name: envoy-internal
           namespace: network
     webhook:
-      enabled: true
+      enabled: false  # every job scans hourly, no forge calls it
     config:
       deleteSuccessfulJobs: true
       jobTTLSecondsAfterFinished: 3600

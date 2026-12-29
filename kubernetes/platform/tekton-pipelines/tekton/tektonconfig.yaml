@@ -265,8 +265,8 @@ spec:
   # about 60 GB for a desktop host build, so runs go after 6 hours.
   pruner:
     disabled: false
-    schedule: "0 * * * *"
-    keep-since: 360
+    schedule: "*/15 * * * *"
+    keep-since: 120  # minutes; older logs are in VictoriaLogs
     resources:
       - pipelinerun
       - taskrun

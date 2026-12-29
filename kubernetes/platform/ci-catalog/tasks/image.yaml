@@ -175,10 +175,20 @@ spec:
           set -- "$@" --opt "build-arg:$arg"
           shift
         done
-        build() {
+        builder() {
           buildctl --addr tcp://buildkit.ci-buildkit.svc.cluster.local:1234 \
-            --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key \
-            build --progress plain --frontend dockerfile.v0 \
+            --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key "$@"
+        }
+        # An update of BuildKit, or a wait for room on a node, takes it away for some minutes.
+        attempt=1
+        until builder debug workers > /dev/null 2> /tmp/builder.log; do
+          [ "$attempt" -lt 60 ] || { cat /tmp/builder.log; echo "BuildKit did not come back in 15 minutes"; exit 1; }
+          [ "$attempt" -gt 1 ] || echo "Waiting for BuildKit"
+          attempt=$((attempt + 1))
+          sleep 15
+        done
+        build() {
+          builder build --progress plain --frontend dockerfile.v0 \
             --local "context=/source/$CONTEXT" --local "dockerfile=/source/$CONTEXT" \
             --opt "filename=$FILE" --opt "target=$TARGET" --opt "platform=$PLATFORMS" \
             --opt "build-arg:SOURCE_DATE_EPOCH=$EPOCH" \

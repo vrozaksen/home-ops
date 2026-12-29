@@ -11,6 +11,27 @@ spec:
   policy:
     rebootMode: powercycle
     waitForVolumeDetach: true
+  # Starts after the 00:00 CNPG backups; no node starts past 04:00, ahead of the 04:30 etcd defrag.
+  maintenance:
+    windows:
+      - start: "0 1 * * *"
+        duration: 3h
+        timezone: Europe/Warsaw
+  # Alerts a planned node reboot (and the noout hook) raises by itself. Stuck-node,
+  # PG, etcd and Gatus alerts stay live on purpose.
+  silences:
+    - matchers:
+        - name: alertname
+          value: Ceph(HealthWarning|MonDown|OSDDown|OSDDownHigh|OSDHostDown|SlowOps|DaemonSlowOps)|Cilium(NodeUnreachable|NodeConnectivityUnreachable|HealthEndpointsUnreachable)|TargetDown
+          matchType: "=~"
+      maxDuration: 3h
+    # A queued KubernetesUpgrade waiting for this rollout is not a fault.
+    - matchers:
+        - name: alertname
+          value: TupprUpgradeBlocked
+        - name: reason
+          value: WaitingForOtherUpgrade
+      maxDuration: 3h
   # Rebooting a node makes Ceph mark its OSD out and start backfilling, which
   # has repeatedly cascaded into slow ops and blocked RBD. noout holds the map
   # still for the upgrade. Routed through the toolbox because the hook Job runs

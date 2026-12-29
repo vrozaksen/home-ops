@@ -99,3 +99,23 @@ spec:
   settings:
     # Pull requests run the .tekton/ of main, so they cannot pick the push credentials.
     pipelinerun_provenance: default_branch
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/pipelinesascode.tekton.dev/repository_v1alpha1.json
+apiVersion: pipelinesascode.tekton.dev/v1alpha1
+kind: Repository
+metadata:
+  name: vroxide
+spec:
+  url: https://git.vzkn.eu/vrozaksen/vroxide
+  git_provider:
+    type: forgejo
+    url: https://git.vzkn.eu
+    secret:
+      name: forgejo-pac
+      key: provider.token
+    webhook_secret:
+      name: forgejo-pac
+      key: webhook.secret
+  settings:
+    # Pull requests run the .tekton/ of main, so they cannot pick the push credentials.
+    pipelinerun_provenance: default_branch

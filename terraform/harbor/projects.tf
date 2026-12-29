@@ -23,10 +23,11 @@ locals {
       auto_sbom_generation        = true
       storage_quota               = 10
     }
+    # No content trust, for the reason given at "containers".
     "vroxide" = {
       public                      = true
       vulnerability_scanning      = true
-      enable_content_trust_cosign = true
+      enable_content_trust_cosign = false
       auto_sbom_generation        = true
       storage_quota               = 10
     }

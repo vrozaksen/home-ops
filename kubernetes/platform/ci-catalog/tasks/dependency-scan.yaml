@@ -49,9 +49,9 @@ spec:
       computeResources:
         requests:
           cpu: 200m
-          memory: 512Mi
+          memory: 1Gi
         limits:
-          memory: 2Gi
+          memory: 4Gi  # for Go it builds the call graph
       env:
         - name: HOME
           value: /tmp

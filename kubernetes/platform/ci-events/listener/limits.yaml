@@ -7,7 +7,7 @@ metadata:
 spec:
   hard:
     requests.cpu: "1"
-    requests.memory: 2Gi
+    requests.memory: 4Gi
     pods: "20"
     persistentvolumeclaims: "0"
 ---
@@ -19,6 +19,9 @@ metadata:
 spec:
   limits:
     - type: Container
+      # Half a shared worker: CI at full speed starved the databases there (16.12, 28.12).
+      default:
+        cpu: "3"
       defaultRequest:
         cpu: 20m
         memory: 64Mi

@@ -87,7 +87,7 @@ spec:
           app:
             image:
               repository: mirror.gcr.io/library/elasticsearch
-              tag: 9.5.8@sha256:5ec9e17ba2aefd2e7b7f3c68767523ec5d04d5b9d373c2cfa962e51a7ec717e4
+              tag: 9.5.9@sha256:6b7f2fdc9f50a8278b7ae6967ca404197f8b9fcef3c7b401f1aefc1d154107e2
             env:
               # ~1700 videos; TA's 1g default is sized for much bigger libraries
               ES_JAVA_OPTS: -Xms768m -Xmx768m

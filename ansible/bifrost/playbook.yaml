@@ -64,6 +64,8 @@
       no_log: true
 
     - name: Validate required secrets
+      tags:
+        - always
       ansible.builtin.fail:
         msg: "Required secret '{{ item }}' is empty in Infisical"
       when: lookup('vars', item | lower) == ""
@@ -284,7 +286,7 @@
           no_log: true
           loop:
             - {name: infisical_client_secret, value: "{{ infisical_dococd_client_secret }}"}
-            - {name: api_secret, value: "{{ dococd_api_secret }}"}
+            - {name: api_keys, value: "{{ [{'key': dococd_api_secret, 'role': 'full'}] | to_nice_yaml }}"}
             - {name: webhook_secret, value: "{{ dococd_webhook_secret }}",}
 
         - name: Write doco-cd env (only INFISICAL_CLIENT_ID)

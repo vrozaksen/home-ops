@@ -100,9 +100,23 @@ spec:
         if [[ -e "$GIT_AUTH/.git-credentials" ]]; then
           git+=(-c "credential.helper=store --file=$GIT_AUTH/.git-credentials")
         fi
-        "${git[@]}" clone --quiet "$URL" .
+        # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
+        retry_git() {
+          attempt=1
+          for pause in 15 30 60 120; do
+            echo "Attempt $attempt of 5: $*"
+            "$@" && return
+            echo "Failed, next attempt in ${pause}s"
+            sleep "$pause"
+            attempt=$((attempt + 1))
+          done
+          echo "Attempt 5 of 5: $*"
+          "$@"
+        }
+        retry_git "${git[@]}" clone --quiet "$URL" .
         git checkout --quiet "$REVISION"
-        "${git[@]}" submodule update --init --recursive --quiet
+        # --force: a repeated update otherwise leaves what the failed one had already cloned empty.
+        retry_git "${git[@]}" submodule update --init --recursive --force --quiet
         printf '%s' "$URL" > "$(results.CHAINS-GIT_URL.path)"
         git rev-parse HEAD | tr -d '\n' > "$(results.CHAINS-GIT_COMMIT.path)"
         # Dates come from the commit, so the same commit gives the same image.

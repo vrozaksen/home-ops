@@ -77,10 +77,23 @@ spec:
               script: |-
                 #!/bin/sh
                 set -eu
-                git clone --quiet "$URL" /work/src
+                # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
+                retry_git() {
+                  attempt=1
+                  for pause in 15 30 60 120; do
+                    echo "Attempt $attempt of 5: $*"
+                    "$@" && return
+                    echo "Failed, next attempt in ${pause}s"
+                    sleep "$pause"
+                    attempt=$((attempt + 1))
+                  done
+                  echo "Attempt 5 of 5: $*"
+                  "$@"
+                }
+                retry_git git clone --quiet "$URL" /work/src
                 cd /work/src
                 # A clone lacks the commits of forks and of deleted branches.
-                git fetch --quiet origin "$REVISION"
+                retry_git git fetch --quiet origin "$REVISION"
                 git checkout --quiet "$REVISION"
                 # Without main, a plan of an older branch destroys what main added since.
                 git -c user.name=ci -c user.email=ci@localhost merge --quiet --no-edit origin/main

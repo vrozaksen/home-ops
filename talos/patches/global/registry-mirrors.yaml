@@ -89,13 +89,6 @@ endpoints:
 ---
 apiVersion: v1alpha1
 kind: RegistryMirrorConfig
-name: git.erwanleboucher.dev
-endpoints:
-  - url: https://registry.vzkn.eu/v2/proxy-eleboucher
-    overridePath: true
----
-apiVersion: v1alpha1
-kind: RegistryMirrorConfig
 name: cr.fluentbit.io
 endpoints:
   - url: https://registry.vzkn.eu/v2/proxy-fluentbit

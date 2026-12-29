@@ -8,6 +8,12 @@ spec:
   kubernetes:
     # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
     version: v1.37.1
+  # Starts after the 00:00 CNPG backups; no node starts past 04:00, ahead of the 04:30 etcd defrag.
+  maintenance:
+    windows:
+      - start: "0 1 * * *"
+        duration: 3h
+        timezone: Europe/Warsaw
   healthChecks:
     - apiVersion: kopiur.home-operations.com/v1alpha1
       kind: Snapshot

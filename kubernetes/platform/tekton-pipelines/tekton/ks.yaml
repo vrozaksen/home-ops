@@ -11,6 +11,8 @@ spec:
   dependsOn:
     - name: kanidm
       namespace: security
+    - name: kueue-queues
+      namespace: kueue-system
     - name: plugin-barman-cloud
       namespace: database
     - name: tekton-operator

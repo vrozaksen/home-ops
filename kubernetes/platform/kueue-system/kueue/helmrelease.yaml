@@ -1,0 +1,67 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/source.toolkit.fluxcd.io/ocirepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: kueue
+spec:
+  interval: 1h
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 0.19.16  # the plugin of the Tekton Operator supports 0.19 only
+  url: oci://registry.k8s.io/kueue/charts/kueue
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kueue
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: kueue
+  interval: 1h
+  values:
+    enablePrometheus: true
+    metrics:
+      prometheusNamespace: observability
+    controllerManager:
+      manager:
+        resources:
+          requests:
+            cpu: 20m
+            memory: 128Mi
+          limits:
+            cpu: null
+            memory: 512Mi
+    managerConfig:
+      controllerManagerConfigYaml: |-
+        apiVersion: config.kueue.x-k8s.io/v1beta2
+        kind: Configuration
+        health:
+          healthProbeBindAddress: :8081
+        metrics:
+          bindAddress: :8443
+          enableClusterQueueResources: true
+        webhook:
+          port: 9443
+        leaderElection:
+          leaderElect: true
+          resourceName: c1f6bfd2.kueue.x-k8s.io
+        integrations:
+          externalFrameworks:
+            - pipelineruns.tekton.dev
+        # The chart always installs its webhook for Jobs, and that one fails closed. Without this
+        # selector no Job in the cluster could start while Kueue is down, backups included.
+        managedJobsNamespaceSelector:
+          matchExpressions:
+            - key: kubernetes.io/metadata.name
+              operator: In
+              values:
+                - ci-home-ops
+                - ci-images
+                - ci-infra
+                - ci-omnichassis
+                - ci-vzkn-games

@@ -1,8 +1,0 @@
-{
-  "id": "granzam",
-  "name": "CI worker (ThinkCentre M920q), former Omnichassis bench",
-  "profile": "talos",
-  "selector": {
-    "mac": "f8:75:a4:09:50:fd"
-  }
-}

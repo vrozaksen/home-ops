@@ -27,6 +27,9 @@ spec:
         - key: node-role.kubernetes.io/control-plane
           operator: Exists
           effect: NoSchedule
+        - key: ci
+          operator: Exists
+          effect: NoSchedule
     controllers:
       kmsg-bridge:
         type: daemonset
@@ -37,7 +40,7 @@ spec:
             image:
               # renovate: datasource=docker depName=docker.io/timberio/vector
               repository: docker.io/timberio/vector
-              tag: 0.62.0-distroless-libc
+              tag: 0.64.0-distroless-libc
             args:
               - --config
               - /etc/vector/vector.yaml

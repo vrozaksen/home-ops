@@ -29,9 +29,6 @@ spec:
         image:
           repository: infisical/kubernetes-operator
           tag: v0.11.22
-        env:
-          - name: TZ
-            value: Europe/Warsaw
         resources:
           requests:
             cpu: 10m

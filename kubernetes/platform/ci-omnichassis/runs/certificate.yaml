@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cert-manager.io/certificate_v1.json
+# Lets the Task `image` reach the builder in ci-buildkit.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: buildkit-client
+spec:
+  secretName: buildkit-client-tls
+  duration: 2160h  # 90d
+  renewBefore: 360h  # 15d
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - client auth
+    - digital signature
+  commonName: ci-omnichassis
+  issuerRef:
+    name: buildkit
+    kind: ClusterIssuer

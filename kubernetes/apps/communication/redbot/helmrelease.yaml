@@ -14,9 +14,6 @@ spec:
       redbot:
         annotations:
           reloader.stakater.com/auto: "true"
-        pod:
-          annotations:
-            k8tz.io/timezone: "Europe/Warsaw"
         containers:
           app:
             image:

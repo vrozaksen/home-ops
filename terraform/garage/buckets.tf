@@ -5,6 +5,7 @@ locals {
     "mlflow",
     "multica",
     "rxresume",
+    "tekton-results",
     "tfstate-mikrotik-terraform"
   ]
 }

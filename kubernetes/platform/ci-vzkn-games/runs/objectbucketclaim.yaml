@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/objectbucket.io/objectbucketclaim_v1alpha1.json
+# sccache of the Rust builds: a cache only. Rook writes the Secret
+# `sccache-bucket` with the keys; the other settings are in configmap.yaml.
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: sccache-bucket
+spec:
+  bucketName: vzkn-games-ci-sccache
+  storageClassName: ceph-bucket
+  additionalConfig:
+    maxSize: 50G
+    # Test archives go away if the cleanup of a run did not work. sccache never deletes, and at
+    # maxSize every upload would fail. Keep the rules sorted by ID, or Rook writes them every time.
+    bucketLifecycle: |-
+      {
+        "Rules": [
+          {
+            "ID": "nextest-archives",
+            "Status": "Enabled",
+            "Prefix": "ember-dominion-nextest/",
+            "Expiration": {"Days": 1}
+          },
+          {
+            "ID": "sccache",
+            "Status": "Enabled",
+            "Prefix": "ember-dominion/",
+            "Expiration": {"Days": 30}
+          }
+        ]
+      }

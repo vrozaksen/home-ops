@@ -31,6 +31,19 @@
     },
     {
       customType: "regex",
+      description: "Process images mounted as volumes",
+      managerFilePatterns: [
+        "/\\.yaml$/",
+      ],
+      matchStrings: [
+        // image:
+        //   reference: ghcr.io/foo/bar:1.0.0@sha256:...
+        "\\sreference: (?<depName>[^:@\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "docker",
+    },
+    {
+      customType: "regex",
       description: "Process GitHub release asset URLs in Kustomize resources",
       managerFilePatterns: [
         "/(^|/)kustomization\\.yaml$/",
@@ -64,6 +77,20 @@
       ],
       datasourceTemplate: "github-releases",
       extractVersionTemplate: "^v?(?<version>.+)$",
+    },
+    {
+      customType: "regex",
+      description: "Process commits pinned from a git branch",
+      managerFilePatterns: [
+        "/\\.yaml$/",
+      ],
+      matchStrings: [
+        // # renovate: datasource=git-refs depName=https://github.com/foo/bar branch=main
+        // - name: FOO_REV
+        //   value: 0123456789abcdef0123456789abcdef01234567
+        "datasource=git-refs depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)\\n.+\\n\\s+value: (?<currentDigest>[a-f0-9]{40})",
+      ],
+      datasourceTemplate: "git-refs",
     },
   ],
 }

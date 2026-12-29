@@ -28,8 +28,9 @@ spec:
       CNPG_SIZE: 5Gi
       CNPG_DATABASE: ember
       CNPG_USER: ember
-      # 25m (the default) starves the probes when CI fills the node (16.12 failover)
-      CNPG_REQUESTS_CPU: 200m
+      # 25m (the default) starves the probes when CI fills the node (16.12 failover);
+      # 200m was still too little on 28.12 (CI at 100% on 3 workers, failover -1 -> -2)
+      CNPG_REQUESTS_CPU: 500m
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
       CNPG_VERSION: 19.0-system-trixie
     substituteFrom:

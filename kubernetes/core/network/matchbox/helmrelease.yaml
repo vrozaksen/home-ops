@@ -53,6 +53,38 @@ spec:
                 memory: 128Mi
               limits:
                 memory: 512Mi
+          talos:
+            image:
+              repository: quay.io/coreos/coreos-installer
+              tag: v0.27.0@sha256:c4667e07d14a69523c8bfd77d245b390cfbf719d4c4ee62ad3f76ecde24b5ba2
+            command:
+              - "/bin/bash"
+              - "-euo"
+              - "pipefail"
+              - "-c"
+            args:
+              - |
+                dir=/var/lib/matchbox/assets/talos
+                mkdir -p "$dir"
+                for file in kernel-amd64 initramfs-amd64.xz; do
+                  curl -fsSL --retry 3 -o "$dir/$file" "https://factory.talos.dev/image/$TALOS_SCHEMATIC/$TALOS_VERSION/$file"
+                done
+                ls -l "$dir"
+            env:
+              # Same schematic as talos/nodes/worker. Only boots maintenance mode; the node file decides what gets installed.
+              TALOS_SCHEMATIC: 59fbb820a54701d6aacf45e8f65adeba13a0ee2009cbca30e5b1ae6f4155e581
+              # renovate: datasource=docker depName=ghcr.io/siderolabs/installer
+              TALOS_VERSION: v1.14.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
         containers:
           app:
             image:
@@ -142,6 +174,7 @@ spec:
           matchbox:
             assets: &assets
               - path: /var/lib/matchbox/assets
+            talos: *assets
             app: *assets
       groups:
         type: configMap
@@ -180,4 +213,6 @@ spec:
         advancedMounts:
           matchbox:
             assets:
+              - path: /tmp
+            talos:
               - path: /tmp

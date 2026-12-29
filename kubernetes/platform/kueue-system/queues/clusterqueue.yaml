@@ -1,0 +1,41 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/kueue.x-k8s.io/resourceflavor_v1beta2.json
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ResourceFlavor
+metadata:
+  name: ci
+---
+# One line for all repositories. Kueue counts whole runs, not CPU: a pipeline does not say what
+# its tasks need, and the work of an image build happens in the shared BuildKit.
+# yaml-language-server: $schema=https://schemas.vzkn.eu/kueue.x-k8s.io/clusterqueue_v1beta2.json
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ClusterQueue
+metadata:
+  name: ci
+spec:
+  namespaceSelector: {}
+  # A run that does not fit lets smaller ones pass. Running pipelines are never stopped.
+  queueingStrategy: BestEffortFIFO
+  resourceGroups:
+    - coveredResources:
+        - tekton.dev/pipelineruns
+        - heavy
+        - cpu
+        - memory
+      flavors:
+        - name: ci
+          resources:
+            # Room for the light checks next to heavy runs that wait for a node.
+            - name: tekton.dev/pipelineruns
+              nominalQuota: 20
+            # What fits on granzam: one Nix host (4) or two Rust builds (2 each), and next to them
+            # an image build (1). The shared Tasks count as 1 (kueue.config.yaml in
+            # tektonconfig.yaml), the annotation of a run is added to that.
+            - name: heavy
+              nominalQuota: 5
+            # Not a limit: the LimitRange of the namespaces adds these to every run, and a resource
+            # that is not listed keeps the run out. The ResourceQuotas limit the real use.
+            - name: cpu
+              nominalQuota: 1k
+            - name: memory
+              nominalQuota: 1Ti

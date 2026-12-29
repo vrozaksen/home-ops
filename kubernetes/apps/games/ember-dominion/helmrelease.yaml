@@ -39,8 +39,8 @@ spec:
           app:
             image:
               repository: ghcr.io/vzkn-games/ember-dominion-server
-              tag: 2026.12.1344 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:c080d53ddbfce027b4f2b720e631267491c1e3beeb0833de6f7af1849ab51f2b # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.1483 # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:cb67aaa224f57e1d04da6e98f9b54275fb95570d9c7d365815e044b6b7b120f4 # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080
@@ -50,6 +50,9 @@ spec:
               # under 100 minus superuser reserve and replication. Default 10 starved
               # requests for 8 min after the 26.12 deploy (VG-822).
               DB_MAX_CONNECTIONS: "40"
+              # Sign-up anti-bot (VG-872): challenges issued and checked, a bad or missing
+              # one is only logged as antibot_would_reject; `enforce` after the client solves it.
+              ANTIBOT_MODE: log
               # Discord bot console API (gamebridge cog in redbot), cluster-internal only
               BOT_CONSOLE_URL: http://redbot.communication.svc.cluster.local:8731
               PUBLIC_URL: https://emberdominion.eu
@@ -68,6 +71,9 @@ spec:
               # LiteLLMVirtualKey (litellmvirtualkey.yaml)
               REPORT_AGENT_URL: http://litellm.ai.svc.cluster.local:4000/v1
               REPORT_AGENT_MODEL: claude-haiku
+              # Translate button (translate.rs): the same LiteLLM key and model
+              TRANSLATE_LLM_URL: http://litellm.ai.svc.cluster.local:4000/v1
+              TRANSLATE_LLM_MODEL: claude-haiku
               # Daily live snapshot to MLflow (live_snapshot.rs): Basic auth user of
               # mlflow-api.vzkn.eu; URI and password come from the secret (off without
               # MLFLOW_LIVE_PASSWORD in Infisical /ember-dominion)
@@ -79,6 +85,11 @@ spec:
               XSOLLA_MERCHANT_ID: "957584"
               XSOLLA_SANDBOX: "true"
               REPORT_AGENT_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: litellm-key-ember-dominion
+                    key: api-key
+              TRANSLATE_LLM_KEY:
                 valueFrom:
                   secretKeyRef:
                     name: litellm-key-ember-dominion
@@ -132,7 +143,8 @@ spec:
               capabilities: {drop: ["ALL"]}
             resources:
               requests:
-                cpu: 100m
+                # CPU share under CI load (28.12): 100m left the game server starved
+                cpu: 500m
                 memory: 128Mi
               limits:
                 memory: 512Mi
@@ -284,6 +296,14 @@ spec:
                 method: GET
               - path: {type: Exact, value: /api/v1/admin/feedback}
                 method: GET
+              # Report triage (VG-894): screenshot with the read token, verdict
+              # and task link with GM_AGENT_VERDICT_TOKEN (checked by the server).
+              - path: {type: RegularExpression, value: '^/api/v1/admin/feedback/[0-9]+/screenshot$'}
+                method: GET
+              - path: {type: RegularExpression, value: '^/api/v1/admin/feedback/[0-9]+/verdict$'}
+                method: PUT
+              - path: {type: RegularExpression, value: '^/api/v1/admin/feedback/[0-9]+/task$'}
+                method: PUT
             backendRefs:
               - identifier: app
                 port: *port

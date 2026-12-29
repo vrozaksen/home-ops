@@ -76,6 +76,12 @@
       "description": "Flux image automation bumps ember-dominion (kubernetes/apps/games/ember-dominion/imageautomation.yaml); Renovate would race it with PRs",
       "matchPackageNames": ["ghcr.io/vzkn-games/ember-dominion-server"],
       "enabled": false
+    },
+    {
+      "description": "Kueue: the tekton-kueue that the Tekton operator ships supports only 0.19",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["registry.k8s.io/kueue/charts/kueue"],
+      "allowedVersions": "<0.20.0"
     }
   ]
 }

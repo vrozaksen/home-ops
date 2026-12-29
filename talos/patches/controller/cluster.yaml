@@ -8,5 +8,7 @@ cluster:
     extraArgs:
       auto-compaction-mode: periodic
       auto-compaction-retention: "5m"
+      # The slow disks stall now and then; the default 1000 takes that for a dead leader.
+      election-timeout: "5000"
       listen-metrics-urls: http://0.0.0.0:2381
       quota-backend-bytes: "4294967296"  # 4 GiB

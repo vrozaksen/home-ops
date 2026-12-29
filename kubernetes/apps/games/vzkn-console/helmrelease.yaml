@@ -15,7 +15,7 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       imagePullSecrets:
-        - name: ember-dominion-ghcr
+        - name: vzkn-console-harbor
       securityContext:
         runAsNonRoot: true
         runAsUser: 101
@@ -29,9 +29,9 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/vzkn-games/console
+              repository: registry.vzkn.eu/vzkn-games/console
               tag: main # {"$imagepolicy": "games:vzkn-console:tag"}
-              digest: "sha256:e854d307e7b603701a065779470b71c24d2b46660cc5500ac0b8d2e18065cb51" # {"$imagepolicy": "games:vzkn-console:digest"}
+              digest: "sha256:c779ed1b323a076f0719fc2ab1497fadee2e4376a1972927254e63a238207e8f" # {"$imagepolicy": "games:vzkn-console:digest"}
             probes:
               liveness: &probe
                 enabled: true
@@ -66,6 +66,7 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+            sectionName: https
         rules:
           # Ember GM API, on the same origin: only the console's own paths.
           # ADMIN_SSO_SECRET from ember-dominion-sso (ks substituteFrom);

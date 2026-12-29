@@ -18,16 +18,12 @@ spec:
   chart:
     spec:
       chart: trivy-operator
-      version: 0.38.1
+      version: 0.39.0
       reconcileStrategy: ChartVersion
       sourceRef:
         kind: HelmRepository
         name: aqua
   values:
-    extraEnv:
-      - name: TZ
-        value: Europe/Warsaw
-
     # -- Target only specific workloads
     targetWorkloads: "pod,replicaset,replicationcontroller,statefulset,daemonset,cronjob,job"
 
@@ -108,7 +104,7 @@ spec:
         registry: ghcr.io
         repository: aquasecurity/trivy
         # renovate: datasource=docker depName=ghcr.io/aquasecurity/trivy
-        tag: 0.76.2
+        tag: 0.77.0
 
       # Standalone: ClientServer would require trivy.serverURL once the built-in server is off.
       mode: Standalone

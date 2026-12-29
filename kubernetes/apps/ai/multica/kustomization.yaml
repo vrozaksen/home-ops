@@ -3,5 +3,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./ci-github-token.yaml
+  - ./ciliumnetworkpolicy.yaml
   - ./helmrelease.yaml
   - ./infisicalsecret.yaml

@@ -86,3 +86,23 @@ resource "harbor_robot_account" "vroxide_ci" {
     namespace = harbor_project.private["vroxide"].name
   }
 }
+
+resource "harbor_robot_account" "vzkn_games_ci" {
+  name        = "vzkn-games-ci"
+  description = "Tekton in ci-vzkn-games: push, sign and pull images of project 'vzkn-games'"
+  level       = "system"
+  duration    = -1
+
+  permissions {
+    access {
+      action   = "push"
+      resource = "repository"
+    }
+    access {
+      action   = "pull"
+      resource = "repository"
+    }
+    kind      = "project"
+    namespace = harbor_project.private["vzkn-games"].name
+  }
+}

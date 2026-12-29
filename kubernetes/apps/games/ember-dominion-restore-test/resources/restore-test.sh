@@ -20,7 +20,8 @@ fail() { echo "FAIL: $1"; sentry "$1"; exit 1; }
 cleanup() { kubectl -n "$NS" delete cluster "$NAME" --ignore-not-found --wait=false >/dev/null || true; }
 
 # A leftover from a crashed run would make this run pass on old data
-kubectl -n "$NS" delete cluster "$NAME" --ignore-not-found --wait=true --timeout=10m
+kubectl -n "$NS" delete cluster "$NAME" --ignore-not-found --wait=true --timeout=10m ||
+  fail "cannot delete the old test cluster"
 trap cleanup EXIT
 
 t0=$(date +%s)
@@ -32,9 +33,12 @@ t1=$(date +%s)
 q() { kubectl -n "$NS" exec "$POD" -c postgres -- psql -d ember -At -v ON_ERROR_STOP=1 -c "$1"; }
 migrations=$(q "SELECT count(*) FROM _sqlx_migrations WHERE success") || fail "no _sqlx_migrations"
 accounts=$(q "SELECT count(*) FROM account") || fail "no account table"
-newest=$(q "SELECT coalesce(max(created_at)::text, 'none') FROM account") || true
+identities=$(q "SELECT count(*) FROM common.identity") || fail "no common.identity table"
+# The newest write we can see: how much a restore would lose (upper bound)
+last_seen=$(q "SELECT coalesce(max(last_seen_at)::text, 'none') FROM account") || true
 
 [ "$migrations" -gt 0 ] || fail "0 migrations in the restored database"
 [ "$accounts" -gt 0 ] || fail "0 accounts in the restored database"
+[ "$identities" -gt 0 ] || fail "0 identities in the restored database"
 
-echo "OK restore=$((t1 - t0))s migrations=${migrations} accounts=${accounts} newest_account=${newest}"
+echo "OK restore=$((t1 - t0))s migrations=${migrations} accounts=${accounts} identities=${identities} last_seen=${last_seen}"

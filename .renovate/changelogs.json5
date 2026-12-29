@@ -20,11 +20,6 @@
       sourceUrl: "https://github.com/home-operations/gatus-sidecar",
     },
     {
-      description: "Source for actions-runner-controller",
-      matchPackageNames: ["/gha-runner-scale-set/"],
-      sourceUrl: "https://github.com/actions/actions-runner-controller",
-    },
-    {
       description: "Source for dragonfly-operator",
       matchPackageNames: ["/dragonfly-operator/"],
       sourceUrl: "https://github.com/dragonflydb/dragonfly-operator",
@@ -192,18 +187,6 @@
       description: "Changelog link for pgAdmin",
       matchPackageNames: ["/dpage/pgadmin4/"],
       changelogUrl: "https://www.pgadmin.org/docs/pgadmin4/latest/release_notes.html",
-    },
-    {
-      description: "Changelog link for Forgejo runner",
-      matchPackageNames: ["data.forgejo.org/forgejo/runner"],
-      changelogUrl: "https://code.forgejo.org/forgejo/runner",
-    },
-    {
-      // git.erwanleboucher.dev is not auto-detected as Forgejo by
-      // detectPlatform(); enabling notes would need a hostRules entry.
-      description: "Changelog link for Forgejo runner-k8s-plugin",
-      matchPackageNames: ["/eleboucher/runner-k8s-plugin/"],
-      changelogUrl: "https://git.erwanleboucher.dev/eleboucher/runner-k8s-plugin",
     },
     {
       // Chart tags are "chart-vX.Y.Z" and there is no CHANGELOG.md anywhere

@@ -1,0 +1,83 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/tekton.dev/task_v1.json
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: mise
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  description: Runs one just recipe of a repository with the tools from its .mise.toml.
+  params:
+    - name: url
+      description: Repository to clone
+    - name: revision
+      description: Commit to check out
+    - name: recipe
+      description: The just recipe to run
+      default: check
+  workspaces:
+    - name: basic-auth
+      description: The git_auth_secret of Pipelines as Code, for a private repository
+      optional: true
+  volumes:
+    - name: source
+      emptyDir: {}
+  stepTemplate:
+    image: docker.io/jdxcode/mise:2026.12.21-debian@sha256:c5e130836f4b73087674d1c4834e8006ff1c670287aefacb39501f0830af0ebb
+    workingDir: /source
+    volumeMounts:
+      - name: source
+        mountPath: /source
+  steps:
+    - name: clone
+      # Only this step sees the token, not the code of the repository.
+      workspaces:
+        - name: basic-auth
+          mountPath: /workspace/basic-auth
+      env:
+        - name: GIT_AUTH
+          value: $(workspaces.basic-auth.path)
+        - name: URL
+          value: $(params.url)
+        - name: REVISION
+          value: $(params.revision)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        # Full history: commitlint compares the branch with origin/main.
+        git=(git)
+        if [[ -e "$GIT_AUTH/.git-credentials" ]]; then
+          git+=(-c "credential.helper=store --file=$GIT_AUTH/.git-credentials")
+        fi
+        # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
+        retry_git() {
+          attempt=1
+          for pause in 15 30 60 120; do
+            echo "Attempt $attempt of 5: $*"
+            "$@" && return
+            echo "Failed, next attempt in ${pause}s"
+            sleep "$pause"
+            attempt=$((attempt + 1))
+          done
+          echo "Attempt 5 of 5: $*"
+          "$@"
+        }
+        retry_git "${git[@]}" clone --quiet "$URL" .
+        git checkout --quiet "$REVISION"
+    - name: run
+      computeResources:
+        requests:
+          cpu: 500m
+          memory: 512Mi
+        limits:
+          memory: 2Gi
+      env:
+        - name: RECIPE
+          value: $(params.recipe)
+      script: |-
+        #!/usr/bin/env bash
+        set -euo pipefail
+        mise trust --quiet
+        mise install --quiet
+        mise exec -- just "$RECIPE"

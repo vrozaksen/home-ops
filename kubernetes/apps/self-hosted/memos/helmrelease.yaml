@@ -24,7 +24,6 @@ spec:
               MEMOS_PORT: &port 5230
               MEMOS_DATA: /var/opt/memos
               MEMOS_DRIVER: postgres
-              TZ: Europe/Warsaw
               # Bypasses the pooler: a single-user capture app does not need it,
               # and CNPG only mints a ready-made URI for the cluster service.
               MEMOS_DSN:

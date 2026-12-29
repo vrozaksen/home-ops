@@ -48,52 +48,50 @@ spec:
               type: array
               description: Images that main does not have
           volumes:
+            - name: source
+              emptyDir: {}
             - name: work
               emptyDir: {}
             - name: flate
               image:
                 reference: ghcr.io/home-operations/flate:0.6.5@sha256:e0e2d2de97539b3141977e8bb3bbb50ea5c5afe89477950e5fa972c9862478da
-          stepTemplate:
-            volumeMounts:
-              - name: work
-                mountPath: /work
           steps:
             - name: clone
-              image: docker.io/jdxcode/mise:2026.12.21-debian@sha256:c5e130836f4b73087674d1c4834e8006ff1c670287aefacb39501f0830af0ebb
-              env:
-                - name: URL
+              ref:
+                resolver: cluster
+                params:
+                  - name: kind
+                    value: stepaction
+                  - name: name
+                    value: git-clone
+                  - name: namespace
+                    value: ci-catalog
+              params:
+                - name: url
                   value: $(params.url)
-                - name: REVISION
+                - name: revision
                   value: $(params.revision)
-              script: |
-                #!/usr/bin/env bash
-                set -euo pipefail
-                # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
-                retry_git() {
-                  attempt=1
-                  for pause in 15 30 60 120; do
-                    echo "Attempt $attempt of 5: $*"
-                    "$@" && return
-                    echo "Failed, next attempt in ${pause}s"
-                    sleep "$pause"
-                    attempt=$((attempt + 1))
-                  done
-                  echo "Attempt 5 of 5: $*"
-                  "$@"
-                }
-                retry_git git clone --quiet "$URL" /work/src
-                # A clone lacks the commits of forks and of deleted branches.
-                retry_git git -C /work/src fetch --quiet origin "$REVISION"
-                git -C /work/src checkout --quiet "$REVISION"
             - name: diff
               image: docker.io/jdxcode/mise:2026.12.21-debian@sha256:c5e130836f4b73087674d1c4834e8006ff1c670287aefacb39501f0830af0ebb
               env:
+                # The volume belongs to root, which git refuses.
+                - name: GIT_CONFIG_COUNT
+                  value: "1"
+                - name: GIT_CONFIG_KEY_0
+                  value: safe.directory
+                - name: GIT_CONFIG_VALUE_0
+                  value: /source
                 - name: XDG_CACHE_HOME
                   value: /work/cache
                 # Without it a chart update of all apps takes 2.3 GiB, with it 0.9 GiB.
                 - name: GOMEMLIMIT
                   value: 1500MiB
+              workingDir: /source
               volumeMounts:
+                - name: source
+                  mountPath: /source
+                - name: work
+                  mountPath: /work
                 - name: flate
                   mountPath: /flate
               computeResources:
@@ -107,7 +105,6 @@ spec:
                 set -euo pipefail
                 # Image volumes are noexec.
                 cp /flate/flate /work/flate
-                cd /work/src
                 # Compares with the merge base. flate does not know the Secrets of Infisical.
                 /work/flate diff images --path ./kubernetes/flux/cluster --allow-missing-secrets \
                   --output json --no-progress | tee /work/images.json

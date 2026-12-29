@@ -1,0 +1,138 @@
+---
+# Pulls the images that a pull request adds onto a node, so a broken tag fails here and the
+# rollout finds them in the cluster (Spegel).
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: image-pull
+  annotations:
+    # Runs on every pull request: the check is required, and a filtered run reports nothing.
+    pipelinesascode.tekton.dev/on-event: "[pull_request]"
+    pipelinesascode.tekton.dev/on-target-branch: "[main]"
+    pipelinesascode.tekton.dev/cancel-in-progress: "true"
+    pipelinesascode.tekton.dev/max-keep-runs: "10"
+spec:
+  timeouts:
+    pipeline: 45m
+  taskRunTemplate:
+    podTemplate:
+      securityContext:
+        fsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+  params:
+    - name: url
+      value: "{{ repo_url }}"
+    - name: revision
+      value: "{{ revision }}"
+  pipelineSpec:
+    params:
+      - name: url
+      - name: revision
+    tasks:
+      - name: images
+        params:
+          - name: url
+            value: $(params.url)
+          - name: revision
+            value: $(params.revision)
+        taskSpec:
+          params:
+            - name: url
+            - name: revision
+          results:
+            - name: images
+              type: array
+              description: Images that main does not have
+          volumes:
+            - name: work
+              emptyDir: {}
+            - name: flate
+              image:
+                reference: ghcr.io/home-operations/flate:0.6.5@sha256:e0e2d2de97539b3141977e8bb3bbb50ea5c5afe89477950e5fa972c9862478da
+          stepTemplate:
+            volumeMounts:
+              - name: work
+                mountPath: /work
+          steps:
+            - name: clone
+              image: docker.io/jdxcode/mise:2026.12.21-debian@sha256:c5e130836f4b73087674d1c4834e8006ff1c670287aefacb39501f0830af0ebb
+              env:
+                - name: URL
+                  value: $(params.url)
+                - name: REVISION
+                  value: $(params.revision)
+              script: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                git clone --quiet "$URL" /work/src
+                # A clone lacks the commits of forks and of deleted branches.
+                git -C /work/src fetch --quiet origin "$REVISION"
+                git -C /work/src checkout --quiet "$REVISION"
+            - name: diff
+              image: docker.io/jdxcode/mise:2026.12.21-debian@sha256:c5e130836f4b73087674d1c4834e8006ff1c670287aefacb39501f0830af0ebb
+              env:
+                - name: XDG_CACHE_HOME
+                  value: /work/cache
+                # Without it a chart update of all apps takes 2.3 GiB, with it 0.9 GiB.
+                - name: GOMEMLIMIT
+                  value: 1500MiB
+              volumeMounts:
+                - name: flate
+                  mountPath: /flate
+              computeResources:
+                requests:
+                  cpu: 500m
+                  memory: 512Mi
+                limits:
+                  memory: 2Gi
+              script: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                # Image volumes are noexec.
+                cp /flate/flate /work/flate
+                cd /work/src
+                # Compares with the merge base. flate does not know the Secrets of Infisical.
+                /work/flate diff images --path ./kubernetes/flux/cluster --allow-missing-secrets \
+                  --output json --no-progress | tee /work/images.json
+                # Private: only the pods have an account for these, the node has none.
+                sed -z -E 's#\n[^\n]*"registry\.vzkn\.eu/vzkn-games/[^\n]*##g; s#,(\n\])#\1#' \
+                  /work/images.json > "$(results.images.path)"
+      - name: pull
+        # No images, no tasks. Only this task sees the Talos credentials.
+        # The Talos API drops connections when a control plane node restarts its apiserver.
+        retries: 2
+        matrix:
+          params:
+            - name: image
+              value: $(tasks.images.results.images[*])
+        taskSpec:
+          params:
+            - name: image
+          volumes:
+            - name: talos
+              secret:
+                secretName: talos-image-pull
+          steps:
+            - name: pull
+              image: ghcr.io/siderolabs/talosctl:v1.14.2@sha256:b655ae1c73789c4789fcf6fbd61c8f45400ed4b3bd9892a26092fcd4d8d95d86
+              command:
+                - /talosctl
+              args:
+                - --nodes=$(NODE)
+                - image
+                - pull
+                - --
+                - $(params.image)
+              env:
+                - name: NODE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: status.hostIP
+              volumeMounts:
+                - name: talos
+                  mountPath: /var/run/secrets/talos.dev
+                  readOnly: true

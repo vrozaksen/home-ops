@@ -27,9 +27,10 @@ spec:
           resources:
             - name: tekton.dev/pipelineruns
               nominalQuota: 10
-            # Builds, see kueue.config.yaml in tektonconfig.yaml. The two CI nodes have 8 cores.
+            # Builds, see kueue.config.yaml in tektonconfig.yaml. Only granzam has the memory:
+            # two Rust builds (1 each) or one Nix host (2).
             - name: heavy
-              nominalQuota: 3
+              nominalQuota: 2
             # Not a limit: the LimitRange of the namespaces adds these to every run, and a resource
             # that is not listed keeps the run out. The ResourceQuotas limit the real use.
             - name: cpu

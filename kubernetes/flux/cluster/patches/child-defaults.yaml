@@ -45,6 +45,22 @@ spec:
               target:
                 group: helm.toolkit.fluxcd.io
                 kind: HelmRelease
+            # Ceph daemons cannot go back to an older version, and the image builder only waits for
+            # room on a node: retry these instead of rolling back.
+            - patch: |-
+                apiVersion: helm.toolkit.fluxcd.io/v2
+                kind: HelmRelease
+                metadata:
+                  name: _
+                spec:
+                  upgrade:
+                    remediation: null
+                    strategy:
+                      name: RetryOnFailure
+              target:
+                group: helm.toolkit.fluxcd.io
+                kind: HelmRelease
+                name: rook-ceph-cluster|buildkit
       target:
         group: kustomize.toolkit.fluxcd.io
         kind: Kustomization

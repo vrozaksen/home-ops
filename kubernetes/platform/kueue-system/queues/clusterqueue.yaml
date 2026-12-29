@@ -27,9 +27,11 @@ spec:
           resources:
             - name: tekton.dev/pipelineruns
               nominalQuota: 10
-            # Builds, see kueue.config.yaml in tektonconfig.yaml. The two CI nodes have 8 cores.
+            # What fits on granzam: one Nix host (4) or two Rust builds (2 each), and next to them
+            # an image build (1). The shared Tasks count as 1 (kueue.config.yaml in
+            # tektonconfig.yaml), the annotation of a run is added to that.
             - name: heavy
-              nominalQuota: 3
+              nominalQuota: 5
             # Not a limit: the LimitRange of the namespaces adds these to every run, and a resource
             # that is not listed keeps the run out. The ResourceQuotas limit the real use.
             - name: cpu

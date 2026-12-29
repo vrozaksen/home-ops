@@ -282,8 +282,8 @@ spec:
           custom-console-name: VictoriaLogs
           custom-console-url: https://vlogs.vzkn.eu
           custom-console-url-namespace: https://tekton.vzkn.eu/#/namespaces/{{ namespace }}/pipelineruns
-          custom-console-url-pr-details: "https://vlogs.vzkn.eu/select/vmui/#/?g0.range_input=14d&limit=1000&query=%22kubernetes.pod_labels.tekton.dev%2FpipelineRun%22%3A%3D%22{{ pr }}%22"
-          custom-console-url-pr-tasklog: "https://vlogs.vzkn.eu/select/vmui/#/?g0.range_input=14d&limit=1000&query=%22kubernetes.pod_labels.tekton.dev%2FpipelineRun%22%3A%3D%22{{ pr }}%22%20%22kubernetes.pod_labels.tekton.dev%2FpipelineTask%22%3A%3D%22{{ task }}%22"
+          custom-console-url-pr-details: "https://vlogs.vzkn.eu/select/vmui/#/?g0.range_input=30d&g0.relative_time=last_30_days&limit=1000&query=%22kubernetes.pod_labels.tekton.dev%2FpipelineRun%22%3A%3D%22{{ pr }}%22"
+          custom-console-url-pr-tasklog: "https://vlogs.vzkn.eu/select/vmui/#/?g0.range_input=30d&g0.relative_time=last_30_days&limit=1000&query=%22kubernetes.pod_labels.tekton.dev%2FpipelineRun%22%3A%3D%22{{ pr }}%22%20%22kubernetes.pod_labels.tekton.dev%2FpipelineTask%22%3A%3D%22{{ task }}%22"
         options:
           deployments:
             pipelines-as-code-controller:

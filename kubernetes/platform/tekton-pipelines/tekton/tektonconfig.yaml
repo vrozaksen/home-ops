@@ -27,16 +27,18 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
-      # CI-only nodes. Load on the shared workers makes Ceph OSDs fail their probes.
+      # The CI nodes first, then the shared workers. Databases and Ceph OSDs live there: a task
+      # has to request the memory it uses, and the LimitRange of its namespace caps the CPU.
       tolerations:
         - key: ci
           operator: Exists
           effect: NoSchedule
       affinity:
         nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
                   - key: home-ops.io/ci
                     operator: Exists
     performance:

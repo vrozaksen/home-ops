@@ -1,14 +1,14 @@
 ---
-# Two Rust builds (5Gi each) and room for the small tasks. The CPU is that of the two CI
-# nodes: test shards ask for the CPU they use, otherwise they share a node and time out.
+# Three Rust builds (5Gi each), as many as ARC ran, and room for the small tasks.
+# Test shards ask for the CPU they use, otherwise they share a node and time out.
 apiVersion: v1
 kind: ResourceQuota
 metadata:
   name: ci
 spec:
   hard:
-    requests.cpu: "8"
-    requests.memory: 14Gi
+    requests.cpu: "11"
+    requests.memory: 20Gi
     pods: "20"
     persistentvolumeclaims: "0"
 ---
@@ -20,6 +20,9 @@ metadata:
 spec:
   limits:
     - type: Container
+      # Half a shared worker: CI at full speed starved the databases there (16.12, 28.12).
+      default:
+        cpu: "3"
       defaultRequest:
         cpu: 20m
         memory: 64Mi

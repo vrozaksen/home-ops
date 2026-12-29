@@ -106,7 +106,7 @@ spec:
               fields: [k8s.ns.name]
               comps: [in]
               values:
-                - [[ci-buildkit, ci-home-ops, ci-images, ci-infra, ci-omnichassis, ci-vzkn-games, development]]
+                - [[ci-buildkit, ci-events, ci-home-ops, ci-images, ci-infra, ci-omnichassis, ci-vzkn-games, development]]
             # Patches its bundled chromedriver into /app on every start, so
             # the binary is always newer than the image layer.
             - name: flaresolverr_chromedriver

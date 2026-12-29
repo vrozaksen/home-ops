@@ -1,0 +1,27 @@
+---
+# Three scans at a time; the others wait for the quota.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ci
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 4Gi
+    pods: "20"
+    persistentvolumeclaims: "0"
+---
+# The quota needs a request on every container, also on the ones Tekton adds.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: ci
+spec:
+  limits:
+    - type: Container
+      # Half a shared worker: CI at full speed starved the databases there (16.12, 28.12).
+      default:
+        cpu: "3"
+      defaultRequest:
+        cpu: 20m
+        memory: 64Mi

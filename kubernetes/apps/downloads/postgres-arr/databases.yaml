@@ -1,5 +1,25 @@
 ---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/postgresql.cnpg.io/database_v1.json
+# The cluster's bootstrap database, declared only to close it to the app roles.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: arr
+spec:
+  cluster:
+    name: postgres-arr
+  name: arr
+  owner: arr
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+        type: grant
+      - name: public
+        type: revoke
+---
 # Per-app databases inside the shared postgres-arr cluster.
+# Only the owner and the metrics exporter may connect. To roll back, set public to
+# grant: removing the entries does not restore the privilege.
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
@@ -9,6 +29,12 @@ spec:
     name: postgres-arr
   name: bazarr
   owner: bazarr
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+        type: grant
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -19,6 +45,12 @@ spec:
     name: postgres-arr
   name: bazarr_anime
   owner: bazarr_anime
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+        type: grant
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -29,6 +61,12 @@ spec:
     name: postgres-arr
   name: lidarr
   owner: lidarr
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+        type: grant
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -39,6 +77,12 @@ spec:
     name: postgres-arr
   name: prowlarr
   owner: prowlarr
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+        type: grant
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -49,6 +93,12 @@ spec:
     name: postgres-arr
   name: radarr
   owner: radarr
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+        type: grant
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -59,6 +109,12 @@ spec:
     name: postgres-arr
   name: radarr_anime
   owner: radarr_anime
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+        type: grant
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -69,6 +125,12 @@ spec:
     name: postgres-arr
   name: sonarr
   owner: sonarr
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+        type: grant
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -79,3 +141,9 @@ spec:
     name: postgres-arr
   name: sonarr_anime
   owner: sonarr_anime
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+        type: grant
+      - name: public
+        type: revoke

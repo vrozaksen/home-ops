@@ -52,8 +52,10 @@ spec:
     # Tekton Chains looks for these names: what to sign, and the source it was built from.
     - name: CHAINS-GIT_URL
       description: Cloned repository
+      value: $(steps.clone.results.url)
     - name: CHAINS-GIT_COMMIT
       description: Built commit
+      value: $(steps.clone.results.commit)
     - name: IMAGES
       description: Published image with its digest, not set in a pull request
   workspaces:
@@ -87,47 +89,28 @@ spec:
         value: $(params.revision)
   steps:
     - name: clone
-      image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
+      ref:
+        resolver: cluster
+        params:
+          - name: kind
+            value: stepaction
+          - name: name
+            value: git-clone
+          - name: namespace
+            value: ci-catalog
+      params:
+        - name: url
+          value: $(params.url)
+        - name: revision
+          value: $(params.revision)
+        - name: submodules
+          value: "true"
+        - name: credentials
+          value: $(workspaces.basic-auth.path)
       # Only this step sees the token, not the code of the repository.
       workspaces:
         - name: basic-auth
           mountPath: /workspace/basic-auth
-      volumeMounts:
-        - name: source
-          mountPath: /source
-      env:
-        - name: GIT_AUTH
-          value: $(workspaces.basic-auth.path)
-      script: |
-        #!/usr/bin/env bash
-        set -euo pipefail
-        cd /source
-        git=(git)
-        if [[ -e "$GIT_AUTH/.git-credentials" ]]; then
-          git+=(-c "credential.helper=store --file=$GIT_AUTH/.git-credentials")
-        fi
-        # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
-        retry_git() {
-          attempt=1
-          for pause in 15 30 60 120; do
-            echo "Attempt $attempt of 5: $*"
-            "$@" && return
-            echo "Failed, next attempt in ${pause}s"
-            sleep "$pause"
-            attempt=$((attempt + 1))
-          done
-          echo "Attempt 5 of 5: $*"
-          "$@"
-        }
-        retry_git "${git[@]}" clone --quiet "$URL" .
-        git checkout --quiet "$REVISION"
-        # --force: a repeated update otherwise leaves what the failed one had already cloned empty.
-        retry_git "${git[@]}" submodule update --init --recursive --force --quiet
-        printf '%s' "$URL" > "$(results.CHAINS-GIT_URL.path)"
-        git rev-parse HEAD | tr -d '\n' > "$(results.CHAINS-GIT_COMMIT.path)"
-        # Dates come from the commit, so the same commit gives the same image.
-        git show -s --format=%ct HEAD > /out/epoch
-        git show -s --format=%cI HEAD > /out/created
     - name: files
       image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
       when:
@@ -186,6 +169,11 @@ spec:
           value: $(context.taskRun.namespace)
         - name: TAGS
           value: $(params.tags)
+        # Dates come from the commit, so the same commit gives the same image.
+        - name: EPOCH
+          value: $(steps.clone.results.epoch)
+        - name: CREATED
+          value: $(steps.clone.results.created)
       args:
         - $(params.build-args[*])
       script: |
@@ -202,10 +190,10 @@ spec:
             build --progress plain --frontend dockerfile.v0 \
             --local "context=/source/$CONTEXT" --local "dockerfile=/source/$CONTEXT" \
             --opt "filename=$FILE" --opt "target=$TARGET" --opt "platform=$PLATFORMS" \
-            --opt "build-arg:SOURCE_DATE_EPOCH=$(cat epoch)" \
+            --opt "build-arg:SOURCE_DATE_EPOCH=$EPOCH" \
             --opt "label:org.opencontainers.image.source=$URL" \
             --opt "label:org.opencontainers.image.revision=$REVISION" \
-            --opt "label:org.opencontainers.image.created=$(cat created)" \
+            --opt "label:org.opencontainers.image.created=$CREATED" \
             "$@" \
             --opt "build-arg:BUILDKIT_CACHE_MOUNT_NS=$CACHE_NS-${TAGS:+release}" \
             --output type=oci,tar=false,dest=/out/image,rewrite-timestamp=true 2>&1 | tee /tmp/build.log

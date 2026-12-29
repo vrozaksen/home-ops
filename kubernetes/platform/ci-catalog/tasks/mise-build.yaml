@@ -58,42 +58,28 @@ spec:
         # The mount hides /mise of this image; the binary is elsewhere.
         install -D "$(command -v mise)" /mise/bin/mise
     - name: clone
+      ref:
+        resolver: cluster
+        params:
+          - name: kind
+            value: stepaction
+          - name: name
+            value: git-clone
+          - name: namespace
+            value: ci-catalog
+      params:
+        - name: url
+          value: $(params.url)
+        - name: revision
+          value: $(params.revision)
+        - name: submodules
+          value: "true"
+        - name: credentials
+          value: $(workspaces.basic-auth.path)
       # Only this step sees the token, not the code of the repository.
       workspaces:
         - name: basic-auth
           mountPath: /workspace/basic-auth
-      env:
-        - name: GIT_AUTH
-          value: $(workspaces.basic-auth.path)
-        - name: URL
-          value: $(params.url)
-        - name: REVISION
-          value: $(params.revision)
-      script: |
-        #!/usr/bin/env bash
-        set -euo pipefail
-        # Full history: commitlint compares the branch with origin/main.
-        git=(git)
-        if [[ -e "$GIT_AUTH/.git-credentials" ]]; then
-          git+=(-c "credential.helper=store --file=$GIT_AUTH/.git-credentials")
-        fi
-        # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
-        retry_git() {
-          attempt=1
-          for pause in 15 30 60 120; do
-            echo "Attempt $attempt of 5: $*"
-            "$@" && return
-            echo "Failed, next attempt in ${pause}s"
-            sleep "$pause"
-            attempt=$((attempt + 1))
-          done
-          echo "Attempt 5 of 5: $*"
-          "$@"
-        }
-        retry_git "${git[@]}" clone --quiet "$URL" .
-        git checkout --quiet "$REVISION"
-        # --force: a repeated update otherwise leaves what the failed one had already cloned empty.
-        retry_git "${git[@]}" submodule update --init --recursive --force --quiet
     - name: run
       computeResources:
         requests:

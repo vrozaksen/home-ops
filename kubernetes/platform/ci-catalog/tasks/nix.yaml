@@ -26,6 +26,8 @@ spec:
       description: Attic credentials; attic-pull only reads, attic-push also uploads the result
       default: attic-pull
   volumes:
+    - name: source
+      emptyDir: {}
     - name: attic
       secret:
         secretName: $(params.cache-secret)
@@ -33,10 +35,25 @@ spec:
         defaultMode: 0400
         optional: true
   steps:
+    - name: clone
+      ref:
+        resolver: cluster
+        params:
+          - name: kind
+            value: stepaction
+          - name: name
+            value: git-clone
+          - name: namespace
+            value: ci-catalog
+      params:
+        - name: url
+          value: $(params.url)
+        - name: revision
+          value: $(params.revision)
     # One step: the containers of a pod do not share /nix/store.
     - name: nix
       image: docker.io/nixos/nix:2.36.1@sha256:c6d705b3a31501522d4492c4c136d785618a593ea0f30a6be1cbf3e5d8e0fc90
-      workingDir: /tmp
+      workingDir: /source
       computeResources:
         requests:
           cpu: "1"
@@ -45,14 +62,12 @@ spec:
         limits:
           memory: 12Gi
       volumeMounts:
+        - name: source
+          mountPath: /source
         - name: attic
           mountPath: /attic
           readOnly: true
       env:
-        - name: URL
-          value: $(params.url)
-        - name: REVISION
-          value: $(params.revision)
         - name: CHECK
           value: $(params.check)
         - name: ATTR
@@ -87,31 +102,14 @@ spec:
           return 1
         }
 
-        # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
-        retry_git() {
-          attempt=1
-          for pause in 15 30 60 120; do
-            echo "Attempt $attempt of 5: $*"
-            "$@" && return
-            echo "Failed, next attempt in ${pause}s"
-            sleep "$pause"
-            attempt=$((attempt + 1))
-          done
-          echo "Attempt 5 of 5: $*"
-          "$@"
-        }
-        retry_git git clone --quiet "$URL" source
-        cd source
-        git checkout --quiet "$REVISION"
-
         if [ "$CHECK" = true ]; then
           retry nix flake check --print-build-logs
         fi
         [ -n "$ATTR" ] || exit 0
 
-        retry nix build ".#$ATTR" --print-build-logs --out-link result
+        retry nix build ".#$ATTR" --print-build-logs --out-link /tmp/result
 
-        read -r _ bytes < <(nix path-info --closure-size ./result)
+        read -r _ bytes < <(nix path-info --closure-size /tmp/result)
         echo "closure: $((bytes / 1024 / 1024)) MiB"
         if [ "$MAX_CLOSURE_GIB" != 0 ] && [ "$bytes" -gt $((MAX_CLOSURE_GIB * 1024 * 1024 * 1024)) ]; then
           echo "closure is larger than $MAX_CLOSURE_GIB GiB" >&2
@@ -122,5 +120,5 @@ spec:
         if [ -s /attic/token ]; then
           nix build "github:NixOS/nixpkgs/$NIXPKGS_REV#attic-client" --out-link /tmp/attic
           /tmp/attic/bin/attic login ci https://cache.vzkn.eu "$(cat /attic/token)"
-          retry /tmp/attic/bin/attic push ci:main ./result
+          retry /tmp/attic/bin/attic push ci:main /tmp/result
         fi

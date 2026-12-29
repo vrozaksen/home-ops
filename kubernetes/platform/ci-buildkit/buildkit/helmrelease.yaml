@@ -25,18 +25,26 @@ spec:
             - key: ci
               operator: Exists
               effect: NoSchedule
+          priorityClassName: ci-builder
           affinity:
             nodeAffinity:
-              # Never on tolbana (7 GiB): a release build of a large Rust crate does not fit there.
+              # granzam first, then the shared workers. Never tolbana (7 GiB): a release build of
+              # a large Rust crate does not fit there.
               requiredDuringSchedulingIgnoredDuringExecution:
                 nodeSelectorTerms:
                   - matchExpressions:
-                      - key: home-ops.io/ci
-                        operator: Exists
+                      - key: node-role.kubernetes.io/control-plane
+                        operator: DoesNotExist
                       - key: kubernetes.io/hostname
                         operator: NotIn
                         values:
                           - tolbana
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  preference:
+                    matchExpressions:
+                      - key: home-ops.io/ci
+                        operator: Exists
         containers:
           app:
             image:
@@ -77,8 +85,9 @@ spec:
             resources:
               requests:
                 cpu: "1"  # the same share as a CI task, or those starve it on a busy node
-                memory: 4Gi
+                memory: 2Gi  # more does not fit next to the workloads on alne and ainias
               limits:
+                cpu: "3"  # databases and Ceph OSDs share the workers
                 memory: 8Gi
             securityContext:
               privileged: true

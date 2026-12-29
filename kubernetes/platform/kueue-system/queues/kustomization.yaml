@@ -6,3 +6,4 @@ resources:
   - ./clusterqueue.yaml
   - ./localqueues.yaml
   - ./priorities.yaml
+  - ./prometheusrule.yaml

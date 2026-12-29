@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./httproute.yaml
   - ./infisicalsecret.yaml
+  - ./networkpolicy.yaml
   - ./securitypolicy.yaml
   - ./servicemonitor.yaml
   - ./tektonconfig.yaml

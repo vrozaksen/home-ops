@@ -112,15 +112,23 @@ spec:
         - name: basic-auth
           mountPath: /workspace/basic-auth
     - name: files
-      image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
+      ref:
+        resolver: cluster
+        params:
+          - name: kind
+            value: stepaction
+          - name: name
+            value: bucket-unpack
+          - name: namespace
+            value: ci-catalog
       when:
         - input: $(params.files)
           operator: notin
           values:
             - ""
-      volumeMounts:
-        - name: source
-          mountPath: /source
+      params:
+        - name: file
+          value: $(params.files)
       envFrom:
         - configMapRef:
             name: sccache
@@ -128,23 +136,6 @@ spec:
         - secretRef:
             name: sccache-bucket
             optional: true
-      env:
-        - name: FILES
-          value: $(params.files)
-      script: |
-        #!/usr/bin/env bash
-        set -euo pipefail
-        if [[ ! "$FILES" =~ ^([A-Za-z0-9._/-]+)@sha256:([0-9a-f]{64})$ ]]; then
-          echo "files has to be <object>@sha256:<sum>"
-          exit 1
-        fi
-        object=${BASH_REMATCH[1]} sum=${BASH_REMATCH[2]}
-        printf 'user = "%s:%s"\n' "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" |
-          curl -fsS --max-time 300 --retry 3 -K - --aws-sigv4 "aws:amz:$SCCACHE_REGION:s3" \
-            -H 'x-amz-content-sha256: UNSIGNED-PAYLOAD' -o /tmp/files.tar.gz \
-            "${SCCACHE_ENDPOINT%/}/$SCCACHE_BUCKET/$object"
-        echo "$sum  /tmp/files.tar.gz" | sha256sum --check
-        tar --extract --gzip --verbose --no-same-owner --file /tmp/files.tar.gz --directory /source
     - name: build
       image: docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
       volumeMounts:

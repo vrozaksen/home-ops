@@ -87,7 +87,20 @@ spec:
           return 1
         }
 
-        git clone --quiet "$URL" source
+        # GitHub now and then refuses anonymous git for a few minutes. The pauses add up to 3m45s.
+        retry_git() {
+          attempt=1
+          for pause in 15 30 60 120; do
+            echo "Attempt $attempt of 5: $*"
+            "$@" && return
+            echo "Failed, next attempt in ${pause}s"
+            sleep "$pause"
+            attempt=$((attempt + 1))
+          done
+          echo "Attempt 5 of 5: $*"
+          "$@"
+        }
+        retry_git git clone --quiet "$URL" source
         cd source
         git checkout --quiet "$REVISION"
 

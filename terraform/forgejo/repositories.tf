@@ -1,5 +1,5 @@
 # ─── The one list of Forgejo repositories ──
-# A new repository gets one line here, and one in kubernetes/ci/ci-*/runs/repositories.yaml
+# A new repository gets one line here, and one in kubernetes/ci/ci-catalog/repositories/app/resourceset.yaml
 # when it has a .tekton/.
 #
 # ci:      builds on Tekton: access for the bot `tekton` and the webhook (tekton.tf)

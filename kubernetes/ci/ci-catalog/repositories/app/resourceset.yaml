@@ -1,0 +1,58 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/fluxcd.controlplane.io/resourceset_v1.json
+# The one list of repositories that build on Tekton; the runs start in `namespace`. A repository on
+# git.vzkn.eu also needs its line in terraform/forgejo/repositories.tf, for the webhook and the access.
+# team: organization team that may start CI. Without it only the owner's pull requests start one.
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: ci-repositories
+spec:
+  inputs:
+    - { repo: github.com/vrozaksen/home-ops, namespace: ci-home-ops, team: "" }
+    - { repo: github.com/vzkn-games/console, namespace: ci-vzkn-games, team: "" }
+    - { repo: github.com/vzkn-games/discord-cogs, namespace: ci-vzkn-games, team: "" }
+    - { repo: github.com/vzkn-games/ember-dominion, namespace: ci-vzkn-games, team: "" }
+    - { repo: github.com/vzkn-games/godling, namespace: ci-vzkn-games, team: "" }
+    - { repo: git.vzkn.eu/Omnichassis/engineering, namespace: ci-omnichassis, team: ci }
+    - { repo: git.vzkn.eu/Omnichassis/firmware, namespace: ci-omnichassis, team: ci }
+    - { repo: git.vzkn.eu/Omnichassis/fleet, namespace: ci-omnichassis, team: ci }
+    - { repo: git.vzkn.eu/Omnichassis/infra, namespace: ci-omnichassis, team: ci }
+    - { repo: git.vzkn.eu/Omnichassis/os, namespace: ci-omnichassis, team: ci }
+    - { repo: git.vzkn.eu/vrozaksen/agent-skills, namespace: ci-infra, team: "" }
+    - { repo: git.vzkn.eu/vrozaksen/containers, namespace: ci-images, team: "" }
+    - { repo: git.vzkn.eu/vrozaksen/mikrotik-terraform, namespace: ci-infra, team: "" }
+    - { repo: git.vzkn.eu/vrozaksen/nix-config, namespace: ci-infra, team: "" }
+    - { repo: git.vzkn.eu/vrozaksen/qidi-q2, namespace: ci-infra, team: "" }
+    - { repo: git.vzkn.eu/vrozaksen/renovate-config, namespace: ci-infra, team: "" }
+    - { repo: git.vzkn.eu/vrozaksen/vroxide, namespace: ci-infra, team: "" }
+  resourcesTemplate: |
+    ---
+    apiVersion: pipelinesascode.tekton.dev/v1alpha1
+    kind: Repository
+    metadata:
+      name: << base inputs.repo >>
+      namespace: << inputs.namespace >>
+    spec:
+      url: https://<< inputs.repo >>
+      settings:
+        # Pull requests run the .tekton/ of main, so they cannot pick a Secret.
+        pipelinerun_provenance: default_branch
+        << if inputs.team >>
+        policy:
+          ok_to_test:
+            - << inputs.team >>
+          pull_request:
+            - << inputs.team >>
+        << end >>
+      << if hasPrefix "git.vzkn.eu/" inputs.repo >>
+      git_provider:
+        type: forgejo
+        url: https://git.vzkn.eu
+        secret:
+          name: forgejo-pac
+          key: provider.token
+        webhook_secret:
+          name: forgejo-pac
+          key: webhook.secret
+      << end >>

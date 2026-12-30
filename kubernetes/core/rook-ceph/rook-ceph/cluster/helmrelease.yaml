@@ -112,6 +112,13 @@ spec:
         connections:
           requireMsgr2: true
       resources:
+        # Idle helpers in every Ceph pod: the default of 100m each reserved 1.6 CPU on the workers.
+        crashcollector:
+          requests:
+            cpu: 10m
+        logcollector:
+          requests:
+            cpu: 10m
         mgr:
           requests:
             cpu: 125m

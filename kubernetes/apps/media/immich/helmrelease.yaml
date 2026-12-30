@@ -64,6 +64,31 @@ spec:
               DB_VECTOR_EXTENSION: vectorchord
               REDIS_HOSTNAME: immich-dragonfly.media.svc.cluster.local
               REDIS_PORT: "6379"
+              # Admin settings set here are read-only in the web UI; all others stay in the database
+              IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN: https://immich.vzkn.eu
+              IMMICH_CONFIG_FFMPEG_ACCEL: qsv
+              # Login: Kanidm. Password login stays unpinned so `immich-admin enable-password-login` still works
+              IMMICH_CONFIG_OAUTH_ENABLED: "true"
+              IMMICH_CONFIG_OAUTH_ISSUER_URL: https://idm.vzkn.eu/oauth2/openid/immich/.well-known/openid-configuration
+              IMMICH_CONFIG_OAUTH_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: kanidm-immich-oidc
+                    key: client-id
+              IMMICH_CONFIG_OAUTH_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: kanidm-immich-oidc
+                    key: client-secret
+              IMMICH_CONFIG_OAUTH_SCOPE: openid email profile
+              # Kanidm signs ID tokens with ES256 only
+              IMMICH_CONFIG_OAUTH_SIGNING_ALGORITHM: ES256
+              IMMICH_CONFIG_OAUTH_BUTTON_TEXT: Sign in with Kanidm
+              IMMICH_CONFIG_OAUTH_AUTO_LAUNCH: "false"
+              IMMICH_CONFIG_OAUTH_AUTO_REGISTER: "false"
+              # Mobile app returns through the server redirect registered in Kanidm
+              IMMICH_CONFIG_OAUTH_MOBILE_OVERRIDE_ENABLED: "true"
+              IMMICH_CONFIG_OAUTH_MOBILE_REDIRECT_URI: https://immich.vzkn.eu/api/oauth/mobile-redirect
             probes:
               liveness: &probes
                 enabled: true

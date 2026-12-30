@@ -141,12 +141,18 @@ spec:
       queueName: pipelines-queue
       cel:
         expressions:
+          # On Forgejo the pull requests of bots are checked by the push of their branch: only a
+          # push to main counts as main then.
           - >-
-            priority(pacEventType == "push" ? "main" :
-            has(pipelineRun.metadata.annotations) &&
+            priority(has(pipelineRun.metadata.annotations) &&
             "pipelinesascode.tekton.dev/sender" in pipelineRun.metadata.annotations &&
             pipelineRun.metadata.annotations["pipelinesascode.tekton.dev/sender"]
-            in ["renovate-bot", "repo-killer[bot]"] ? "renovate" : "pull-request")
+            in ["renovate-bot", "repo-killer[bot]"] &&
+            !(pacEventType == "push" &&
+            "pipelinesascode.tekton.dev/branch" in pipelineRun.metadata.annotations &&
+            pipelineRun.metadata.annotations["pipelinesascode.tekton.dev/branch"]
+            in ["main", "refs/heads/main"]) ? "renovate" :
+            pacEventType == "push" ? "main" : "pull-request")
           # A run that uses one of these shared Tasks counts as 1 heavy. The annotation
           # kueue.konflux-ci.dev/requests-heavy of a run is added to that; the quota is in
           # kubernetes/ci/kueue-system/queues/clusterqueue.yaml.

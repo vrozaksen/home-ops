@@ -20,6 +20,7 @@ spec:
     - coveredResources:
         - tekton.dev/pipelineruns
         - heavy
+        - buildkit
         - cpu
         - memory
       flavors:
@@ -33,6 +34,9 @@ spec:
             # (kueue.config.yaml in tektonconfig.yaml), the annotation of a run is added to that.
             - name: heavy
               nominalQuota: 7
+            # Runs that build an image in the shared BuildKit, one at a time.
+            - name: buildkit
+              nominalQuota: 1
             # Not a limit: the LimitRange of the namespaces adds these to every run, and a resource
             # that is not listed keeps the run out. The ResourceQuotas limit the real use.
             - name: cpu

@@ -10,6 +10,7 @@ resources:
   - ./prometheusrule.yaml
 configMapGenerator:
   - name: kueue-dashboard
+    namespace: kueue-system
     files:
       - ./resources/kueue.json
 generatorOptions:

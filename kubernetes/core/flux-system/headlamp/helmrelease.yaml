@@ -44,6 +44,8 @@ spec:
         secret:
           create: false
         usePKCE: true
+        # Skip the sign-in button. Break-glass without Kanidm: /c/main/token
+        autoLogin: true
         externalSecret:
           enabled: true
           name: kanidm-headlamp-oidc

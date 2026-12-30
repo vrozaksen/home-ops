@@ -11,6 +11,7 @@ spec:
   values:
     defaultPodOptions:
       enableServiceLinks: false
+      priorityClassName: app-production
       imagePullSecrets:
         - name: ember-dominion-harbor
       securityContext:

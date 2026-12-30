@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/grafana.integreatly.org/grafanadashboard_v1beta1.json
+# From Konflux CI (redhat-appstudio/infra-deployments at bea8e53217, Apache-2.0), which also runs
+# tekton-kueue. Changed: the name of our queue and namespaces, without the panels that have no data here.
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kueue
+spec:
+  allowCrossNamespaceImport: true
+  configMapRef:
+    name: kueue-dashboard
+    key: kueue.json
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana

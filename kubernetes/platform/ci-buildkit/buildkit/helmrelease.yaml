@@ -21,30 +21,16 @@ spec:
           # Root and "privileged" hold only inside the user namespace of this pod; on the node
           # it is an unprivileged UID. That is what lets overlayfs work without fuse.
           hostUsers: false
-          tolerations:
-            - key: ci
-              operator: Exists
-              effect: NoSchedule
           priorityClassName: ci-builder
           affinity:
             nodeAffinity:
-              # granzam first, then the shared workers. Never tolbana (7 GiB): a release build of
-              # a large Rust crate does not fit there.
+              # The taint keeps it off the CI nodes. tolbana has 7 GiB, and on granzam a release build
+              # and a Rust test build together use up the whole node (30.12: it hung).
               requiredDuringSchedulingIgnoredDuringExecution:
                 nodeSelectorTerms:
                   - matchExpressions:
                       - key: node-role.kubernetes.io/control-plane
                         operator: DoesNotExist
-                      - key: kubernetes.io/hostname
-                        operator: NotIn
-                        values:
-                          - tolbana
-              preferredDuringSchedulingIgnoredDuringExecution:
-                - weight: 100
-                  preference:
-                    matchExpressions:
-                      - key: home-ops.io/ci
-                        operator: Exists
         containers:
           app:
             image:
@@ -85,7 +71,7 @@ spec:
             resources:
               requests:
                 cpu: "1"  # the same share as a CI task, or those starve it on a busy node
-                memory: 2Gi  # more does not fit next to the workloads on alne and ainias
+                memory: 4Gi  # uses up to 6Gi, but more than 4 does not fit on alne and ainias
               limits:
                 cpu: "3"  # databases and Ceph OSDs share the workers
                 memory: 8Gi

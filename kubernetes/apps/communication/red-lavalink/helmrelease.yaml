@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: registry.vzkn.eu/containers/red-lavalink
-              tag: 3.7.13@sha256:a193c19a3c77f22f8cb423b2f5897f5999f4c57f05fb53ce54b50cac5ec94de3
+              tag: 3.7.13@sha256:80440f47d72c70bf80a42e58954e1b161966160c312ee076323c68456162cdf0
             env:
               JAVA_OPTS: "-Xmx4G"
               PUID: &uid 1000

@@ -41,10 +41,12 @@ spec:
       logStorage:
         mode: memory
       forwardCacheToJobs: true
+    externalKeyValueStore:
+      existingSecret:
+        name: renovate-operator-valkey
+        urlKey: valkey-url
     valkey:
       enabled: false
-      existingSecret: renovate-operator-valkey
-      existingSecretKey: valkey-url
     metrics:
       enabled: true
       serviceMonitor:

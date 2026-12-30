@@ -155,6 +155,13 @@ spec:
             has(t.taskRef) && has(t.taskRef.params) && t.taskRef.params.exists(p,
             p.name == "name" && p.value in ["image", "mise-build", "nix"]))
             ? [resource("heavy", 1)] : []
+          # The shared BuildKit has the memory for one release build of a large Rust crate: two at
+          # once were killed, together with every other build in it.
+          - >-
+            has(pipelineRun.spec.pipelineSpec) && pipelineRun.spec.pipelineSpec.tasks.exists(t,
+            has(t.taskRef) && has(t.taskRef.params) && t.taskRef.params.exists(p,
+            p.name == "name" && p.value == "image"))
+            ? [resource("buildkit", 1)] : []
     options:
       deployments:
         tekton-kueue-webhook:

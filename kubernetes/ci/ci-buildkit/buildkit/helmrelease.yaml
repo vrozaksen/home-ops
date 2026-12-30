@@ -11,8 +11,8 @@ spec:
     name: app-template
   values:
     controllers:
-      # For vzkn-games: the release build of the game takes 7Gi, one at a time.
-      buildkit:
+      # The release build of the game takes 7Gi, one at a time.
+      vzkn-games:
         strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
@@ -78,6 +78,29 @@ spec:
                 memory: 8Gi
             securityContext: &securityContext
               privileged: true
+      # The former name of vzkn-games, until its last build is through.
+      buildkit:
+        strategy: Recreate
+        pod:
+          labels:
+            app.kubernetes.io/name: *app
+          hostUsers: false
+          priorityClassName: ci-builder
+          affinity:
+            nodeAffinity: *nodeAffinity
+        containers:
+          app:
+            image: *image
+            args: *args
+            probes: *probes
+            resources:
+              requests:
+                cpu: "1"
+                memory: 4Gi
+              limits:
+                cpu: "3"
+                memory: 8Gi
+            securityContext: *securityContext
       # For everyone else: their builds stay under 1Gi, so several run at once.
       shared:
         strategy: Recreate
@@ -97,7 +120,7 @@ spec:
                     topologyKey: kubernetes.io/hostname
                     labelSelector:
                       matchLabels:
-                        app.kubernetes.io/controller: *app
+                        app.kubernetes.io/controller: vzkn-games
         containers:
           app:
             image: *image
@@ -131,6 +154,14 @@ spec:
             app:
               - path: /certs
                 readOnly: true
+      tls-vzkn-games:
+        type: secret
+        name: buildkit-vzkn-games-server-tls
+        advancedMounts:
+          vzkn-games:
+            app:
+              - path: /certs
+                readOnly: true
       tls-shared:
         type: secret
         name: buildkit-shared-server-tls
@@ -145,6 +176,9 @@ spec:
         ports: &ports
           grpc:
             port: 1234
+      vzkn-games:
+        controller: vzkn-games
+        ports: *ports
       shared:
         controller: shared
         ports: *ports

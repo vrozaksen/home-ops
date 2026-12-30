@@ -22,6 +22,7 @@ spec:
         - heavy
         - buildkit
         - buildkit-shared
+        - buildkit-vzkn-games
         - cpu
         - memory
       flavors:
@@ -37,7 +38,9 @@ spec:
               nominalQuota: 7
             # Runs that build an image: one at a time in the BuildKit of vzkn-games, more in the
             # one for everyone else.
-            - name: buildkit
+            - name: buildkit-vzkn-games
+              nominalQuota: 1
+            - name: buildkit  # the former name, for the runs that still wait with it
               nominalQuota: 1
             - name: buildkit-shared
               nominalQuota: 4

@@ -6,7 +6,7 @@ metadata:
   name: tekton-config
 spec:
   interval: 1h
-  path: ./kubernetes/platform/tekton-pipelines/config
+  path: ./kubernetes/ci/tekton-pipelines/config
   dependsOn:
     - name: tekton-operator
       namespace: tekton-operator
@@ -33,7 +33,7 @@ spec:
   components:
     - ../../../components/cnpg/restore
   interval: 1h
-  path: ./kubernetes/platform/tekton-pipelines/results
+  path: ./kubernetes/ci/tekton-pipelines/results
   dependsOn:
     - name: infisical-operator
       namespace: security

@@ -6,8 +6,8 @@
 #     just kube ks suspend
 #     just kube kopiur-restore media emby 1
 #
-# Paths are relative to kubernetes/ and carry their layer (core, platform or
-# apps) — ks.yaml lives in all three, not only apps/.
+# Paths are relative to kubernetes/ and carry their layer (core, platform, ci or
+# apps) — ks.yaml lives in all four, not only apps/.
 # ─────────────────────────────────────────────────────────────────────────────
 
 set unstable

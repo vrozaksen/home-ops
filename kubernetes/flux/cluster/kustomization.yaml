@@ -5,10 +5,11 @@ kind: Kustomization
 resources:
   - ./cluster-core.yaml
   - ./cluster-platform.yaml
+  - ./cluster-ci.yaml
   - ./cluster-apps.yaml
 patches:
   - path: patches/child-defaults.yaml
     target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
-      name: cluster-(core|platform|apps)
+      name: cluster-(core|platform|ci|apps)

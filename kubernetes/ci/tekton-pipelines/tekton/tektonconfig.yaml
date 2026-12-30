@@ -1,0 +1,321 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/operator.tekton.dev/tektonconfig_v1alpha1.json
+apiVersion: operator.tekton.dev/v1alpha1
+kind: TektonConfig
+metadata:
+  name: config
+spec:
+  profile: all
+  targetNamespace: tekton-pipelines
+
+  # HA = 2 replicas on whatever admits, reconciles or receives webhooks: one worker can go down.
+  pipeline:
+    require-git-ssh-secret-known-hosts: true
+    set-security-context: true
+    # Chains reads the registry token from the ServiceAccount. Without this Tekton would also
+    # hand it to every step of every run.
+    disable-creds-init: true
+    # Repositories refer to the shared Tasks in ci-catalog by name only.
+    cluster-resolver-config:
+      allowed-namespaces: ci-catalog
+      default-kind: task
+      default-namespace: ci-catalog
+    # CI pods get no Kubernetes API token.
+    default-pod-template: |
+      automountServiceAccountToken: false
+      priorityClassName: ci-task
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      # The CI nodes first, then the shared workers. Databases and Ceph OSDs live there: a task
+      # has to request the memory it uses, and the LimitRange of its namespace caps the CPU.
+      tolerations:
+        - key: ci
+          operator: Exists
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: home-ops.io/ci
+                    operator: Exists
+    performance:
+      disable-ha: false
+      replicas: 2
+      buckets: 2
+    options:
+      deployments:
+        tekton-pipelines-controller:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: tekton-pipelines-controller
+                    resources:
+                      requests:
+                        cpu: 50m
+                        memory: 96Mi
+                      limits:
+                        memory: 1Gi
+        tekton-events-controller:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: tekton-events-controller
+                    resources: &small
+                      requests:
+                        cpu: 10m
+                        memory: 32Mi
+                      limits:
+                        memory: 256Mi
+        tekton-pipelines-remote-resolvers:
+          spec:
+            replicas: 2
+            template:
+              spec:
+                containers:
+                  - name: controller
+                    resources: &medium
+                      requests:
+                        cpu: 20m
+                        memory: 64Mi
+                      limits:
+                        memory: 512Mi
+        tekton-pipelines-webhook:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: webhook
+                    resources: *medium
+        tekton-operator-proxy-webhook:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: proxy
+                    resources: *small
+      horizontalPodAutoscalers:
+        tekton-pipelines-webhook:
+          spec:
+            minReplicas: 2
+            maxReplicas: 3
+
+  # PaC starts the runs; Triggers is here for the odd EventListener, so one replica is enough.
+  trigger:
+    disabled: false
+    options:
+      deployments:
+        tekton-triggers-controller:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: tekton-triggers-controller
+                    resources: *small
+        tekton-triggers-core-interceptors:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: tekton-triggers-core-interceptors
+                    resources: *small
+        tekton-triggers-webhook:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: webhook
+                    resources: *small
+
+  # Every run starts pending and Kueue lets it go when it is its turn; the queues are in
+  # ci/kueue-system. The webhook fails closed: without it no run can be created.
+  kueue:
+    disabled: false
+    multi-cluster-disabled: true
+    multi-cluster-role: ""
+    config.yaml:
+      queueName: pipelines-queue
+      cel:
+        expressions:
+          - >-
+            priority(pacEventType == "push" ? "main" :
+            has(pipelineRun.metadata.annotations) &&
+            "pipelinesascode.tekton.dev/sender" in pipelineRun.metadata.annotations &&
+            pipelineRun.metadata.annotations["pipelinesascode.tekton.dev/sender"]
+            in ["renovate-bot", "repo-killer[bot]"] ? "renovate" : "pull-request")
+          # A run that uses one of these shared Tasks counts as 1 heavy. The annotation
+          # kueue.konflux-ci.dev/requests-heavy of a run is added to that; the quota is in
+          # kubernetes/ci/kueue-system/queues/clusterqueue.yaml.
+          - >-
+            has(pipelineRun.spec.pipelineSpec) && pipelineRun.spec.pipelineSpec.tasks.exists(t,
+            has(t.taskRef) && has(t.taskRef.params) && t.taskRef.params.exists(p,
+            p.name == "name" && p.value in ["image", "mise-build", "nix"]))
+            ? [resource("heavy", 1)] : []
+          # The shared BuildKit has the memory for one release build of a large Rust crate: two at
+          # once were killed, together with every other build in it.
+          - >-
+            has(pipelineRun.spec.pipelineSpec) && pipelineRun.spec.pipelineSpec.tasks.exists(t,
+            has(t.taskRef) && has(t.taskRef.params) && t.taskRef.params.exists(p,
+            p.name == "name" && p.value == "image"))
+            ? [resource("buildkit", 1)] : []
+    options:
+      deployments:
+        tekton-kueue-webhook:
+          spec:
+            replicas: 2
+
+  chain:
+    disabled: false
+    generateSigningSecret: true
+    artifacts.oci.format: simplesigning
+    artifacts.oci.signer: x509
+    artifacts.oci.storage: oci
+    artifacts.taskrun.storage: ""  # the attestation of the PipelineRun covers its tasks
+    artifacts.pipelinerun.format: slsa/v2alpha4  # SLSA v1.0 provenance
+    artifacts.pipelinerun.signer: x509
+    artifacts.pipelinerun.storage: oci
+    artifacts.pipelinerun.enable-deep-inspection: "true"
+    # Kyverno 1.20 wants a Rekor entry for attestations in the older format.
+    storage.oci.encoding-format: sigstore-bundle
+    # The public Rekor log would publish names of private repositories.
+    transparency.enabled: "false"
+    performance:
+      disable-ha: false
+      replicas: 2
+      buckets: 2
+    options:
+      deployments:
+        tekton-chains-controller:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: tekton-chains-controller
+                    resources: *medium
+
+  result:
+    disabled: false
+    is_external_db: true
+    db_host: postgres-tekton-results-rw.tekton-pipelines.svc.cluster.local
+    db_port: 5432
+    db_name: tekton-results
+    db_sslmode: verify-full
+    db_sslrootcert: /etc/db-ca/ca.crt
+    db_secret_name: postgres-tekton-results-app
+    db_secret_user_key: username
+    db_secret_password_key: password
+    db_enable_auto_migration: true
+    auth_disable: false
+    logs_api: true
+    logs_type: S3
+    secret_name: tekton-results-s3
+    watcher:
+      logs_api: true  # off by default; without it nothing sends logs to the API
+    performance:
+      disable-ha: false
+      replicas: 2
+      buckets: 2
+    options:
+      deployments:
+        tekton-results-api:
+          spec:
+            replicas: 2
+            template:
+              spec:
+                containers:
+                  - name: api
+                    resources: *medium
+                    volumeMounts: &dbCaMount
+                      - name: db-ca
+                        mountPath: /etc/db-ca
+                        readOnly: true
+                volumes: &dbCaVolume
+                  - name: db-ca
+                    secret:
+                      secretName: postgres-tekton-results-ca
+                      items:
+                        - key: ca.crt
+                          path: ca.crt
+        tekton-results-watcher:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: watcher
+                    resources: *medium
+        tekton-results-retention-policy-agent:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: retention-policy-agent
+                    resources: *small
+                    volumeMounts: *dbCaMount
+                volumes: *dbCaVolume
+
+  dashboard:
+    # The service has no login of its own, so any pod could start runs if this were writable.
+    readonly: true
+    options:
+      deployments:
+        tekton-dashboard:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: tekton-dashboard
+                    resources: *small
+
+  # A run goes 5 minutes after its end, once it is signed, stored in Results and reported to the
+  # pull request. Its logs stay in VictoriaLogs for 14 days.
+  pruner:
+    disabled: true  # the older one, a CronJob
+  tektonpruner:
+    disabled: false
+    global-config:
+      enforcedConfigLevel: global
+      ttlSecondsAfterFinished: 300
+
+  platforms:
+    kubernetes:
+      pipelinesAsCode:
+        enable: true
+        settings:
+          application-name: Tekton CI
+          tekton-dashboard-url: https://tekton.vzkn.eu
+          # Links in pull requests go to the logs: the Dashboard forgets a run with its pods.
+          custom-console-name: VictoriaLogs
+          custom-console-url: https://vlogs.vzkn.eu
+          custom-console-url-namespace: https://tekton.vzkn.eu/#/namespaces/{{ namespace }}/pipelineruns
+          custom-console-url-pr-details: "https://vlogs.vzkn.eu/select/vmui/#/?g0.range_input=30d&g0.relative_time=last_30_days&limit=1000&query=%22kubernetes.pod_labels.tekton.dev%2FpipelineRun%22%3A%3D%22{{ pr }}%22"
+          custom-console-url-pr-tasklog: "https://vlogs.vzkn.eu/select/vmui/#/?g0.range_input=30d&g0.relative_time=last_30_days&limit=1000&query=%22kubernetes.pod_labels.tekton.dev%2FpipelineRun%22%3A%3D%22{{ pr }}%22%20%22kubernetes.pod_labels.tekton.dev%2FpipelineTask%22%3A%3D%22{{ task }}%22"
+        options:
+          deployments:
+            pipelines-as-code-controller:
+              spec:
+                replicas: 2
+                template:
+                  spec:
+                    containers:
+                      - name: pac-controller
+                        resources: *medium
+            # One replica: the concurrency_limit queue lives in this pod's memory.
+            pipelines-as-code-watcher:
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: pac-watcher
+                        resources: *medium
+            pipelines-as-code-webhook:
+              spec:
+                replicas: 2
+                template:
+                  spec:
+                    containers:
+                      - name: pac-webhook
+                        resources: *small

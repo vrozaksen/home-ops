@@ -6,7 +6,7 @@ metadata:
   name: tekton-operator
 spec:
   interval: 1h
-  path: ./kubernetes/platform/tekton-operator/operator
+  path: ./kubernetes/ci/tekton-operator/operator
   healthChecks:
     - apiVersion: apps/v1
       kind: Deployment

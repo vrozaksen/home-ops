@@ -6,7 +6,7 @@
 # created per (repo, name) pair via the flatten loop in `actions.tf`.
 locals {
   repo_secrets = {
-    # Everything else builds on Tekton (kubernetes/platform/ci-*). The HIL job of the firmware
+    # Everything else builds on Tekton (kubernetes/ci/ci-*). The HIL job of the firmware
     # still runs in Forgejo Actions, on the bench, and unlocks the ECUs with this key.
     "Omnichassis/firmware" = {
       OMNI_TESTER_MASTER_KEY = data.infisical_secrets.omnichassis_tester.secrets["OMNI_TESTER_MASTER_KEY"].value

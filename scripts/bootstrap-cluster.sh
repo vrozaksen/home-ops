@@ -114,6 +114,7 @@ function apply_namespaces() {
     local -r layer_dirs=(
         "${ROOT_DIR}/kubernetes/core"
         "${ROOT_DIR}/kubernetes/platform"
+        "${ROOT_DIR}/kubernetes/ci"
         "${ROOT_DIR}/kubernetes/apps"
     )
 

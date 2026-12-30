@@ -1,7 +1,7 @@
 ---
 # Strategic merge patch — adds spec.patches to each cluster-* Flux Kustomization,
 # which in turn applies HelmRelease defaults to every child Kustomization
-# (cert-manager, dragonfly-operator, etc.) managed by cluster-core / -platform / -apps.
+# (cert-manager, dragonfly-operator, etc.) managed by cluster-core / -platform / -ci / -apps.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:

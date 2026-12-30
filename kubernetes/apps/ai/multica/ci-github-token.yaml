@@ -104,7 +104,7 @@ spec:
               emptyDir:
                 medium: Memory
 ---
-# Its right to write the one Secret is in kubernetes/platform/ci-vzkn-games/runs/github-token.yaml.
+# Its right to write the one Secret is in kubernetes/ci/ci-vzkn-games/runs/github-token.yaml.
 apiVersion: v1
 kind: ServiceAccount
 metadata:

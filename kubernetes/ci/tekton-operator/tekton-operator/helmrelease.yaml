@@ -1,0 +1,44 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/source.toolkit.fluxcd.io/ocirepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: tekton-operator
+spec:
+  interval: 1h
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 0.82.2
+  url: oci://ghcr.io/tektoncd/operator/charts/tekton-operator
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tekton-operator
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: tekton-operator
+  interval: 1h
+  values:
+    # Uninstalling this release deletes every Tekton resource with the CRDs.
+    installCRDs: true
+    operator:
+      # TektonConfig comes from git (ci/tekton-pipelines), not from the operator.
+      autoInstallComponents: false
+      resources:
+        requests:
+          cpu: 20m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
+    webhook:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 256Mi

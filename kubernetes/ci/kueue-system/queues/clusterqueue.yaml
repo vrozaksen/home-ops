@@ -22,7 +22,6 @@ spec:
         - heavy
         - buildkit-vzkn-games
         - buildkit-shared
-        - buildkit
         - cpu
         - memory
       flavors:
@@ -42,8 +41,6 @@ spec:
               nominalQuota: 1
             - name: buildkit-shared
               nominalQuota: 4
-            - name: buildkit  # the former name, for the runs that still wait with it
-              nominalQuota: 1
             # Not a limit: the LimitRange of the namespaces adds these to every run, and a resource
             # that is not listed keeps the run out. The ResourceQuotas limit the real use.
             - name: cpu

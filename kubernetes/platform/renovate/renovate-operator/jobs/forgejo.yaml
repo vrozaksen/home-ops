@@ -9,7 +9,7 @@ spec:
   provider:
     name: forgejo
     endpoint: https://git.vzkn.eu
-  image: ghcr.io/renovatebot/renovate:44.264.1@sha256:7c6e6274efc81ba9c6c4e7a2124c40a3a04e88d3745a4d1e4c97cb0c6cd33820
+  image: ghcr.io/renovatebot/renovate:45.60.0@sha256:37b311a0a4b3f470677a91273e8885c1f1f0799a38b02a7d3559a1e4e58d5d7b
   schedule: "0 * * * *"
   parallelism: 3
   secretRef: renovate-forgejo-token

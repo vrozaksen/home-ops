@@ -551,3 +551,26 @@ data:
           "k8s": {}
         }
       } } }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kanidm-provision-oauth2-kueue-system
+  labels:
+    kanidm_config: "1"
+  annotations:
+    reloader.stakater.com/match: "true"
+data:
+  targetNamespace: kueue-system
+  oauth2.json: |-
+    {
+      "groups": {}, "persons": {}, "systems": { "oauth2": {
+        "kueueviz": {
+          "present": true, "displayName": "Kueue",
+          "originUrl": "https://kueue.vzkn.eu/oauth2/callback",
+          "originLanding": "https://kueue.vzkn.eu/",
+          "scopeMaps": { "admins": ["openid", "email", "profile"] },
+          "allowInsecureClientDisablePkce": true,
+          "k8s": {}
+        }
+      } } }

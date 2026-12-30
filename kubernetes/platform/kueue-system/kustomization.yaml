@@ -8,4 +8,5 @@ components:
 resources:
   - ./namespace.yaml
   - ./kueue/ks.yaml
+  - ./kueueviz/ks.yaml
   - ./queues/ks.yaml

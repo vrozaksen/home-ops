@@ -42,3 +42,25 @@ spec:
   issuerRef:
     name: buildkit
     kind: ClusterIssuer
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: buildkit-vzkn-games-server
+spec:
+  secretName: buildkit-vzkn-games-server-tls
+  duration: 2160h  # 90d
+  renewBefore: 360h  # 15d
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - server auth
+    - digital signature
+  dnsNames:
+    - buildkit-vzkn-games.ci-buildkit.svc.cluster.local
+  issuerRef:
+    name: buildkit
+    kind: ClusterIssuer

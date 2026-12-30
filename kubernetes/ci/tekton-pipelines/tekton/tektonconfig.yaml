@@ -171,7 +171,7 @@ spec:
             has(t.taskRef) && has(t.taskRef.params) && t.taskRef.params.exists(p,
             p.name == "name" && p.value == "image"))
             ? [resource(pipelineRun.metadata.namespace == "ci-vzkn-games" ?
-            "buildkit" : "buildkit-shared", 1)] : []
+            "buildkit-vzkn-games" : "buildkit-shared", 1)] : []
     options:
       deployments:
         tekton-kueue-webhook:

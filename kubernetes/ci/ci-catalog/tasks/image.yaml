@@ -172,7 +172,7 @@ spec:
         #!/bin/sh
         set -euo pipefail
         # The same split as the quota in kueue.config.yaml of tektonconfig.yaml.
-        case $CACHE_NS in ci-vzkn-games) BUILDER=buildkit ;; *) BUILDER=buildkit-shared ;; esac
+        case $CACHE_NS in ci-vzkn-games) BUILDER=buildkit-vzkn-games ;; *) BUILDER=buildkit-shared ;; esac
         # The build arguments are the arguments of this script; put --opt before each one.
         for arg in "$@"; do
           set -- "$@" --opt "build-arg:$arg"
@@ -238,7 +238,7 @@ spec:
       script: |
         #!/bin/sh
         set -eu
-        case $CACHE_NS in ci-vzkn-games) BUILDER=buildkit ;; *) BUILDER=buildkit-shared ;; esac
+        case $CACHE_NS in ci-vzkn-games) BUILDER=buildkit-vzkn-games ;; *) BUILDER=buildkit-shared ;; esac
         mkdir /tmp/test
         cat > /tmp/test/Containerfile <<'EOF'
         FROM image

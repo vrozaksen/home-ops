@@ -1,12 +1,17 @@
 ---
-# Plans every Terraform module after the comment /plan. The plan runs code of the pull request
-# with the credentials of tofu-controller, so only the owner can start it, not a bot in OWNERS.
+# Plans every Terraform module and puts the result in a comment on the pull request. The plan runs
+# code of the pull request with the credentials of tofu-controller, so it starts by itself only for
+# the owner and Renovate. For the pull request of an agent, the owner comments /plan.
 apiVersion: tekton.dev/v1
 kind: PipelineRun
 metadata:
   name: tofu-plan
   annotations:
     pipelinesascode.tekton.dev/on-comment: "^/plan\\s*$"
+    pipelinesascode.tekton.dev/on-event: "[pull_request]"
+    pipelinesascode.tekton.dev/on-target-branch: "[main]"
+    pipelinesascode.tekton.dev/on-path-change: "[terraform/**, .tekton/tofu-plan.yaml]"
+    pipelinesascode.tekton.dev/cancel-in-progress: "true"
     pipelinesascode.tekton.dev/max-keep-runs: "5"
 spec:
   timeouts:
@@ -27,11 +32,23 @@ spec:
       value: "{{ revision }}"
     - name: sender
       value: "{{ sender }}"
+    - name: repo
+      value: "{{ repo_owner }}/{{ repo_name }}"
+    - name: number
+      value: "{{ pull_request_number }}"
+  workspaces:
+    - name: git-token
+      secret:
+        secretName: "{{ git_auth_secret }}"
   pipelineSpec:
     params:
       - name: url
       - name: revision
       - name: sender
+      - name: repo
+      - name: number
+    workspaces:
+      - name: git-token
     tasks:
       - name: plan
         when:
@@ -39,16 +56,29 @@ spec:
             operator: in
             values:
               - vrozaksen
+              - repo-killer[bot]
+        workspaces:
+          - name: git-token
         params:
           - name: url
             value: $(params.url)
           - name: revision
             value: $(params.revision)
+          - name: repo
+            value: $(params.repo)
+          - name: number
+            value: $(params.number)
         taskSpec:
           params:
             - name: url
             - name: revision
+            - name: repo
+            - name: number
+          workspaces:
+            - name: git-token
           volumes:
+            - name: out
+              emptyDir: {}
             - name: source
               emptyDir: {}
             - name: home
@@ -75,8 +105,12 @@ spec:
             - name: plan
               # The image tofu-controller runs, so both use the same OpenTofu.
               image: ghcr.io/flux-iac/tf-runner:v0.16.0-rc.8@sha256:f6cbbb584b5f2aa118e2e33b29642622f49cfcb392dc3c4ef995b91e79554199
+              # The next step reports the result, also after a failure, and passes the exit code on.
+              onError: continue
               workingDir: /source
               volumeMounts:
+                - name: out
+                  mountPath: /out
                 - name: source
                   mountPath: /source
                 - name: home
@@ -99,10 +133,82 @@ spec:
                 failed=
                 for backend in terraform/*/backend.tf; do
                   dir=${backend%/*}
+                  out=/out/${dir##*/}.txt
                   echo "=== $dir"
-                  tofu -chdir="$dir" fmt -check &&
+                  { tofu -chdir="$dir" fmt -check &&
                     tofu -chdir="$dir" init -input=false -no-color >/dev/null &&
-                    tofu -chdir="$dir" plan -input=false -lock=false -no-color -concise ||
+                    tofu -chdir="$dir" plan -input=false -lock=false -no-color -concise; } >"$out" 2>&1 || {
                     failed="$failed $dir"
+                    touch "$out.failed"
+                  }
+                  cat "$out"
                 done
                 [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
+            - name: comment
+              image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
+              # Only this step sees the token, not the code of the pull request.
+              workspaces:
+                - name: git-token
+                  mountPath: /workspace/git-token
+              volumeMounts:
+                - name: out
+                  mountPath: /out
+                  readOnly: true
+              env:
+                - name: REPO
+                  value: $(params.repo)
+                - name: NUMBER
+                  value: $(params.number)
+                - name: REVISION
+                  value: $(params.revision)
+                - name: RUN
+                  value: $(context.taskRun.name)
+                - name: PLAN_EXIT
+                  value: $(steps.step-plan.exitCode.path)
+              script: |-
+                #!/usr/bin/env -S python3 -I
+                import glob, json, os, re, sys, urllib.parse, urllib.request
+
+                MARKER = "<!-- tofu-plan -->"
+                exit_code = int(open(os.environ["PLAN_EXIT"]).read())
+                lines = [MARKER, f"**OpenTofu plan** for {os.environ['REVISION'][:9]}", ""]
+                for path in sorted(glob.glob("/out/*.txt")):
+                    text = open(path, errors="replace").read()
+                    # Names only: this repository is public. The values are in the log.
+                    changes = re.findall(r"^  # (.+ (?:will|must|has|is) .+)$", text, re.M)
+                    summary = re.search(r"^Plan: [\w ,.]+$|^No changes\b", text, re.M)
+                    result = summary.group().removeprefix("Plan: ") if summary else "outputs only"
+                    if os.path.exists(path + ".failed"):
+                        result = "**failed**, see the log"
+                    lines.append(f"- `{os.path.basename(path)[:-4]}`: {result}")
+                    if changes:
+                        listed = [re.sub(r"[`<>]", "", c)[:200] for c in changes[:60]]
+                        if len(changes) > 60:
+                            listed.append(f"and {len(changes) - 60} more")
+                        lines += ["", "  <details><summary>Resources</summary>", "", "  ```"]
+                        lines += ["  " + c for c in listed] + ["  ```", "", "  </details>", ""]
+                query = f'"kubernetes.pod_labels.tekton.dev/taskRun":="{os.environ["RUN"]}" "kubernetes.container_name":="step-plan"'
+                log = "https://vlogs.vzkn.eu/select/vmui/#/?" + urllib.parse.urlencode(
+                    {"g0.range_input": "30d", "g0.relative_time": "last_30_days", "limit": 1000, "query": query},
+                    quote_via=urllib.parse.quote)
+                lines += ["", f"[Full plan]({log})"]
+                body = "\n".join(lines)
+                print(body)
+
+                def api(method, path, data=None):
+                    request = urllib.request.Request(
+                        f"https://api.github.com/repos/{os.environ['REPO']}/issues/{path}", method=method,
+                        data=json.dumps(data).encode() if data else None,
+                        headers={"Authorization": "Bearer " + open("/workspace/git-token/git-provider-token").read().strip(),
+                                 "Accept": "application/vnd.github+json"})
+                    with urllib.request.urlopen(request, timeout=30) as response:
+                        return json.load(response)
+
+                number = os.environ["NUMBER"]
+                old = next((c for c in api("GET", f"{number}/comments?per_page=100")
+                            if c["user"]["type"] == "Bot" and c["body"].startswith(MARKER)), None)
+                if old:
+                    api("PATCH", f"comments/{old['id']}", {"body": body})
+                else:
+                    api("POST", f"{number}/comments", {"body": body})
+                sys.exit(exit_code)

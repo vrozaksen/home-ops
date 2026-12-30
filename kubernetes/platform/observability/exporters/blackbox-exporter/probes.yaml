@@ -21,7 +21,6 @@ spec:
         # - ainias.home.vzkn.eu
         ## Other
         - pi.home.vzkn.eu
-        - slzb.home.vzkn.eu
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/monitoring.coreos.com/probe_v1.json
 apiVersion: monitoring.coreos.com/v1
@@ -68,7 +67,7 @@ spec:
     staticConfig:
       static:
         - https://bifrost-gatus.vzkn.eu
-        - https://twnl.vzkn.eu
+        - https://twnl.vzkn.eu/v1/health
         - https://idm.vzkn.eu/status
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/monitoring.coreos.com/probe_v1.json

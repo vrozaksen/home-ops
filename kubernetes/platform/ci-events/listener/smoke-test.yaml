@@ -1,0 +1,85 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/triggers.tekton.dev/trigger_v1beta1.json
+# Flux sends the event: kubernetes/apps/games/ember-dominion/alert.yaml
+apiVersion: triggers.tekton.dev/v1beta1
+kind: Trigger
+metadata:
+  name: smoke-test
+spec:
+  interceptors:
+    - ref:
+        name: cel
+      params:
+        - name: filter
+          value: >-
+            has(body.involvedObject) && body.involvedObject.kind == "HelmRelease" &&
+            body.involvedObject.name == "ember-dominion" && body.reason == "UpgradeSucceeded"
+  bindings: []
+  template:
+    ref: smoke-test
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/triggers.tekton.dev/triggertemplate_v1beta1.json
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerTemplate
+metadata:
+  name: smoke-test
+spec:
+  resourcetemplates:
+    - apiVersion: tekton.dev/v1
+      kind: PipelineRun
+      metadata:
+        generateName: smoke-test-
+      spec:
+        timeouts:
+          pipeline: 10m
+        pipelineSpec:
+          tasks:
+            - name: smoke-test
+              taskSpec:
+                steps:
+                  - name: check
+                    image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+                    computeResources:
+                      requests:
+                        cpu: 10m
+                        memory: 32Mi
+                      limits:
+                        memory: 128Mi
+                    env:
+                      - name: GAME
+                        value: https://emberdominion.eu
+                      - name: ALERTMANAGER
+                        value: http://alertmanager-operated.observability.svc.cluster.local:9093
+                    script: |-
+                      #!/bin/sh
+                      get() { curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors --max-time 30 "$@"; }
+
+                      fail() {
+                        echo "FAILED: $1"
+                        curl -fsS --max-time 30 --json "[{
+                          \"labels\": {\"alertname\": \"GameSmokeTestFailed\", \"severity\": \"critical\", \"namespace\": \"games\"},
+                          \"annotations\": {
+                            \"summary\": \"The game does not work after a deploy\",
+                            \"description\": \"$1. Nothing was rolled back.\"
+                          }
+                        }]" "$ALERTMANAGER/api/v2/alerts" || echo "The alert was not sent"
+                        exit 1
+                      }
+
+                      version=$(get "$GAME/api/v1/version") || fail "The API does not answer"
+                      release=$(echo "$version" | sed -n 's/.*"server":"\([^"]*\)".*/\1/p')
+                      [ -n "$release" ] || fail "The API does not say its version"
+                      echo "API: $release"
+
+                      page=$(get "$GAME/play/") || fail "The game page does not open"
+                      main=$(echo "$page" | grep -o '/play/assets/main-[^"]*\.js' | head -n 1)
+                      [ -n "$main" ] || fail "The game page has no main script"
+                      type=$(get -o /dev/null -w '%{content_type}' "$GAME$main") || fail "The main script does not load"
+                      case "$type" in *javascript*) ;; *) fail "The main script has the type $type" ;; esac
+                      echo "Game page: $main"
+
+                      for file in ember-dominion.apk ember-dominion-web.zip; do
+                        size=$(get -I -o /dev/null -w '%header{content-length}' "$GAME/download/$file") || fail "$file is not there"
+                        [ "$size" -gt 1000000 ] 2>/dev/null || fail "$file is too small"
+                        echo "$file: $size bytes"
+                      done

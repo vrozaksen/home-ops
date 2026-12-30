@@ -10,3 +10,4 @@ resources:
   - ./infisicalsecret.yaml
   - ./limits.yaml
   - ./rbac.yaml
+  - ./smoke-test.yaml

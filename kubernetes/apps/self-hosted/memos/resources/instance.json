@@ -1,0 +1,43 @@
+{
+  "identityProviders": [
+    {
+      "name": "identity-providers/kanidm",
+      "type": "OAUTH2",
+      "title": "Kanidm",
+      "config": {
+        "oauth2Config": {
+          "clientId": "${env:OIDC_CLIENT_ID}",
+          "clientSecret": "${env:OIDC_CLIENT_SECRET}",
+          "authUrl": "https://idm.vzkn.eu/ui/oauth2",
+          "tokenUrl": "https://idm.vzkn.eu/oauth2/token",
+          "userInfoUrl": "https://idm.vzkn.eu/oauth2/openid/memos/userinfo",
+          "scopes": ["openid", "profile", "email"],
+          "fieldMapping": { "identifier": "preferred_username", "displayName": "name", "email": "email" }
+        }
+      }
+    }
+  ],
+  "instanceSettings": [
+    {
+      "name": "instance/settings/ACCESS",
+      "accessSetting": { "accessMode": "INSTANCE_ACCESS_MODE_PRIVATE" }
+    },
+    {
+      "name": "instance/settings/GENERAL",
+      "generalSetting": { "disallowPasswordAuth": true, "disallowUserRegistration": false }
+    }
+  ],
+  "lifecycle": [
+    {
+      "resource": "instance/settings/GENERAL",
+      "ignoreChanges": [
+        "generalSetting.customProfile",
+        "generalSetting.disallowChangeUsername",
+        "generalSetting.disallowChangeNickname",
+        "generalSetting.weekStartDayOffset",
+        "generalSetting.additionalStyle",
+        "generalSetting.additionalScript"
+      ]
+    }
+  ]
+}

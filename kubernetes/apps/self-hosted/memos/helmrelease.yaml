@@ -31,6 +31,17 @@ spec:
                   secretKeyRef:
                     name: postgres-memos-app
                     key: fqdn-uri
+              # Kanidm client for resources/instance.json
+              OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: kanidm-memos-oidc
+                    key: client-id
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: kanidm-memos-oidc
+                    key: client-secret
             probes:
               liveness: &probe
                 enabled: true
@@ -89,3 +100,10 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp
+      # Declarative config, applied on startup; an invalid file stops the server
+      config:
+        type: configMap
+        name: memos-config
+        globalMounts:
+          - path: /etc/memos/config
+            readOnly: true

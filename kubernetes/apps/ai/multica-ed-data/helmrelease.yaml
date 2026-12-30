@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: registry.vzkn.eu/containers/multica-agent
-              tag: 0.17.4@sha256:3cdc1d111d6980b4352d591dae1e62f21980b1ae197c92c0ccc51ee453359ea3
+              tag: 0.19.0@sha256:cf260b6131bb5d40d370cc91ff7dba4e71c6474b6e14d3c3d19c38a6559c4cd2
             command:
               - "/usr/bin/tini"
               - "--"
@@ -57,8 +57,12 @@ spec:
               # Headroom compression is on trial here. To switch it off for this runner only:
               # ANTHROPIC_CUSTOM_HEADERS: "x-headroom-bypass: true"
               ED_STATS_URL: https://emberdominion.eu
+              # Sentry MCP server (`sentry-mcp` in the image) reads SENTRY_AUTH_TOKEN from here;
+              # the MCP entry in Multica holds no secret.
               SENTRY_URL: https://de.sentry.io
               SENTRY_ORG: vzkn
+              SENTRY_CLI_NO_TELEMETRY: "1"
+              SENTRY_CLI_NO_UPDATE_CHECK: "1"
               GIT_CONFIG_COUNT: "1"
               GIT_CONFIG_KEY_0: credential.https://github.com.helper
               GIT_CONFIG_VALUE_0: '!f() { test "$1" = get && echo username=x-access-token && printf password= && cat /etc/agent-secrets/github-token; }; f'

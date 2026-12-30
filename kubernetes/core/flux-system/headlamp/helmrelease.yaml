@@ -37,6 +37,20 @@ spec:
         volumeMounts:
           - mountPath: /build/plugins
             name: headlamp-plugins
+      # There is no image for this plugin. Headlamp starts without it when the download fails.
+      - image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+        command:
+          - /bin/sh
+          - -c
+          - |
+            cd /tmp &&
+            curl -fsSL --retry 3 --max-time 30 -o kueue.tgz https://github.com/headlamp-k8s/plugins/releases/download/kueue-0.2.0-alpha/headlamp-k8s-kueue-0.2.0-alpha.tar.gz &&
+            echo "919cba6299e114f00d8a5c849555519cac499d6048eb234d0c7c05453bd6bfe2  kueue.tgz" | sha256sum -c - &&
+            tar -xzf kueue.tgz -C /build/plugins || echo "Kueue plugin not installed"
+        name: headlamp-plugin-kueue
+        volumeMounts:
+          - mountPath: /build/plugins
+            name: headlamp-plugins
     config:
       sessionTTL: null
       pluginsDir: /build/plugins

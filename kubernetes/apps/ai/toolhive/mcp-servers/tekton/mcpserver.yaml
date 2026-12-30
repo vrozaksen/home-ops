@@ -6,7 +6,7 @@ metadata:
   name: tekton
   namespace: ai
 spec:
-  image: registry.vzkn.eu/containers/tekton-mcp:0.0.1@sha256:c4467068ccc0e8a43d06752605d6751a00546f3c443379d4ea55ca3f693be6a5
+  image: registry.vzkn.eu/containers/tekton-mcp:0.0.1@sha256:e6d9281ac16b295c9137465f530215e0610fc5f2610a1bd34835a39481ee3c2b
   transport: streamable-http
   mcpPort: 8080
   proxyPort: 8080

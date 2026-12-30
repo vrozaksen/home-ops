@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/admissionregistration.k8s.io/mutatingadmissionpolicy_v1.json
+# Task pods prefer the CI nodes (default-pod-template of Tekton). This weighs as much: when they pile
+# up there, the next ones go to the shared workers. It is not in that template because a change of the
+# template blocks every run that exists.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: ci-task-spread
+spec:
+  failurePolicy: Ignore
+  reinvocationPolicy: Never
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        home-ops.io/ci: "true"
+    objectSelector:
+      matchLabels:
+        app.kubernetes.io/managed-by: tekton-pipelines
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [pods]
+  matchConditions:
+    - name: has-none
+      expression: "!has(object.spec.topologySpreadConstraints)"
+  mutations:
+    # The empty list first: a whole list in one value makes the API server panic (seen on 1.36.4).
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |-
+          [
+            JSONPatch{op: "add", path: "/spec/topologySpreadConstraints", value: []},
+            JSONPatch{op: "add", path: "/spec/topologySpreadConstraints/-",
+              value: Object.spec.topologySpreadConstraints{
+                maxSkew: 1,
+                topologyKey: "kubernetes.io/hostname",
+                whenUnsatisfiable: "ScheduleAnyway",
+                nodeTaintsPolicy: "Honor",
+                labelSelector: Object.spec.topologySpreadConstraints.labelSelector{
+                  matchLabels: {"app.kubernetes.io/managed-by": "tekton-pipelines"}
+                }
+              }}
+          ]
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/admissionregistration.k8s.io/mutatingadmissionpolicybinding_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: ci-task-spread
+spec:
+  policyName: ci-task-spread

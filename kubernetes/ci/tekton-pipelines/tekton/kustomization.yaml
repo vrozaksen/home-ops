@@ -7,6 +7,7 @@ resources:
   - ./httproute.yaml
   - ./infisicalsecret.yaml
   - ./networkpolicy.yaml
+  - ./mutatingadmissionpolicy.yaml
   - ./prometheusrule.yaml
   - ./securitypolicy.yaml
   - ./servicemonitor.yaml

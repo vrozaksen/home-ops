@@ -11,38 +11,24 @@ data "infisical_secrets" "multica" {
 
 locals {
   multica_backend = "http://multica-backend.ai.svc.cluster.local:8080/api/webhooks/vcs"
-  # Forgejo repository id -> Multica workspace connection.
+  # Multica workspace -> its connection.
   multica_connections = {
     vzkn = { id = "4bf73a66-1e4c-4102-899d-703be84c28e8", secret = "WEBHOOK_SECRET_VZKN" }
     omc  = { id = "f48437af-9fd8-466d-8043-f0b6256f8beb", secret = "WEBHOOK_SECRET_OMC" }
   }
-  # agents: collaborator permission of the bot; repos without it keep agents read-only.
-  multica_repos = {
-    "vrozaksen/agent-skills"       = { id = 250, ws = "vzkn" }
-    "vrozaksen/containers"         = { id = 175, ws = "vzkn", agents = "write" }
-    "vrozaksen/mikrotik-terraform" = { id = 174, ws = "vzkn" }
-    "vrozaksen/nix-config"         = { id = 104, ws = "vzkn" }
-    "Omnichassis/engineering"      = { id = 283, ws = "omc", agents = "write" }
-    "Omnichassis/firmware"         = { id = 243, ws = "omc", agents = "write" }
-    "Omnichassis/fleet"            = { id = 248, ws = "omc", agents = "write" }
-    "Omnichassis/hardware"         = { id = 245, ws = "omc", agents = "write" }
-    "Omnichassis/infra"            = { id = 244, ws = "omc", agents = "write" }
-    "Omnichassis/mech"             = { id = 246, ws = "omc", agents = "write" }
-    "Omnichassis/os"               = { id = 249, ws = "omc", agents = "write" }
-  }
+  multica_repos = { for name, repo in local.repositories : name => repo if can(repo.multica) }
 }
 
-# Agent bot access per repo, so a new repo in the map gets push and the webhook together.
 resource "forgejo_collaborator" "agents" {
-  for_each      = { for k, v in local.multica_repos : k => v if try(v.agents, null) != null }
-  repository_id = each.value.id
+  for_each      = { for name, repo in local.repositories : name => repo.agents if can(repo.agents) }
+  repository_id = local.repository_ids[each.key]
   user          = "vzkn-agents"
-  permission    = each.value.agents
+  permission    = each.value
 }
 
 resource "forgejo_repository_webhook" "multica" {
   for_each      = local.multica_repos
-  repository_id = each.value.id
+  repository_id = local.repository_ids[each.key]
   type          = "forgejo"
   active        = true
   # The whole pull_request family: Forgejo expands "pull_request" into it, and a
@@ -62,7 +48,7 @@ resource "forgejo_repository_webhook" "multica" {
   ]
   config = {
     content_type = "json"
-    url          = "${local.multica_backend}/${local.multica_connections[each.value.ws].id}"
-    secret       = data.infisical_secrets.multica.secrets[local.multica_connections[each.value.ws].secret].value
+    url          = "${local.multica_backend}/${local.multica_connections[each.value.multica].id}"
+    secret       = data.infisical_secrets.multica.secrets[local.multica_connections[each.value.multica].secret].value
   }
 }

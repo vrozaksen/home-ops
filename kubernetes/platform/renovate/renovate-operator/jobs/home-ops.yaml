@@ -12,7 +12,7 @@ spec:
     - "vrozaksen/home-ops"
   provider:
     name: github
-  image: ghcr.io/renovatebot/renovate:45.60.2@sha256:50fa1eb61906a5d26692988326e86339e2edc8d169de8c08e13063bfdcec440c
+  image: ghcr.io/renovatebot/renovate:45.60.3@sha256:ed73b95212f10901c5a2acb8881af69ed0a1dfbff6c2da403256d2a727d90a42
   schedule: "0 * * * *"
   parallelism: 3
   # Operator mints + refreshes RENOVATE_TOKEN from the GitHub App natively (beta).

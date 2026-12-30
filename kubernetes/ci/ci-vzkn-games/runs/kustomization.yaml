@@ -13,3 +13,12 @@ resources:
   - ./objectbucketclaim.yaml
   - ./repositories.yaml
   - ./serviceaccount.yaml
+patches:
+  # Until the one list in ci-catalog has taken these over.
+  - target:
+      kind: Repository
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          kustomize.toolkit.fluxcd.io/prune: disabled

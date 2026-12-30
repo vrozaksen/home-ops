@@ -9,21 +9,14 @@ spec:
   retentionPolicy: "30d"
   configuration:
     wal:
-      # Compression algorithms (plugin-barman-cloud v1.1.0+):
-      # - bzip2: 5.9:1 ratio → 100MB→17MB, VERY SLOW backup/restore → Max compression
-      # - xz:    5.5:1 ratio → 100MB→18MB, VERY SLOW backup/restore → High compression
-      # - zstd:  4.8:1 ratio → 100MB→21MB, FAST backup/restore → RECOMMENDED (best balance)
-      # - gzip:  4.3:1 ratio → 100MB→23MB, SLOW backup, FAST restore → Legacy default
-      # - lz4:   2.6:1 ratio → 100MB→38MB, VERY FAST backup/restore → Speed priority
-      # - snappy: 2.4:1 ratio → 100MB→42MB, FAST backup/restore → Speed priority (legacy)
-      # - none:  1.0:1 ratio → 100MB→100MB, NO overhead → Unlimited storage only
-      # Note: data compression still only supports gzip, bzip2, snappy
+      # zstd: fast with a good ratio; restore detects the compression of each stored file.
       compression: zstd
       maxParallel: 8
       archiveAdditionalCommandArgs:
         - "--read-timeout=120"
     data:
-      compression: bzip2
+      # zstd needs plugin-barman-cloud 0.16+; older bzip2 backups still restore.
+      compression: zstd
       jobs: 2
       additionalCommandArgs:
         - "--min-chunk-size=5MB"

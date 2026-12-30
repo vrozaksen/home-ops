@@ -25,6 +25,29 @@ spec:
   interval: 1h
   values:
     enablePrometheus: true
+    enableKueueViz: true
+    # The route and the sign-in are in ../kueueviz. The backend host is only the address that the
+    # page calls: the route sends both parts to one name.
+    kueueViz:
+      backend:
+        env:
+          - name: KUEUEVIZ_ALLOWED_ORIGINS
+            value: https://kueue.vzkn.eu
+        ingress:
+          enabled: false
+          host: kueue.vzkn.eu
+          tlsEnabled: true
+        resources: &kueueviz
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            cpu: null
+            memory: 256Mi
+      frontend:
+        ingress:
+          enabled: false
+        resources: *kueueviz
     metrics:
       prometheusNamespace: observability
     controllerManager:

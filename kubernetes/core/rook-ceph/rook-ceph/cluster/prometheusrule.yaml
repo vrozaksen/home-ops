@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ceph-mon-backup
+spec:
+  groups:
+    - name: ceph-mon-backup
+      rules:
+        - alert: CephMonBackupStale
+          expr: |
+            time() - max by (ceph_daemon) (ceph_mon_backup_last_success) > 3 * 3600
+            or absent(ceph_mon_backup_last_success)
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: A Ceph monitor has no recent database backup
+            description: >-
+              No successful backup for over 3 hours on {{ $labels.ceph_daemon }}. Check the monitor
+              log for "backup" and the free space under /var/lib/rook on its node.

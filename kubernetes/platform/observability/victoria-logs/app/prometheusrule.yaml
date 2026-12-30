@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: victoria-logs-rules
+spec:
+  groups:
+    - name: victoria-logs.rules
+      rules:
+        # From upstream alerts-health.yml. A metric rule, so Prometheus evaluates it, not vmalert.
+        - alert: ProcessNearMaxMapCount
+          expr: |-
+            vm_mmapped_files{job=~".*victoria-logs.*"} / vm_max_map_count{job=~".*victoria-logs.*"} > 0.6
+          for: 5m
+          annotations:
+            summary: >-
+              {{ $labels.pod }} uses more than 60% of vm.max_map_count
+            description: |-
+              VictoriaLogs crashes with "cannot mmap" at the limit. Queries over long time ranges
+              map many files at once; raise the vm.max_map_count sysctl on the nodes.
+          labels:
+            severity: warning

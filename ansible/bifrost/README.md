@@ -19,7 +19,7 @@ ansible/bifrost/playbook.yaml      Monolithic Ansible bootstrap (no roles)
 
 Doco-cd pulls secrets **directly from Infisical** (`SECRET_PROVIDER=infisical`).
 The ansible playbook only writes 3 file-mounted secrets needed by doco-cd itself
-(infisical client secret, api_secret, webhook_secret). Everything else flows
+(infisical client secret, api_keys, webhook_secret). Everything else flows
 through doco-cd's `external_secrets` feature in `docker/bifrost/.doco-cd.yaml`.
 
 ## Infisical secrets
@@ -31,7 +31,7 @@ through doco-cd's `external_secrets` feature in `docker/bifrost/.doco-cd.yaml`.
 | `VPS_IP`                       | bifrost public IP (used by K8s DNSEndpoint + cluster gatus)              |
 | `INFISICAL_DOCOCD_CLIENT_ID`   | Machine identity for doco-cd to pull secrets                             |
 | `INFISICAL_DOCOCD_CLIENT_SECRET` | ↑                                                                       |
-| `DOCOCD_API_SECRET`            | Auth for doco-cd API (≥32 char random: `openssl rand -hex 32`)           |
+| `DOCOCD_API_SECRET`            | doco-cd API key, role `full` (≥32 char random: `openssl rand -hex 32`)   |
 | `DOCOCD_WEBHOOK_SECRET`        | GitHub webhook HMAC secret                                               |
 | `CROWDSEC_API_KEY`             | First run: leave empty, paste after `cscli bouncers add`                 |
 | `TOWONEL_ACME_EMAIL`           | `admin@vzkn.eu`                                                          |

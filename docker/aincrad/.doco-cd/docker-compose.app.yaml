@@ -6,7 +6,7 @@
 #
 # Provide these on the host first (NOT from Infisical — this bootstraps it):
 #   /mnt/user/appdata/doco-cd/secrets/infisical_client_secret
-#   /mnt/user/appdata/doco-cd/secrets/api_secret
+#   /mnt/user/appdata/doco-cd/secrets/api_keys    (YAML list: `- key: <value>` + `role: full`)
 #   /mnt/user/appdata/doco-cd/secrets/webhook_secret
 #   env INFISICAL_CLIENT_ID
 name: doco-cd
@@ -14,15 +14,15 @@ name: doco-cd
 secrets:
   infisical_client_secret:
     file: /mnt/user/appdata/doco-cd/secrets/infisical_client_secret
-  api_secret:
-    file: /mnt/user/appdata/doco-cd/secrets/api_secret
+  api_keys:
+    file: /mnt/user/appdata/doco-cd/secrets/api_keys
   webhook_secret:
     file: /mnt/user/appdata/doco-cd/secrets/webhook_secret
 
 services:
   doco-cd:
     # renovate: datasource=docker depName=ghcr.io/kimdre/doco-cd
-    image: ghcr.io/kimdre/doco-cd:0.133.2
+    image: ghcr.io/kimdre/doco-cd:0.146.0
     container_name: doco-cd
     restart: unless-stopped
     environment:
@@ -38,11 +38,11 @@ services:
       SECRET_PROVIDER_SITE_URL: https://eu.infisical.com
       SECRET_PROVIDER_CLIENT_ID: ${INFISICAL_CLIENT_ID}
       SECRET_PROVIDER_CLIENT_SECRET_FILE: /run/secrets/infisical_client_secret
-      API_SECRET_FILE: /run/secrets/api_secret
+      API_KEYS_FILE: /run/secrets/api_keys
       WEBHOOK_SECRET_FILE: /run/secrets/webhook_secret
     secrets:
       - infisical_client_secret
-      - api_secret
+      - api_keys
       - webhook_secret
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -50,8 +50,7 @@ services:
     healthcheck:
       test:
         - "CMD"
-        - "/doco-cd"
-        - "healthcheck"
+        - "/healthcheck"
       start_period: 15s
       interval: 30s
       timeout: 5s

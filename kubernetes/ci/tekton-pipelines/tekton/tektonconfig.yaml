@@ -21,6 +21,8 @@ spec:
       default-kind: task
       default-namespace: ci-catalog
     # CI pods get no Kubernetes API token.
+    # Do not change this template while runs exist: Tekton adds it to every stored run on the next
+    # update and then rejects the update, so runs neither start nor go away.
     default-pod-template: |
       automountServiceAccountToken: false
       priorityClassName: ci-task
@@ -41,16 +43,6 @@ spec:
                 matchExpressions:
                   - key: home-ops.io/ci
                     operator: Exists
-      # Weighs as much as the preference above: when tasks pile up on the CI nodes, the next
-      # ones go to the shared workers.
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
-          nodeTaintsPolicy: Honor
-          labelSelector:
-            matchLabels:
-              app.kubernetes.io/managed-by: tekton-pipelines
     performance:
       disable-ha: false
       replicas: 2

@@ -6,6 +6,8 @@ metadata:
   name: romm
 spec:
   interval: 1h
+  # A version bump runs DB migrations on first start; a shorter wait would roll the image back onto a migrated DB.
+  timeout: 35m
   chartRef:
     kind: OCIRepository
     name: app-template
@@ -75,7 +77,6 @@ spec:
               FLASHPOINT_API_ENABLED: "true"
               STEAM_API_ENABLED: "true"
               TGDB_API_ENABLED: "true"
-              DEMOZOO_API_ENABLED: "true"
               POUET_API_ENABLED: "true"
               CSDB_API_ENABLED: "true"
               ENABLE_SCHEDULED_UPDATE_SWITCH_TITLEDB: "true"
@@ -107,7 +108,8 @@ spec:
                     port: *port
                   periodSeconds: 5
                   timeoutSeconds: 5
-                  failureThreshold: 60
+                  # 30 min for first-start migrations.
+                  failureThreshold: 360
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: {drop: ["ALL"]}

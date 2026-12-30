@@ -1,0 +1,128 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# Multica agent daemon (runtime "ed-data") for the one agent that reads Ember Dominion
+# player data. Claude Code goes through LiteLLM to the Anthropic API, never to a Pro/Max
+# login: only the API is covered by the DPA in the privacy policy (VG-951).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: multica-ed-data
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  values:
+    controllers:
+      multica-ed-data:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: registry.vzkn.eu/containers/multica-agent
+              tag: 0.17.4@sha256:3cdc1d111d6980b4352d591dae1e62f21980b1ae197c92c0ccc51ee453359ea3
+            command:
+              - "/usr/bin/tini"
+              - "--"
+              - "sh"
+              - "-c"
+            args:
+              - |
+                set -e
+                # emptyDir /tmp is 2777 without the sticky bit (fsGroup); Claude refuses
+                # to put its sockets there, so runs get a private TMPDIR.
+                mkdir -p -m 700 /tmp/node && export TMPDIR=/tmp/node
+                multica login --token < /etc/agent-secrets/multica-token > /dev/null
+                exec multica daemon start --foreground
+            env:
+              MULTICA_SERVER_URL: http://multica-backend.ai.svc.cluster.local:8080
+              MULTICA_DAEMON_DEVICE_NAME: &name ed-data
+              MULTICA_AGENT_RUNTIME_NAME: *name
+              MULTICA_AGENT_TIMEOUT: 1h
+              MULTICA_DAEMON_MAX_CONCURRENT_TASKS: "2"
+              ANTHROPIC_BASE_URL: http://litellm.ai.svc.cluster.local:4000
+              ANTHROPIC_AUTH_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: litellm-key-multica-ed-data
+                    key: api-key
+              ANTHROPIC_MODEL: &model agents-sonnet
+              # Claude Code resolves its own aliases (subagents, background calls) to these;
+              # the virtual key knows no other names.
+              ANTHROPIC_DEFAULT_OPUS_MODEL: *model
+              ANTHROPIC_DEFAULT_SONNET_MODEL: *model
+              ANTHROPIC_DEFAULT_HAIKU_MODEL: agents-haiku
+              # Headroom compression is on trial here. To switch it off for this runner only:
+              # ANTHROPIC_CUSTOM_HEADERS: "x-headroom-bypass: true"
+              ED_STATS_URL: https://emberdominion.eu
+              SENTRY_URL: https://de.sentry.io
+              SENTRY_ORG: vzkn
+              GIT_CONFIG_COUNT: "1"
+              GIT_CONFIG_KEY_0: credential.https://github.com.helper
+              GIT_CONFIG_VALUE_0: '!f() { test "$1" = get && echo username=x-access-token && printf password= && cat /etc/agent-secrets/github-token; }; f'
+              GM_AGENT_READ_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: multica-ed-data-secret
+                    key: GM_AGENT_READ_TOKEN
+              GM_AGENT_VERDICT_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: multica-ed-data-secret
+                    key: GM_AGENT_VERDICT_TOKEN
+              ED_STATS_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: multica-ed-data-secret
+                    key: ED_STATS_TOKEN
+              SENTRY_AUTH_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: multica-ed-data-secret
+                    key: SENTRY_AUTH_TOKEN
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 10m
+                memory: 256Mi
+              limits:
+                memory: 4Gi
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      labels:
+        egress.home.arpa/custom-egress: "true"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    persistence:
+      home:
+        existingClaim: multica-ed-data
+        globalMounts:
+          - path: /home/node
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      # Daemon login and git only; the agent's own tokens are env, as the autopilots expect.
+      secrets:
+        type: secret
+        name: multica-ed-data-secret
+        defaultMode: 0400
+        items:
+          - key: multica-token
+            path: multica-token
+          - key: github-token
+            path: github-token
+        globalMounts:
+          - path: /etc/agent-secrets
+            readOnly: true

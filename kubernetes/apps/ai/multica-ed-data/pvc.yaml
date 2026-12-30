@@ -1,0 +1,14 @@
+---
+# Run workdirs and repo checkouts. No kopiur component on purpose: runs hold player
+# reports and screenshots, and those must not land in the backups.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: multica-ed-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: ceph-block

@@ -19,4 +19,5 @@ resources:
   - ./toolhive/mcp-servers
   - ./multica/ks.yaml
   - ./multica-agent/ks.yaml
+  - ./multica-ed-data/ks.yaml
   - ./open-webui/ks.yaml

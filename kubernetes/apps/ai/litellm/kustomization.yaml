@@ -7,12 +7,14 @@ resources:
   - ./guardrail.yaml
   - ./infisicalsecret.yaml
   - ./litellmproxy.yaml
+  - ./models/agents.yaml
   - ./models/aliases.yaml
   - ./models/code-pool.yaml
   - ./models/embed.yaml
   - ./models/free-pool.yaml
   - ./models/groq.yaml
   - ./models/local-pool.yaml
+  - ./models/vzkn-games.yaml
   - ./prometheusrule.yaml
   - ./servicemonitor.yaml
   - ./virtualkeys

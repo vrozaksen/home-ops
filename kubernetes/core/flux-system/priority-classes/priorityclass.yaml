@@ -28,3 +28,13 @@ value: 1
 globalDefault: false
 preemptionPolicy: Never
 description: "Shared image builder - scheduled before CI tasks, never preempts"
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: app-production
+# Public apps with one replica: when a storage daemon needs room, CI and unclassed pods go first.
+value: 100
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Public single-replica apps - evicted after CI and unclassed pods"

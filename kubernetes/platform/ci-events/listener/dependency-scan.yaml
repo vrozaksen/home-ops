@@ -33,29 +33,48 @@ spec:
           - name: forgejo-token
             secret:
               secretName: forgejo-pac
-        params:
-          # Every repository with lock files that the bot `tekton` may write to.
-          - name: repos
-            value:
-              - https://git.vzkn.eu/Omnichassis/engineering
-              - https://git.vzkn.eu/Omnichassis/firmware
-              - https://git.vzkn.eu/Omnichassis/fleet
-              - https://git.vzkn.eu/Omnichassis/infra
-              - https://git.vzkn.eu/Omnichassis/os
-              - https://git.vzkn.eu/vrozaksen/containers
-              - https://git.vzkn.eu/vrozaksen/vroxide
         pipelineSpec:
-          params:
-            - name: repos
-              type: array
           workspaces:
             - name: forgejo-token
           tasks:
+            # No list to keep: every repository that the bot `tekton` may write to.
+            - name: repositories
+              workspaces:
+                - name: forgejo-token
+              taskSpec:
+                workspaces:
+                  - name: forgejo-token
+                results:
+                  - name: urls
+                    type: array
+                steps:
+                  - name: list
+                    image: docker.io/library/buildpack-deps:trixie@sha256:12b4d0a69e0002629fb1cafcbee44d46724901150c1c48730c80a7c3fc301032
+                    script: |-
+                      #!/usr/bin/env -S python3 -I
+                      import json, urllib.request
+
+                      token = open("$(workspaces.forgejo-token.path)/provider.token").read().strip()
+                      urls, page = [], 1
+                      while True:
+                          request = urllib.request.Request(
+                              f"https://git.vzkn.eu/api/v1/repos/search?limit=50&page={page}",
+                              headers={"Authorization": "token " + token})
+                          with urllib.request.urlopen(request, timeout=30) as response:
+                              found = json.load(response)["data"]
+                          urls += [r["html_url"] for r in found if r["permissions"]["push"] and not r["archived"] and not r["mirror"]]
+                          if len(found) < 50:
+                              break
+                          page += 1
+                      print("\n".join(sorted(urls)))
+                      if not urls:
+                          raise SystemExit("The bot sees no repository, so nothing would be scanned")
+                      open("$(results.urls.path)", "w").write(json.dumps(sorted(urls)))
             - name: scan
               matrix:
                 params:
                   - name: url
-                    value: $(params.repos[*])
+                    value: $(tasks.repositories.results.urls[*])
               taskRef:
                 resolver: cluster
                 params:

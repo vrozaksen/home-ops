@@ -31,7 +31,7 @@ spec:
               # every binary newer than the image layer and fired seven Falco
               # criticals per run.
               # renovate: datasource=docker depName=registry.vzkn.eu/containers/toolbox
-              image: registry.vzkn.eu/containers/toolbox:3.24@sha256:c1b864a0a0b227534844d801f145a9e64693d4f266dc2922a282a9d40ad43d28
+              image: registry.vzkn.eu/containers/toolbox:3.24@sha256:21ac0be601dc48f603850f0f21613a0cadfb28f989c0ce2500361a0762aac934
               command:
                 - /bin/sh
                 - -c

@@ -67,7 +67,7 @@ spec:
             keyGeneration: 2
             keyType: aes256k
       mon:
-        count: 5
+        count: 3
         allowMultiplePerNode: false  # Max 1 mon per node - forces distribution
       cephConfig:
         global:
@@ -129,7 +129,7 @@ spec:
       healthCheck:
         # Default 10m failover replaced mon u on a memory-starved skuld (2026-12-14);
         # the monmap change hit a 20.2.4 Elector assert that crashed all other mons.
-        # 4 of 5 mons keep quorum, so wait out transient CP pressure instead.
+        # No free worker for a replacement, so wait for the node to come back.
         daemonHealth:
           mon:
             interval: 45s
@@ -160,12 +160,7 @@ spec:
                 - matchExpressions:
                     - key: node-role.kubernetes.io/control-plane
                       operator: DoesNotExist
-        # Mons can run anywhere - allows quorum during worker upgrades
-        mon:
-          tolerations:
-            - key: node-role.kubernetes.io/control-plane
-              operator: Exists
-              effect: NoSchedule
+                      # No mon placement: mons stay on the 3 workers, control planes share a disk with etcd.
     cephBlockPools:
       # Default pool with 3x replication for general workloads
       - name: ceph-blockpool

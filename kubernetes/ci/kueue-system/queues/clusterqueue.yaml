@@ -21,6 +21,7 @@ spec:
         - tekton.dev/pipelineruns
         - heavy
         - buildkit
+        - buildkit-shared
         - cpu
         - memory
       flavors:
@@ -29,14 +30,17 @@ spec:
             # Room for the light checks next to heavy runs that wait for a node.
             - name: tekton.dev/pipelineruns
               nominalQuota: 20
-            # granzam takes one Nix host (4) or two Rust builds (2 each) and an image build (1),
-            # the shared workers one more Rust build. The shared Tasks count as 1
+            # granzam takes one Nix host (4) or two Rust builds (2 each), the shared workers one
+            # more Rust build. The shared Tasks count as 1
             # (kueue.config.yaml in tektonconfig.yaml), the annotation of a run is added to that.
             - name: heavy
               nominalQuota: 7
-            # Runs that build an image in the shared BuildKit, one at a time.
+            # Runs that build an image: one at a time in the BuildKit of vzkn-games, more in the
+            # one for everyone else.
             - name: buildkit
               nominalQuota: 1
+            - name: buildkit-shared
+              nominalQuota: 4
             # Not a limit: the LimitRange of the namespaces adds these to every run, and a resource
             # that is not listed keeps the run out. The ResourceQuotas limit the real use.
             - name: cpu

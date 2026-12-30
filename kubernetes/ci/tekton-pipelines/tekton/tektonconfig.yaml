@@ -41,6 +41,16 @@ spec:
                 matchExpressions:
                   - key: home-ops.io/ci
                     operator: Exists
+      # Weighs as much as the preference above: when tasks pile up on the CI nodes, the next
+      # ones go to the shared workers.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          nodeTaintsPolicy: Honor
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/managed-by: tekton-pipelines
     performance:
       disable-ha: false
       replicas: 2
@@ -153,15 +163,17 @@ spec:
           - >-
             has(pipelineRun.spec.pipelineSpec) && pipelineRun.spec.pipelineSpec.tasks.exists(t,
             has(t.taskRef) && has(t.taskRef.params) && t.taskRef.params.exists(p,
-            p.name == "name" && p.value in ["image", "mise-build", "nix"]))
+            p.name == "name" && p.value in ["mise-build", "nix"]))
             ? [resource("heavy", 1)] : []
-          # The shared BuildKit has the memory for one release build of a large Rust crate: two at
-          # once were killed, together with every other build in it.
+          # An image build works in a BuildKit, not in its own pod. The one of vzkn-games has the
+          # memory for one release build of the game: two at once were killed. The other one takes
+          # the images of everyone else, several at once.
           - >-
             has(pipelineRun.spec.pipelineSpec) && pipelineRun.spec.pipelineSpec.tasks.exists(t,
             has(t.taskRef) && has(t.taskRef.params) && t.taskRef.params.exists(p,
             p.name == "name" && p.value == "image"))
-            ? [resource("buildkit", 1)] : []
+            ? [resource(pipelineRun.metadata.namespace == "ci-vzkn-games" ?
+            "buildkit" : "buildkit-shared", 1)] : []
     options:
       deployments:
         tekton-kueue-webhook:

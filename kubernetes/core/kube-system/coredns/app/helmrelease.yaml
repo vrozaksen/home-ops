@@ -55,12 +55,14 @@ spec:
           # No autopath: since chart 1.49.0 its answers carry the search-expanded name
           # (x.<ns>.svc.cluster.local), so Cilium toFQDNs matchName never matches.
           # DHCP search domains (srv.h.vzkn.eu) reach pods since Talos 1.14, so ndots:5
-          # sends x.svc.cluster.local.<domain> to the router; answer NXDOMAIN locally.
-          # A SERVFAIL there aborts musl (Alpine) lookups with EAI_AGAIN.
+          # sends x.svc.cluster.local.<domain> and github.com.<domain> to the router, which
+          # may take seconds; answer NXDOMAIN locally. curl gives up on the slow ones, and a
+          # SERVFAIL aborts musl (Alpine) lookups with EAI_AGAIN.
           - name: template
             parameters: ANY ANY
             configBlock: |-
               match "(?i)\.cluster\.local\.([a-z0-9-]+\.)+$"
+              match "(?i)^([^.]+\.){2,}srv\.h\.vzkn\.eu\.$"
               rcode NXDOMAIN
               fallthrough
           - name: forward

@@ -17,7 +17,7 @@ spec:
   primaryUpdateMethod: switchover
   primaryUpdateStrategy: unsupervised
   # SHUTDOWN timing -- this is what a node drain waits on.
-  # CNPG defaults (smartShutdownTimeout 180, stopDelay 1800) cost ~30 min per
+  # A long smart phase and stopDelay 1800 (CNPG's default) cost ~30 min per
   # worker during a Talos rolling upgrade: smart shutdown waits for clients to
   # disconnect on their own, and a session-mode PgBouncer never releases them,
   # so it runs out the full grace period and ends in a SIGKILL anyway.
@@ -86,6 +86,8 @@ spec:
       #   Sized below walStorage to give runway through transient stalls (Ceph/node blips).
       wal_keep_size: ${CNPG_WAL_KEEP_SIZE:="1GB"}
       max_slot_wal_keep_size: ${CNPG_MAX_SLOT_WAL_KEEP:="3GB"}
+  # CPU/memory changes resize running pods (CNPG 1.31+); rolls them only when a resize is not possible.
+  resourcesUpdateStrategy: inPlace
   resources:
     requests:
       cpu: ${CNPG_REQUESTS_CPU:=25m}

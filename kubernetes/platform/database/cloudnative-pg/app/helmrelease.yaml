@@ -33,6 +33,10 @@ spec:
       kubernetes.io/arch: amd64
     crds:
       create: true  # Operator manages CRDs
+    config:
+      data:
+        # Seconds between clusters: an operator or plugin update must not roll all of them at once.
+        CLUSTERS_ROLLOUT_DELAY: "120"
     monitoring:
       podMonitorEnabled: true
       grafanaDashboard:

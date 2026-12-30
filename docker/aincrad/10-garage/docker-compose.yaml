@@ -5,7 +5,7 @@ name: garage
 #   - config now lives in git (./config/garage.toml) as a docker config
 #   - rpc_secret / admin_token -> Infisical, materialized as /run/secrets/*
 #     files (compose secrets sourced from env), referenced by *_file in the toml
-#   - webui basic-auth -> ${GARAGE_WEBUI_AUTH}
+#   - web panel is Garage's own (/ui/ on the admin port, login = admin token)
 #   - joined the shared `aincrad` network (Caddy reaches it by name)
 # Storage stays on /mnt/blaze exactly as before.
 
@@ -21,7 +21,7 @@ services:
       # S3 API 9010 and web 3920 not published: every consumer (cluster kopiur/
       # CNPG/Harbor/Sentry/attic/forgejo/tofu state) reaches them through Caddy
       # at api.s3.vzkn.eu / web.s3.vzkn.eu, which now proxies by container name.
-      - "3930:3930"  # Admin API (kept: Prometheus scrapes aincrad:3930 directly)
+      - "3930:3930"  # Admin API + /ui/ (kept: Prometheus scrapes aincrad:3930 directly)
     expose:
       - "9010"
       - "3920"
@@ -55,36 +55,6 @@ services:
           memory: 2g
         reservations:
           memory: 256m
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  garage-webui:
-    # renovate: datasource=docker depName=khairul169/garage-webui
-    image: khairul169/garage-webui:1.1.0
-    container_name: garage-webui
-    restart: unless-stopped
-    labels:
-      net.unraid.docker.icon: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/garage.png"
-      net.unraid.docker.webui: "http://[IP]:[PORT:3909]"
-    # Not published: via Caddy (garage.vzkn.eu, block_world). Holds the admin
-    # token in plain env, so LAN exposure was the wrong default.
-    expose:
-      - "3909"
-    environment:
-      API_BASE_URL: "http://garage:3930"
-      API_ADMIN_KEY: ${GARAGE_ADMIN_TOKEN}
-      S3_ENDPOINT_URL: "http://garage:9010"
-      S3_REGION: "eu-central-1"
-      AUTH_USER_PASS: ${GARAGE_WEBUI_AUTH}
-    configs:
-      - source: garage-toml
-        target: /etc/garage.toml
-    depends_on:
-      garage:
-        condition: service_healthy
     logging:
       driver: json-file
       options:

@@ -19,7 +19,7 @@
 #
 # EXCEPTION: services whose host port was withdrawn (so they are no longer
 # reachable LAN-wide) are addressed by container name over the shared `aincrad`
-# network — code-server, syncthing UI, tdarr UI, garage-webui. Those are
+# network — code-server, syncthing UI, tdarr UI, Garage panel. Those are
 # doco-cd-managed and will not move back to plugin management.
 # Silo too: its web port 8080 would clash with Navidrome on the host.
 
@@ -76,11 +76,12 @@ web.s3.vzkn.eu {
 	reverse_proxy garage:3920
 }
 
+# Garage's built-in panel: / redirects to /ui/, login with an admin token.
 garage.vzkn.eu {
 	import tls_wildcard
 	import security_headers
 	import block_world
-	reverse_proxy garage-webui:3909
+	reverse_proxy garage:3930
 }
 
 admin.s3.vzkn.eu {

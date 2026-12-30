@@ -6,6 +6,8 @@ metadata:
   name: romm
 spec:
   interval: 1h
+  # A version bump runs DB migrations on first start; a shorter wait would roll the image back onto a migrated DB.
+  timeout: 35m
   chartRef:
     kind: OCIRepository
     name: app-template
@@ -27,7 +29,7 @@ spec:
           app:
             image:
               repository: ghcr.io/rommapp/romm
-              tag: 5.4.1@sha256:8677fb7b81b1d3db20b849e989a1dadc2a11159e51eb34a2acdcb01102274edf
+              tag: 5.5.2@sha256:2a25d29b01e74189b6d64565a9a71ca4c5bd578a2acf45abdc13477599da7076
             env:
               ROMM_BASE_URL: https://romm.vzkn.eu
               ROMM_DB_DRIVER: postgresql
@@ -74,7 +76,6 @@ spec:
               FLASHPOINT_API_ENABLED: "true"
               STEAM_API_ENABLED: "true"
               TGDB_API_ENABLED: "true"
-              DEMOZOO_API_ENABLED: "true"
               POUET_API_ENABLED: "true"
               CSDB_API_ENABLED: "true"
               ENABLE_SCHEDULED_UPDATE_SWITCH_TITLEDB: "true"
@@ -106,7 +107,8 @@ spec:
                     port: *port
                   periodSeconds: 5
                   timeoutSeconds: 5
-                  failureThreshold: 60
+                  # 30 min for first-start migrations.
+                  failureThreshold: 360
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: {drop: ["ALL"]}

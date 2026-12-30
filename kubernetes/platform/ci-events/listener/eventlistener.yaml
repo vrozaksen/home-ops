@@ -9,6 +9,7 @@ spec:
   serviceAccountName: events
   triggers:
     - triggerRef: dependency-scan
+    - triggerRef: smoke-test
   resources:
     kubernetesResource:
       spec:

@@ -13,6 +13,9 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app.kubernetes.io/name: schedule
+        - matchLabels:
+            io.kubernetes.pod.namespace: flux-system
+            app: notification-controller
       toPorts:
         - ports:
             - protocol: TCP
@@ -84,3 +87,23 @@ spec:
         - ports:
             - protocol: TCP
               port: "443"
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/cilium.io/ciliumnetworkpolicy_v2.json
+# The smoke test reports a broken game itself.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: smoke-test
+spec:
+  endpointSelector:
+    matchLabels:
+      tekton.dev/pipelineTask: smoke-test
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: alertmanager
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "9093"

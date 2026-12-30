@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/notification.toolkit.fluxcd.io/provider_v1beta3.json
+# Starts the smoke test of the game after a deploy: kubernetes/platform/ci-events/listener/smoke-test.yaml
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Provider
+metadata:
+  name: smoke-test
+spec:
+  type: generic
+  address: http://el-events.ci-events.svc.cluster.local:8080
+---
+# yaml-language-server: $schema=https://schemas.vzkn.eu/notification.toolkit.fluxcd.io/alert_v1beta3.json
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: smoke-test
+spec:
+  providerRef:
+    name: smoke-test
+  eventSeverity: info
+  eventSources:
+    - kind: HelmRelease
+      name: ember-dominion
+  inclusionList:
+    - upgrade succeeded

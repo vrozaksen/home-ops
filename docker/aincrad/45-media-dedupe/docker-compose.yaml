@@ -5,7 +5,7 @@ name: media-dedupe
 
 services:
   media-dedupe:
-    image: registry.vzkn.eu/containers/media-dedupe:1.2.1@sha256:d457304fa68573feb4d0c6ec1dec4b0ea952072176a091db364cdb4278e30e28
+    image: registry.vzkn.eu/containers/media-dedupe:1.2.1@sha256:afbc8bde6f20787f4f5f583d195fa3d1189bb198d11c39a60e4690f6926e3cac
     container_name: media-dedupe
     restart: unless-stopped
     labels:

@@ -11,6 +11,7 @@ spec:
     name: app-template
   values:
     controllers:
+      # For vzkn-games: the release build of the game takes 7Gi, one at a time.
       buildkit:
         strategy: Recreate
         annotations:
@@ -23,7 +24,7 @@ spec:
           hostUsers: false
           priorityClassName: ci-builder
           affinity:
-            nodeAffinity:
+            nodeAffinity: &nodeAffinity
               # The taint keeps it off the CI nodes. tolbana has 7 GiB, and on granzam a release build
               # and a Rust test build together use up the whole node (30.12: it hung).
               requiredDuringSchedulingIgnoredDuringExecution:
@@ -33,10 +34,10 @@ spec:
                         operator: DoesNotExist
         containers:
           app:
-            image:
+            image: &image
               repository: docker.io/moby/buildkit
               tag: v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
-            args:
+            args: &args
               - --config=/etc/buildkit/buildkitd.toml
               - --addr=unix:///run/buildkit/buildkitd.sock
               - --addr=tcp://0.0.0.0:1234
@@ -44,7 +45,7 @@ spec:
               - --tlskey=/certs/tls.key
               # With a CA set, a client certificate is required.
               - --tlscacert=/certs/ca.crt
-            probes:
+            probes: &probes
               readiness:
                 enabled: true
                 custom: true
@@ -75,8 +76,41 @@ spec:
               limits:
                 cpu: "3"  # databases and Ceph OSDs share the workers
                 memory: 8Gi
-            securityContext:
+            securityContext: &securityContext
               privileged: true
+      # For everyone else: their builds stay under 1Gi, so several run at once.
+      shared:
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            app.kubernetes.io/name: *app
+          hostUsers: false
+          priorityClassName: ci-builder
+          affinity:
+            nodeAffinity: *nodeAffinity
+            podAntiAffinity:
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  podAffinityTerm:
+                    topologyKey: kubernetes.io/hostname
+                    labelSelector:
+                      matchLabels:
+                        app.kubernetes.io/controller: *app
+        containers:
+          app:
+            image: *image
+            args: *args
+            probes: *probes
+            resources:
+              requests:
+                cpu: 500m
+                memory: 1Gi
+              limits:
+                cpu: "3"
+                memory: 6Gi
+            securityContext: *securityContext
     persistence:
       cache:
         type: emptyDir
@@ -92,12 +126,25 @@ spec:
       tls:
         type: secret
         name: buildkit-server-tls
-        globalMounts:
-          - path: /certs
-            readOnly: true
+        advancedMounts:
+          buildkit:
+            app:
+              - path: /certs
+                readOnly: true
+      tls-shared:
+        type: secret
+        name: buildkit-shared-server-tls
+        advancedMounts:
+          shared:
+            app:
+              - path: /certs
+                readOnly: true
     service:
-      app:
+      buildkit:
         controller: *app
-        ports:
+        ports: &ports
           grpc:
             port: 1234
+      shared:
+        controller: shared
+        ports: *ports

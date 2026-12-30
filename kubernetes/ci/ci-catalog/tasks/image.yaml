@@ -160,7 +160,8 @@ spec:
           value: $(context.taskRun.namespace)
         - name: TAGS
           value: $(params.tags)
-        # Dates come from the commit, so the same commit gives the same image.
+        # Dates come from the commit, so the same commit gives the same image. They belong to
+        # --output: as a build argument they void the cache of every WORKDIR and what follows it.
         - name: EPOCH
           value: $(steps.clone.results.epoch)
         - name: CREATED
@@ -170,13 +171,15 @@ spec:
       script: |
         #!/bin/sh
         set -euo pipefail
+        # The same split as the quota in kueue.config.yaml of tektonconfig.yaml.
+        case $CACHE_NS in ci-vzkn-games) BUILDER=buildkit ;; *) BUILDER=buildkit-shared ;; esac
         # The build arguments are the arguments of this script; put --opt before each one.
         for arg in "$@"; do
           set -- "$@" --opt "build-arg:$arg"
           shift
         done
         builder() {
-          buildctl --addr tcp://buildkit.ci-buildkit.svc.cluster.local:1234 \
+          buildctl --addr "tcp://$BUILDER.ci-buildkit.svc.cluster.local:1234" \
             --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key "$@"
         }
         # An update of BuildKit, or a wait for room on a node, takes it away for some minutes.
@@ -191,13 +194,12 @@ spec:
           builder build --progress plain --frontend dockerfile.v0 \
             --local "context=/source/$CONTEXT" --local "dockerfile=/source/$CONTEXT" \
             --opt "filename=$FILE" --opt "target=$TARGET" --opt "platform=$PLATFORMS" \
-            --opt "build-arg:SOURCE_DATE_EPOCH=$EPOCH" \
             --opt "label:org.opencontainers.image.source=$URL" \
             --opt "label:org.opencontainers.image.revision=$REVISION" \
             --opt "label:org.opencontainers.image.created=$CREATED" \
             "$@" \
             --opt "build-arg:BUILDKIT_CACHE_MOUNT_NS=$CACHE_NS-${TAGS:+release}" \
-            --output type=oci,tar=false,dest=/out/image,rewrite-timestamp=true 2>&1 | tee /tmp/build.log
+            --output "type=oci,tar=false,dest=/out/image,rewrite-timestamp=true,source-date-epoch=$EPOCH" 2>&1 | tee /tmp/build.log
         }
         # BuildKit gives up on a client that stalls for half a minute, but keeps the built layers.
         if ! build "$@"; then
@@ -230,17 +232,20 @@ spec:
           value: $(params.test)
         - name: PLATFORMS
           value: $(params.platforms)
+        - name: CACHE_NS
+          value: $(context.taskRun.namespace)
       # Runs in BuildKit, as the user of the image: this pod holds the client certificate.
       script: |
         #!/bin/sh
         set -eu
+        case $CACHE_NS in ci-vzkn-games) BUILDER=buildkit ;; *) BUILDER=buildkit-shared ;; esac
         mkdir /tmp/test
         cat > /tmp/test/Containerfile <<'EOF'
         FROM image
         ARG TEST
         RUN --mount=type=bind,source=${TEST},target=/run/test.sh sh /run/test.sh
         EOF
-        buildctl --addr tcp://buildkit.ci-buildkit.svc.cluster.local:1234 \
+        buildctl --addr "tcp://$BUILDER.ci-buildkit.svc.cluster.local:1234" \
           --tlscacert /certs/ca.crt --tlscert /certs/tls.crt --tlskey /certs/tls.key \
           build --progress plain --no-cache --frontend dockerfile.v0 \
           --local "context=/source/$CONTEXT" --local dockerfile=/tmp/test \

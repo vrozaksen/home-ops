@@ -78,29 +78,6 @@ spec:
                 memory: 8Gi
             securityContext: &securityContext
               privileged: true
-      # The former name of vzkn-games, until its last build is through.
-      buildkit:
-        strategy: Recreate
-        pod:
-          labels:
-            app.kubernetes.io/name: *app
-          hostUsers: false
-          priorityClassName: ci-builder
-          affinity:
-            nodeAffinity: *nodeAffinity
-        containers:
-          app:
-            image: *image
-            args: *args
-            probes: *probes
-            resources:
-              requests:
-                cpu: "1"
-                memory: 4Gi
-              limits:
-                cpu: "3"
-                memory: 8Gi
-            securityContext: *securityContext
       # For everyone else: their builds stay under 1Gi, so several run at once.
       shared:
         strategy: Recreate
@@ -146,14 +123,6 @@ spec:
         globalMounts:
           - path: /etc/buildkit
             readOnly: true
-      tls:
-        type: secret
-        name: buildkit-server-tls
-        advancedMounts:
-          buildkit:
-            app:
-              - path: /certs
-                readOnly: true
       tls-vzkn-games:
         type: secret
         name: buildkit-vzkn-games-server-tls
@@ -171,14 +140,11 @@ spec:
               - path: /certs
                 readOnly: true
     service:
-      buildkit:
-        controller: *app
+      vzkn-games:
+        controller: vzkn-games
         ports: &ports
           grpc:
             port: 1234
-      vzkn-games:
-        controller: vzkn-games
-        ports: *ports
       shared:
         controller: shared
         ports: *ports

@@ -14,7 +14,7 @@ spec:
   deletionPolicy: WaitForTermination
   interval: 1h
   path: ./kubernetes/platform
-  prune: true
+  prune: false # for the move of the CI folders to kubernetes/ci, back on right after it
   sourceRef:
     kind: OCIRepository
     name: flux-system

@@ -24,6 +24,8 @@ spec:
             env:
               TZ: Europe/Warsaw
               STALWART_PUBLIC_URL: https://stalwart.vzkn.eu
+              # One-off for 1.4.0: adds the new permissions to the default roles; remove after one start.
+              STALWART_UPDATE_ROLE_PERMISSIONS: "true"
               STALWART_RECOVERY_ADMIN:
                 valueFrom:
                   secretKeyRef:

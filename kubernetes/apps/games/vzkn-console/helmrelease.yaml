@@ -31,7 +31,7 @@ spec:
             image:
               repository: registry.vzkn.eu/vzkn-games/console
               tag: main # {"$imagepolicy": "games:vzkn-console:tag"}
-              digest: "sha256:1c4e783f9a3f773ea9ba8f01b3f017ec8305347123588a2541eac6f38a3563cc" # {"$imagepolicy": "games:vzkn-console:digest"}
+              digest: "sha256:8c9994deaab5864a52cf7174c3bb6221af3fdb7880947f907c3d120f096e56ba" # {"$imagepolicy": "games:vzkn-console:digest"}
             probes:
               liveness: &probe
                 enabled: true

@@ -9,7 +9,7 @@ spec:
     - "vzkn-games/*"
   provider:
     name: github
-  image: ghcr.io/renovatebot/renovate:45.60.4@sha256:75d0ee87fd639a2b9ef98e3f69749fb104e9cb07caf415717ddaa171cb3e5b16
+  image: ghcr.io/renovatebot/renovate:45.60.5@sha256:7bf2399a4572550deb35fdc6b4a80002ca08bc55f0a45a623f0e183efa582029
   schedule: "30 * * * *"
   parallelism: 1
   githubAppReference:

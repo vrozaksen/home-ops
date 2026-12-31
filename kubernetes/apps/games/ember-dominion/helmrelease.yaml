@@ -40,8 +40,8 @@ spec:
           app:
             image:
               repository: registry.vzkn.eu/vzkn-games/ember-dominion-server
-              tag: 2026.12.1628 # {"$imagepolicy": "games:ember-dominion:tag"}
-              digest: sha256:b1c0b8c61e196009175dfa5e4eff928cc6b7e5426122c7c6dc8aa97942f013b1 # {"$imagepolicy": "games:ember-dominion:digest"}
+              tag: 2026.12.1629 # {"$imagepolicy": "games:ember-dominion:tag"}
+              digest: sha256:0c8749ef6b0aeb9057a57ba6f58ba849b352898c14f7208533ac77125a8d7d10 # {"$imagepolicy": "games:ember-dominion:digest"}
             env:
               RUST_LOG: info
               BIND_ADDR: 0.0.0.0:8080

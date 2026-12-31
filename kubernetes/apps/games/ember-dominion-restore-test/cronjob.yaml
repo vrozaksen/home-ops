@@ -26,7 +26,7 @@ spec:
           containers:
             - name: restore-test
               # renovate: datasource=docker depName=alpine/k8s
-              image: mirror.gcr.io/alpine/k8s:1.37.4
+              image: mirror.gcr.io/alpine/k8s:1.38.0
               command:
                 - "/bin/bash"
                 - "/config/restore-test.sh"

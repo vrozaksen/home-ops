@@ -36,7 +36,7 @@ spec:
   modelName: assistant
   proxyRef: litellm
   params:
-    model: anthropic/claude-haiku-4-5
+    model: anthropic/claude-haiku-5-5
     apiKey: os.environ/ANTHROPIC_API_KEY
     additional:
       order: 2
@@ -47,8 +47,8 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 1e-06
-      output_cost_per_token: 5e-06
+      input_cost_per_token: 1e-07
+      output_cost_per_token: 5e-07
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
 # Writer alias — prose, Polish, CVs.
@@ -86,7 +86,7 @@ spec:
   modelName: writer
   proxyRef: litellm
   params:
-    model: anthropic/claude-haiku-4-5
+    model: anthropic/claude-haiku-5-5
     apiKey: os.environ/ANTHROPIC_API_KEY
     additional:
       order: 2
@@ -96,8 +96,8 @@ spec:
     maxOutputTokens: 64000
     supportsVision: true
     extra:
-      input_cost_per_token: 1e-06
-      output_cost_per_token: 5e-06
+      input_cost_per_token: 1e-07
+      output_cost_per_token: 5e-07
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
 # Claude Haiku standalone — for keys that need it directly.
@@ -109,7 +109,7 @@ spec:
   modelName: claude-haiku
   proxyRef: litellm
   params:
-    model: anthropic/claude-haiku-4-5
+    model: anthropic/claude-haiku-5-5
     apiKey: os.environ/ANTHROPIC_API_KEY
   info:
     mode: chat
@@ -118,8 +118,8 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 1e-06
-      output_cost_per_token: 5e-06
+      input_cost_per_token: 1e-07
+      output_cost_per_token: 5e-07
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -130,7 +130,7 @@ spec:
   modelName: claude-sonnet
   proxyRef: litellm
   params:
-    model: anthropic/claude-sonnet-5
+    model: anthropic/claude-sonnet-5-5
     apiKey: os.environ/ANTHROPIC_API_KEY
   info:
     mode: chat
@@ -139,8 +139,8 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 3e-06
-      output_cost_per_token: 1.5e-05
+      input_cost_per_token: 2e-06
+      output_cost_per_token: 1e-05
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
 # Research alias — search-grounded Q&A (Open WebUI). Local first, Haiku fallback.
@@ -178,7 +178,7 @@ spec:
   modelName: research
   proxyRef: litellm
   params:
-    model: anthropic/claude-haiku-4-5
+    model: anthropic/claude-haiku-5-5
     apiKey: os.environ/ANTHROPIC_API_KEY
     additional:
       order: 2
@@ -189,5 +189,5 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 1e-06
-      output_cost_per_token: 5e-06
+      input_cost_per_token: 1e-07
+      output_cost_per_token: 5e-07

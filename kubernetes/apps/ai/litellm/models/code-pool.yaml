@@ -53,7 +53,7 @@ spec:
       output_cost_per_token: 6e-07
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
-# Claude Haiku 4.5 — fallback from Anthropic credit ($200).
+# Claude Haiku 5.5 — fallback from Anthropic credit ($200).
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
@@ -62,7 +62,7 @@ spec:
   modelName: code-pool
   proxyRef: litellm
   params:
-    model: anthropic/claude-haiku-4-5
+    model: anthropic/claude-haiku-5-5
     apiKey: os.environ/ANTHROPIC_API_KEY
     additional:
       order: 4
@@ -73,11 +73,11 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 1e-06
-      output_cost_per_token: 5e-06
+      input_cost_per_token: 1e-07
+      output_cost_per_token: 5e-07
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/litellm.home-operations.com/litellmmodel_v1alpha1.json
-# Claude Sonnet 5 — final fallback, more capable than Haiku.
+# Claude Sonnet 5.5 — final fallback, more capable than Haiku.
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
@@ -86,7 +86,7 @@ spec:
   modelName: code-pool
   proxyRef: litellm
   params:
-    model: anthropic/claude-sonnet-5
+    model: anthropic/claude-sonnet-5-5
     apiKey: os.environ/ANTHROPIC_API_KEY
     additional:
       order: 5
@@ -97,5 +97,5 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 3e-06
-      output_cost_per_token: 1.5e-05
+      input_cost_per_token: 2e-06
+      output_cost_per_token: 1e-05

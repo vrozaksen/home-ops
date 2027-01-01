@@ -54,7 +54,7 @@ spec:
               emptyDir: {}
             - name: flate
               image:
-                reference: ghcr.io/home-operations/flate:0.6.5@sha256:e0e2d2de97539b3141977e8bb3bbb50ea5c5afe89477950e5fa972c9862478da
+                reference: ghcr.io/home-operations/flate:0.8.4@sha256:2c3a5d273e56ffc9da2d701fe4e9ae52612f8f941e19e5098dbc10cf0b10b864
           steps:
             - name: clone
               ref:

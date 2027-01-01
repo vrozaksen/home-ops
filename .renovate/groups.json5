@@ -39,14 +39,14 @@
       // envoy.yaml pins the proxy tag to override the Gateway default (two
       // segfault incidents). EG generates xDS for a specific Envoy version, so
       // an EG bump must be reviewed against that pin in the same PR.
+      // No minimumGroupSize: a proxy security patch often has no EG release beside it.
       "description": ["Envoy Gateway Group (control plane + pinned data plane)"],
       "groupName": "envoy-gateway",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["/envoyproxy/gateway-helm/", "/envoyproxy/envoy$/"],
       "group": {
         "commitMessageTopic": "{{{groupName}}} group"
-      },
-      "minimumGroupSize": 2
+      }
     },
     {
       "description": ["Flux Operator Group"],

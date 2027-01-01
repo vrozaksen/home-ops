@@ -10,7 +10,9 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.7.3
+    # Held at 0.6.6: 0.7.x renders no diff or fails every app-template change on this repo (VZKN-606).
+    # Before a bump, render an open PR locally with the new version.
+    tag: 0.6.6
   url: oci://ghcr.io/home-operations/charts/konflate
 ---
 # yaml-language-server: $schema=https://schemas.vzkn.eu/helm.toolkit.fluxcd.io/helmrelease_v2.json

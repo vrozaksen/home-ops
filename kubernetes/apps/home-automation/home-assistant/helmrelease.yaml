@@ -114,7 +114,7 @@ spec:
             env:
               <<: *miseEnv
               # renovate: datasource=github-releases depName=jdx/mise
-              MISE_VERSION: v2026.12.23
+              MISE_VERSION: v2027.1.0
             securityContext:
               allowPrivilegeEscalation: false
               # mise/curl write to /tmp and $HOME

@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/linuxserver/lidarr
-              tag: nightly-version-4.0.0.5326@sha256:2cd98109c02150876f4e422da897b47d119bcc4eb1969b433beebcacd52db1db
+              tag: nightly-version-4.0.0.5402@sha256:e3cdb92e11b7467dcd0f13e24e542f1fa84209aaf8012ae7451b4bcf988e62f2
             env:
               LIDARR__APP__INSTANCENAME: Lidarr
               LIDARR__APP__THEME: dark
